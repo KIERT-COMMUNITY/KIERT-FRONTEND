@@ -5,7 +5,7 @@ interface EntradaOculto {
   id: number;
   motivo: 'sensible' | 'no-interesa' | 'otro';
   fecha: number;
-  // ✅ NUEVO: metadatos para mostrar en Ajustes
+  //  NUEVO: metadatos para mostrar en Ajustes
   titulo?: string;
   autorNombre?: string;
   autorId?: number;
@@ -42,7 +42,7 @@ export class PostsOcultosService {
   // ============================================================
   /**
    * Oculta un post.
-   * ✅ Ahora acepta metadatos opcionales para mostrarlos en Ajustes.
+   * Ahora acepta metadatos opcionales para mostrarlos en Ajustes.
    */
   ocultar(
     postId: number,

@@ -6,10 +6,9 @@
 $primary: #2dd4bf;
 $primary-dark: #17b6a4;
 $danger: #f85149;
-$radius: 12px;
-$radius-sm: 8px;
+$radius: 2px; // Bordes rectos estilo terminal
+$radius-sm: 2px;
 $font-display: 'JetBrains Mono', monospace;
-$transition: all 0.2s ease;
 
 // ============================================================
 // CONTENEDOR
@@ -20,6 +19,7 @@ $transition: all 0.2s ease;
   padding: 1.5rem 1rem 3rem;
   min-height: 100vh;
   color: inherit;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 // ============================================================
@@ -28,22 +28,24 @@ $transition: all 0.2s ease;
 .page-header {
   margin-bottom: 1.5rem;
   padding-bottom: 1rem;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+  border-bottom: 2px solid rgba(128, 128, 128, 0.15);
 
   .page-title {
-    font-size: 1.5rem;
-    font-weight: 700;
+    font-size: 1.4rem;
+    font-weight: 800;
     color: inherit;
     margin: 0;
-    letter-spacing: -0.02em;
+    letter-spacing: 0.5px;
     font-family: $font-display;
+    text-transform: uppercase;
   }
 
   .page-sub {
     color: inherit;
     opacity: 0.6;
     margin: 0.35rem 0 0;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
+    font-family: $font-display;
   }
 }
 
@@ -53,14 +55,13 @@ $transition: all 0.2s ease;
 .post-form {
   max-width: 640px;
   margin: 0 auto;
-  padding: 1.75rem;
+  padding: 1.5rem;
   background: rgba(128, 128, 128, 0.04);
-  border: 1px solid rgba(128, 128, 128, 0.12);
+  border: 1px solid rgba(128, 128, 128, 0.15);
   border-radius: $radius;
   display: flex;
   flex-direction: column;
-  gap: 1.35rem;
-  transition: $transition;
+  gap: 1.25rem;
 }
 
 // ============================================================
@@ -72,11 +73,13 @@ $transition: all 0.2s ease;
   gap: 0.4rem;
 
   > label {
-    font-size: 0.85rem;
-    font-weight: 600;
+    font-size: 0.75rem;
+    font-weight: 700;
     color: inherit;
     opacity: 0.85;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    font-family: $font-display;
 
     .required {
       color: $danger;
@@ -87,8 +90,10 @@ $transition: all 0.2s ease;
       color: inherit;
       opacity: 0.5;
       font-weight: 400;
-      font-size: 0.78rem;
-      margin-left: 2px;
+      font-size: 0.7rem;
+      margin-left: 4px;
+      text-transform: none;
+      font-family: inherit;
     }
   }
 
@@ -96,15 +101,14 @@ $transition: all 0.2s ease;
   input[type="url"],
   textarea {
     width: 100%;
-    padding: 0.7rem 0.9rem;
-    background: rgba(0, 0, 0, 0.2);
-    border: 1px solid rgba(128, 128, 128, 0.2);
+    padding: 0.6rem 0.8rem;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(128, 128, 128, 0.25);
     border-radius: $radius-sm;
     color: inherit;
-    font-size: 0.92rem;
-    font-family: inherit;
+    font-size: 0.85rem;
+    font-family: $font-display;
     outline: none;
-    transition: $transition;
     line-height: 1.5;
 
     &::placeholder {
@@ -114,23 +118,23 @@ $transition: all 0.2s ease;
 
     &:focus {
       border-color: $primary;
-      background: rgba(0, 0, 0, 0.3);
-      box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.12);
+      background: rgba(0, 0, 0, 0.35);
+      box-shadow: 0 0 0 1px $primary;
     }
 
     &.is-invalid {
       border-color: $danger;
-      box-shadow: 0 0 0 3px rgba(248, 81, 73, 0.1);
+      box-shadow: 0 0 0 1px $danger;
     }
   }
 
   textarea {
     resize: vertical;
-    min-height: 130px;
+    min-height: 120px;
   }
 
   .field-hint {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     color: inherit;
     opacity: 0.45;
     font-style: italic;
@@ -138,21 +142,22 @@ $transition: all 0.2s ease;
   }
 
   .error-msg {
-    font-size: 0.75rem;
+    font-size: 0.7rem;
     color: $danger;
-    font-weight: 500;
+    font-weight: 600;
+    font-family: $font-display;
   }
 
   .char-counter {
     align-self: flex-end;
-    font-size: 0.7rem;
+    font-size: 0.65rem;
     color: inherit;
     opacity: 0.4;
     font-family: $font-display;
   }
 
   .file-hint {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     color: inherit;
     opacity: 0.45;
     margin: 0 0 0.5rem;
@@ -167,12 +172,11 @@ $transition: all 0.2s ease;
     display: flex;
     align-items: flex-start;
     gap: 0.75rem;
-    padding: 0.9rem 1rem;
+    padding: 0.8rem 1rem;
     background: rgba(45, 212, 191, 0.05);
     border: 1px solid rgba(45, 212, 191, 0.2);
     border-radius: $radius-sm;
     cursor: pointer;
-    transition: $transition;
 
     &:hover {
       background: rgba(45, 212, 191, 0.08);
@@ -181,8 +185,8 @@ $transition: all 0.2s ease;
 
     input[type="checkbox"] {
       flex-shrink: 0;
-      width: 18px;
-      height: 18px;
+      width: 16px;
+      height: 16px;
       margin-top: 2px;
       accent-color: $primary;
       cursor: pointer;
@@ -196,13 +200,15 @@ $transition: all 0.2s ease;
       min-width: 0;
 
       strong {
-        font-size: 0.88rem;
-        font-weight: 600;
+        font-size: 0.8rem;
+        font-weight: 700;
         color: inherit;
+        font-family: $font-display;
+        text-transform: uppercase;
       }
 
       small {
-        font-size: 0.72rem;
+        font-size: 0.7rem;
         color: inherit;
         opacity: 0.6;
         line-height: 1.4;
@@ -219,21 +225,24 @@ $transition: all 0.2s ease;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.6rem 1rem;
+  padding: 0.5rem 1rem;
   background: rgba(128, 128, 128, 0.08);
   border: 1px dashed rgba(128, 128, 128, 0.3);
   border-radius: $radius-sm;
   color: inherit;
-  font-size: 0.82rem;
-  font-weight: 500;
+  font-size: 0.75rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: $transition;
   align-self: flex-start;
+  font-family: $font-display;
+  text-transform: uppercase;
 
   svg {
     stroke: currentColor;
     opacity: 0.7;
     flex-shrink: 0;
+    width: 14px;
+    height: 14px;
   }
 
   &:hover {
@@ -246,11 +255,12 @@ $transition: all 0.2s ease;
 }
 
 .sin-archivos {
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   color: inherit;
   opacity: 0.4;
   margin: 0.4rem 0 0;
   font-style: italic;
+  font-family: $font-display;
 }
 
 // ============================================================
@@ -268,12 +278,11 @@ $transition: all 0.2s ease;
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    padding: 0.55rem 0.75rem;
-    background: rgba(0, 0, 0, 0.2);
-    border: 1px solid rgba(128, 128, 128, 0.15);
+    padding: 0.5rem 0.75rem;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(128, 128, 128, 0.2);
     border-radius: $radius-sm;
-    font-size: 0.8rem;
-    transition: $transition;
+    font-size: 0.75rem;
 
     .archivo-nombre {
       flex: 1;
@@ -286,7 +295,7 @@ $transition: all 0.2s ease;
     }
 
     .archivo-tamano {
-      font-size: 0.7rem;
+      font-size: 0.65rem;
       color: inherit;
       opacity: 0.5;
       white-space: nowrap;
@@ -294,37 +303,38 @@ $transition: all 0.2s ease;
     }
 
     .archivo-tipo {
-      font-size: 0.65rem;
-      padding: 2px 8px;
-      border-radius: 10px;
+      font-size: 0.6rem;
+      padding: 1px 6px;
+      border-radius: $radius-sm;
       background: rgba(45, 212, 191, 0.1);
       border: 1px solid rgba(45, 212, 191, 0.2);
       color: $primary;
-      font-weight: 600;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.3px;
       flex-shrink: 0;
+      font-family: $font-display;
     }
 
     .btn-remove {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       padding: 0;
       background: transparent;
-      border: none;
-      border-radius: 50%;
+      border: 1px solid transparent;
+      border-radius: $radius-sm;
       color: $danger;
       cursor: pointer;
-      transition: $transition;
       flex-shrink: 0;
 
-      svg { stroke: currentColor; }
+      svg { stroke: currentColor; width: 12px; height: 12px; }
 
       &:hover {
         background: rgba(248, 81, 73, 0.15);
+        border-color: rgba(248, 81, 73, 0.3);
       }
     }
   }
@@ -334,15 +344,16 @@ $transition: all 0.2s ease;
 // ALERTA DE ERROR
 // ============================================================
 .form-alert {
-  padding: 0.7rem 1rem;
+  padding: 0.6rem 1rem;
   background: rgba(248, 81, 73, 0.1);
-  border: 1px solid rgba(248, 81, 73, 0.3);
+  border: 1px solid rgba(248, 81, 73, 0.35);
   border-radius: $radius-sm;
   color: $danger;
-  font-size: 0.85rem;
-  font-weight: 500;
+  font-size: 0.8rem;
+  font-weight: 600;
   margin: 0;
   line-height: 1.4;
+  font-family: $font-display;
 }
 
 // ============================================================
@@ -353,7 +364,7 @@ $transition: all 0.2s ease;
   gap: 0.75rem;
   margin-top: 0.5rem;
   padding-top: 1.25rem;
-  border-top: 1px solid rgba(128, 128, 128, 0.12);
+  border-top: 1px solid rgba(128, 128, 128, 0.15);
 }
 
 .btn,
@@ -363,15 +374,16 @@ $transition: all 0.2s ease;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.75rem 1.5rem;
+  padding: 0.65rem 1.5rem;
   border-radius: $radius-sm;
-  font-family: inherit;
-  font-size: 0.88rem;
-  font-weight: 600;
+  font-family: $font-display;
+  font-size: 0.8rem;
+  font-weight: 700;
   cursor: pointer;
-  transition: $transition;
   border: 1px solid transparent;
-  min-height: 44px;
+  min-height: 40px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 
   &:disabled {
     opacity: 0.45;
@@ -382,15 +394,11 @@ $transition: all 0.2s ease;
 .btn--primary {
   background: $primary;
   color: #0d1117;
+  border-color: $primary;
 
   &:hover:not(:disabled) {
-    background: $primary-dark;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 16px rgba(45, 212, 191, 0.3);
-  }
-
-  &:active:not(:disabled) {
-    transform: translateY(0);
+    background: transparent;
+    color: $primary;
   }
 }
 
@@ -403,6 +411,7 @@ $transition: all 0.2s ease;
   &:hover:not(:disabled) {
     background: rgba(128, 128, 128, 0.08);
     opacity: 1;
+    border-color: rgba(128, 128, 128, 0.4);
   }
 }
 
@@ -490,13 +499,12 @@ $transition: all 0.2s ease;
 
   .post-form {
     padding: 1.25rem;
-    gap: 1.1rem;
-    border-radius: $radius-sm;
+    gap: 1rem;
   }
 
   .page-header {
     .page-title { font-size: 1.25rem; }
-    .page-sub { font-size: 0.82rem; }
+    .page-sub { font-size: 0.78rem; }
   }
 }
 
@@ -507,12 +515,11 @@ $transition: all 0.2s ease;
 
   .post-form {
     padding: 1rem;
-    border-radius: $radius-sm;
   }
 
   .page-header {
     .page-title { font-size: 1.15rem; }
-    .page-sub { font-size: 0.78rem; }
+    .page-sub { font-size: 0.75rem; }
   }
 
   .form-actions {
@@ -523,7 +530,7 @@ $transition: all 0.2s ease;
   .btn,
   .btn-cancel {
     width: 100%;
-    min-height: 42px;
+    min-height: 40px;
   }
 
   .archivos-lista li {
@@ -541,12 +548,6 @@ $transition: all 0.2s ease;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}
 // ============================================================
 // SENSIBILIDAD
 // ============================================================
@@ -555,12 +556,11 @@ $transition: all 0.2s ease;
     display: flex;
     align-items: flex-start;
     gap: 0.75rem;
-    padding: 0.9rem 1rem;
+    padding: 0.8rem 1rem;
     background: rgba(251, 191, 36, 0.05);
     border: 1px solid rgba(251, 191, 36, 0.25);
     border-radius: $radius-sm;
     cursor: pointer;
-    transition: $transition;
 
     &:hover {
       background: rgba(251, 191, 36, 0.09);
@@ -569,8 +569,8 @@ $transition: all 0.2s ease;
 
     input[type="checkbox"] {
       flex-shrink: 0;
-      width: 18px;
-      height: 18px;
+      width: 16px;
+      height: 16px;
       margin-top: 2px;
       accent-color: #fbbf24;
       cursor: pointer;
@@ -584,13 +584,15 @@ $transition: all 0.2s ease;
       min-width: 0;
 
       strong {
-        font-size: 0.88rem;
-        font-weight: 600;
+        font-size: 0.8rem;
+        font-weight: 700;
         color: inherit;
+        font-family: $font-display;
+        text-transform: uppercase;
       }
 
       small {
-        font-size: 0.72rem;
+        font-size: 0.7rem;
         color: inherit;
         opacity: 0.6;
         line-height: 1.4;
@@ -602,48 +604,49 @@ $transition: all 0.2s ease;
     .checkbox-label {
       background: rgba(251, 191, 36, 0.1);
       border-color: rgba(251, 191, 36, 0.5);
-      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.1);
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.3);
     }
   }
 
   .motivo-select {
     margin-top: 0.75rem;
-    padding: 0.85rem 1rem;
-    background: rgba(0, 0, 0, 0.15);
-    border: 1px solid rgba(251, 191, 36, 0.2);
+    padding: 0.8rem 1rem;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(251, 191, 36, 0.25);
     border-radius: $radius-sm;
     display: flex;
     flex-direction: column;
     gap: 0.4rem;
 
     label {
-      font-size: 0.8rem;
-      font-weight: 600;
+      font-size: 0.75rem;
+      font-weight: 700;
       color: inherit;
       opacity: 0.85;
+      font-family: $font-display;
+      text-transform: uppercase;
     }
 
     select {
       width: 100%;
-      padding: 0.55rem 0.75rem;
-      background: rgba(0, 0, 0, 0.25);
-      border: 1px solid rgba(128, 128, 128, 0.25);
+      padding: 0.5rem 0.75rem;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(128, 128, 128, 0.3);
       border-radius: $radius-sm;
       color: inherit;
-      font-size: 0.88rem;
-      font-family: inherit;
+      font-size: 0.85rem;
+      font-family: $font-display;
       cursor: pointer;
       outline: none;
-      transition: $transition;
 
       &:focus {
         border-color: #fbbf24;
-        box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.15);
+        box-shadow: 0 0 0 1px #fbbf24;
       }
     }
 
     .field-hint {
-      font-size: 0.7rem;
+      font-size: 0.65rem;
       color: inherit;
       opacity: 0.5;
       font-style: italic;

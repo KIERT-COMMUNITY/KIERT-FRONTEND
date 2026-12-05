@@ -20,6 +20,7 @@ $success: #2ea043;
   min-height: 100vh;
   color: inherit;
   overflow-x: hidden;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 // ============================================================
@@ -32,7 +33,7 @@ $success: #2ea043;
   gap: 1rem;
   margin-bottom: 1.5rem;
   padding-bottom: 1rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.08);
   flex-wrap: wrap;
 
   &__left {
@@ -42,11 +43,13 @@ $success: #2ea043;
 
   .page-title {
     font-size: 1.5rem;
-    font-weight: 700;
+    font-weight: 800;
     color: inherit !important;
     margin: 0 0 4px;
-    letter-spacing: -0.5px;
+    letter-spacing: -0.3px;
     word-break: break-word;
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
   }
 
   .page-sub {
@@ -55,6 +58,7 @@ $success: #2ea043;
     opacity: 0.6;
     margin: 0;
     word-break: break-word;
+    font-family: 'JetBrains Mono', monospace;
   }
 
   &__actions {
@@ -66,19 +70,27 @@ $success: #2ea043;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 0.55rem 1.2rem;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 10px;
+  padding: 0.5rem 1.2rem;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
   color: inherit !important;
-  font-size: 0.85rem;
-  font-weight: 500;
+  font-size: 0.8rem;
+  font-weight: 600;
   cursor: pointer;
-  font-family: inherit;
+  font-family: 'JetBrains Mono', monospace;
   white-space: nowrap;
+  text-transform: uppercase;
 
   svg {
     flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+  }
+
+  &:hover:not(:disabled) {
+    border-color: $primary;
+    color: $primary !important;
   }
 
   &:disabled {
@@ -95,12 +107,15 @@ $success: #2ea043;
   align-items: center;
   gap: 10px;
   padding: 0.75rem 1rem;
-  border-radius: 10px;
+  border-radius: 3px;
   margin-bottom: 1rem;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
+  font-family: 'JetBrains Mono', monospace;
 
   svg {
     flex-shrink: 0;
+    width: 16px;
+    height: 16px;
   }
 
   span {
@@ -112,7 +127,7 @@ $success: #2ea043;
   button {
     background: none;
     border: none;
-    font-size: 1.3rem;
+    font-size: 1.2rem;
     cursor: pointer;
     color: inherit;
     opacity: 0.7;
@@ -122,14 +137,14 @@ $success: #2ea043;
   }
 
   &-error {
-    background: rgba(248, 81, 73, 0.15) !important;
-    border: 1px solid rgba(248, 81, 73, 0.3) !important;
+    background: rgba(248, 81, 73, 0.1) !important;
+    border: 1px solid rgba(248, 81, 73, 0.4) !important;
     color: #f85149 !important;
   }
 
   &-success {
-    background: rgba(46, 160, 67, 0.15) !important;
-    border: 1px solid rgba(46, 160, 67, 0.3) !important;
+    background: rgba(46, 160, 67, 0.1) !important;
+    border: 1px solid rgba(46, 160, 67, 0.4) !important;
     color: #2ea043 !important;
   }
 }
@@ -138,10 +153,11 @@ $success: #2ea043;
 // CARD PRINCIPAL
 // ============================================================
 .profile-card {
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 24px;
-  padding: 2.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+  padding: 2rem;
   color: inherit;
+  background: rgba(0, 0, 0, 0.2);
 }
 
 // ============================================================
@@ -166,20 +182,21 @@ $success: #2ea043;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: rgba(0, 0, 0, 0.3);
-  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 0; // Recto
+  border: 1px solid rgba(255, 255, 255, 0.1);
   position: relative;
 
   img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: 50%;
+    border-radius: 0;
   }
 
   &__inicial {
     font-size: 3rem;
-    font-weight: 700;
+    font-weight: 800;
     color: #e6edf3 !important;
     font-family: 'JetBrains Mono', monospace;
   }
@@ -187,11 +204,11 @@ $success: #2ea043;
   &__loading {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.6);
+    background: rgba(0, 0, 0, 0.7);
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 50%;
+    border-radius: 0;
   }
 }
 
@@ -201,6 +218,11 @@ $success: #2ea043;
   border: 3px solid rgba(255, 255, 255, 0.15);
   border-top-color: #2dd4bf;
   border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
 .marco-indicator {
@@ -209,17 +231,20 @@ $success: #2ea043;
   gap: 5px;
   margin-top: 0.5rem;
   padding: 3px 12px;
-  background: rgba(0, 0, 0, 0.4);
-  border: 1px solid rgba(45, 212, 191, 0.25);
-  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(45, 212, 191, 0.3);
+  border-radius: 3px;
   font-size: 0.7rem;
-  font-weight: 600;
+  font-weight: 700;
   color: #2dd4bf;
   text-transform: uppercase;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.5px;
+  font-family: 'JetBrains Mono', monospace;
 
   svg {
     flex-shrink: 0;
+    width: 12px;
+    height: 12px;
   }
 }
 
@@ -240,21 +265,27 @@ $success: #2ea043;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 0.5rem 1.1rem;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 30px;
+  padding: 0.45rem 1rem;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
   color: inherit !important;
-  font-size: 0.78rem;
-  font-weight: 500;
+  font-size: 0.75rem;
+  font-weight: 600;
   cursor: pointer;
-  font-family: inherit;
+  font-family: 'JetBrains Mono', monospace;
   white-space: nowrap;
+  text-transform: uppercase;
 
   svg {
     flex-shrink: 0;
-    width: 14px;
-    height: 14px;
+    width: 12px;
+    height: 12px;
+  }
+
+  &:hover:not(.disabled) {
+    border-color: $primary;
+    color: $primary !important;
   }
 
   &.disabled {
@@ -268,22 +299,27 @@ $success: #2ea043;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 0.5rem 1.1rem;
-  background: rgba(248, 81, 73, 0.08);
-  border: 1px solid rgba(248, 81, 73, 0.25);
-  border-radius: 30px;
+  padding: 0.45rem 1rem;
+  background: rgba(248, 81, 73, 0.1);
+  border: 1px solid rgba(248, 81, 73, 0.3);
+  border-radius: 3px;
   color: #f85149 !important;
-  font-size: 0.78rem;
-  font-weight: 500;
+  font-size: 0.75rem;
+  font-weight: 600;
   cursor: pointer;
-  font-family: inherit;
+  font-family: 'JetBrains Mono', monospace;
   white-space: nowrap;
   line-height: 1;
+  text-transform: uppercase;
 
   svg {
     flex-shrink: 0;
-    width: 14px;
-    height: 14px;
+    width: 12px;
+    height: 12px;
+  }
+
+  &:hover {
+    background: rgba(248, 81, 73, 0.2);
   }
 }
 
@@ -296,8 +332,9 @@ $success: #2ea043;
   gap: 1rem;
   margin-bottom: 1.5rem;
   padding: 1.5rem;
-  background: rgba(0, 0, 0, 0.15);
-  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
 
   &__item {
     display: flex;
@@ -311,14 +348,16 @@ $success: #2ea043;
     justify-content: center;
     width: 36px;
     height: 36px;
-    background: rgba(45, 212, 191, 0.1);
-    border: 1px solid rgba(45, 212, 191, 0.2);
-    border-radius: 10px;
+    background: rgba(45, 212, 191, 0.08);
+    border: 1px solid rgba(45, 212, 191, 0.25);
+    border-radius: 3px;
     color: #2dd4bf;
     flex-shrink: 0;
 
     svg {
       stroke: currentColor;
+      width: 18px;
+      height: 18px;
     }
   }
 
@@ -333,14 +372,15 @@ $success: #2ea043;
   &__label {
     font-size: 0.7rem;
     text-transform: uppercase;
-    letter-spacing: 0.8px;
+    letter-spacing: 1px;
     color: inherit !important;
     opacity: 0.5;
-    font-weight: 600;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
   }
 
   &__value {
-    font-size: 1rem;
+    font-size: 0.95rem;
     font-weight: 500;
     color: inherit !important;
     word-break: break-word;
@@ -348,12 +388,12 @@ $success: #2ea043;
 
   &__input {
     color: inherit !important;
-    background: rgba(0, 0, 0, 0.3);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 10px;
-    padding: 0.6rem 1rem;
-    font-size: 0.95rem;
-    font-family: inherit;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 3px;
+    padding: 0.5rem 0.8rem;
+    font-size: 0.9rem;
+    font-family: 'JetBrains Mono', monospace;
     width: 100%;
 
     &::placeholder {
@@ -376,16 +416,19 @@ $success: #2ea043;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 0.65rem 1.5rem;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 0.85rem;
+      padding: 0.55rem 1.2rem;
+      border-radius: 3px;
+      font-weight: 700;
+      font-size: 0.8rem;
       cursor: pointer;
-      font-family: inherit;
+      font-family: 'JetBrains Mono', monospace;
       border: 1px solid transparent;
+      text-transform: uppercase;
 
       svg {
         flex-shrink: 0;
+        width: 14px;
+        height: 14px;
       }
 
       &:disabled {
@@ -397,12 +440,22 @@ $success: #2ea043;
     .btn-save {
       background: #2dd4bf;
       color: #0d1117 !important;
+      border-color: #2dd4bf;
+
+      &:hover:not(:disabled) {
+        background: transparent;
+        color: #2dd4bf !important;
+      }
     }
 
     .btn-cancel {
-      background: rgba(255, 255, 255, 0.05);
-      border-color: rgba(255, 255, 255, 0.1);
+      background: transparent;
+      border-color: rgba(255, 255, 255, 0.15);
       color: inherit !important;
+
+      &:hover {
+        border-color: rgba(255, 255, 255, 0.3);
+      }
     }
   }
 }
@@ -420,10 +473,10 @@ $success: #2ea043;
     flex-direction: row;
     align-items: center;
     gap: 16px;
-    padding: 1.2rem 2.5rem;
-    background: rgba(0, 0, 0, 0.15);
-    border: 1px solid rgba(255, 255, 255, 0.04);
-    border-radius: 16px;
+    padding: 1rem 2.5rem;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 3px;
     min-width: 0;
   }
 
@@ -431,15 +484,18 @@ $success: #2ea043;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 50px;
-    height: 50px;
-    background: rgba(45, 212, 191, 0.1);
-    border-radius: 14px;
+    width: 48px;
+    height: 48px;
+    background: rgba(45, 212, 191, 0.08);
+    border: 1px solid rgba(45, 212, 191, 0.2);
+    border-radius: 3px;
     color: #2dd4bf;
     flex-shrink: 0;
 
     svg {
       stroke: currentColor;
+      width: 24px;
+      height: 24px;
     }
   }
 
@@ -451,8 +507,8 @@ $success: #2ea043;
   }
 
   &__number {
-    font-size: 2rem;
-    font-weight: 700;
+    font-size: 1.8rem;
+    font-weight: 800;
     color: inherit !important;
     letter-spacing: -0.5px;
     line-height: 1;
@@ -460,13 +516,14 @@ $success: #2ea043;
   }
 
   &__label {
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     color: inherit !important;
     opacity: 0.6;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    font-weight: 500;
+    font-weight: 600;
     word-break: break-word;
+    font-family: 'JetBrains Mono', monospace;
   }
 }
 
@@ -486,21 +543,24 @@ $success: #2ea043;
     justify-content: center;
     gap: 8px;
     padding: 1rem 0.5rem;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 14px;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
     color: inherit !important;
-    font-size: 0.8rem;
-    font-weight: 500;
+    font-size: 0.75rem;
+    font-weight: 600;
     cursor: pointer;
     text-align: center;
-    letter-spacing: 0.2px;
-    font-family: inherit;
+    letter-spacing: 0.5px;
+    font-family: 'JetBrains Mono', monospace;
     min-width: 0;
+    text-transform: uppercase;
 
     svg {
       color: #2dd4bf;
       flex-shrink: 0;
+      width: 20px;
+      height: 20px;
     }
 
     span {
@@ -508,27 +568,38 @@ $success: #2ea043;
       line-height: 1.2;
     }
 
+    &:hover {
+      border-color: #2dd4bf;
+      background: rgba(45, 212, 191, 0.05);
+    }
+
     &.btn-danger {
       svg {
         color: #f85149;
+      }
+
+      &:hover {
+        border-color: #f85149;
+        background: rgba(248, 81, 73, 0.05);
       }
     }
 
     &__badge {
       position: absolute;
-      top: 6px;
-      right: 6px;
+      top: 4px;
+      right: 4px;
       min-width: 18px;
       height: 18px;
       padding: 0 5px;
       background: #f85149;
       color: white;
-      border-radius: 9px;
+      border-radius: 3px;
       font-size: 0.65rem;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
     }
   }
 }
@@ -543,7 +614,6 @@ $success: #2ea043;
 
   .profile-card {
     padding: 1.5rem;
-    border-radius: 20px;
   }
 
   .profile-avatar {
@@ -566,12 +636,12 @@ $success: #2ea043;
     }
 
     &__icon {
-      width: 46px;
-      height: 46px;
+      width: 42px;
+      height: 42px;
     }
 
     &__number {
-      font-size: 1.75rem;
+      font-size: 1.5rem;
     }
   }
 
@@ -581,7 +651,7 @@ $success: #2ea043;
 
     .btn-action {
       padding: 0.85rem 0.4rem;
-      font-size: 0.75rem;
+      font-size: 0.7rem;
     }
   }
 
@@ -611,7 +681,6 @@ $success: #2ea043;
 
   .profile-card {
     padding: 1.25rem 1rem;
-    border-radius: 16px;
   }
 
   .profile-avatar {
@@ -634,23 +703,27 @@ $success: #2ea043;
 
   .btn-upload,
   .btn-delete-photo {
-    padding: 0.42rem 0.9rem;
-    font-size: 0.72rem;
+    padding: 0.4rem 0.8rem;
+    font-size: 0.7rem;
 
     svg {
-      width: 13px;
-      height: 13px;
+      width: 11px;
+      height: 11px;
     }
   }
 
   .profile-info {
     padding: 1rem;
     gap: 0.85rem;
-    border-radius: 14px;
 
     &__icon {
       width: 32px;
       height: 32px;
+
+      svg {
+        width: 16px;
+        height: 16px;
+      }
     }
 
     &__label {
@@ -658,7 +731,7 @@ $success: #2ea043;
     }
 
     &__value {
-      font-size: 0.9rem;
+      font-size: 0.85rem;
     }
 
     &__actions {
@@ -675,27 +748,26 @@ $success: #2ea043;
     &__item {
       padding: 0.9rem 1.5rem;
       gap: 12px;
-      border-radius: 14px;
       width: 100%;
       justify-content: center;
     }
 
     &__icon {
-      width: 42px;
-      height: 42px;
+      width: 38px;
+      height: 38px;
 
       svg {
-        width: 20px;
-        height: 20px;
+        width: 18px;
+        height: 18px;
       }
     }
 
     &__number {
-      font-size: 1.5rem;
+      font-size: 1.4rem;
     }
 
     &__label {
-      font-size: 0.7rem;
+      font-size: 0.65rem;
     }
   }
 
@@ -705,8 +777,7 @@ $success: #2ea043;
 
     .btn-action {
       padding: 0.75rem 0.4rem;
-      font-size: 0.7rem;
-      border-radius: 12px;
+      font-size: 0.65rem;
       gap: 6px;
 
       svg {
@@ -724,7 +795,7 @@ $success: #2ea043;
 
   .profile-header {
     .page-title {
-      font-size: 1.3rem;
+      font-size: 1.2rem;
     }
 
     .page-sub {
@@ -758,12 +829,12 @@ $success: #2ea043;
 
   .btn-upload,
   .btn-delete-photo {
-    padding: 0.4rem 0.85rem;
-    font-size: 0.68rem;
+    padding: 0.4rem 0.8rem;
+    font-size: 0.65rem;
 
     svg {
-      width: 12px;
-      height: 12px;
+      width: 10px;
+      height: 10px;
     }
   }
 
@@ -774,27 +845,27 @@ $success: #2ea043;
     }
 
     &__icon {
-      width: 38px;
-      height: 38px;
+      width: 34px;
+      height: 34px;
 
       svg {
-        width: 18px;
-        height: 18px;
+        width: 16px;
+        height: 16px;
       }
     }
 
     &__number {
-      font-size: 1.3rem;
+      font-size: 1.2rem;
     }
 
     &__label {
-      font-size: 0.65rem;
+      font-size: 0.6rem;
     }
   }
 
   .profile-actions {
     .btn-action {
-      font-size: 0.65rem;
+      font-size: 0.6rem;
       padding: 0.7rem 0.3rem;
 
       svg {
@@ -811,7 +882,7 @@ $success: #2ea043;
 .confirm-delete-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.75);
+  background: rgba(0, 0, 0, 0.8);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -824,20 +895,22 @@ $success: #2ea043;
   max-width: 400px;
   background: var(--bg-app, #0d1117);
   border: 1px solid var(--border, #26313c);
-  border-radius: 18px;
-  padding: 28px 24px 24px;
+  border-radius: 3px;
+  padding: 24px 20px;
   text-align: center;
 
   h3 {
     margin: 0 0 10px;
-    font-size: 1.15rem;
-    font-weight: 700;
+    font-size: 1.1rem;
+    font-weight: 800;
     color: var(--text-primary, #e6edf3);
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
   }
 
   p {
     margin: 0 0 8px;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     line-height: 1.5;
     color: var(--text-secondary, #8b98a5);
   }
@@ -846,23 +919,29 @@ $success: #2ea043;
 .confirm-delete-icon {
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
+  width: 56px;
+  height: 56px;
   margin: 0 auto 16px;
-  background: rgba(248, 81, 73, 0.12);
-  border: 1px solid rgba(248, 81, 73, 0.25);
-  border-radius: 50%;
+  background: rgba(248, 81, 73, 0.1);
+  border: 1px solid rgba(248, 81, 73, 0.3);
+  border-radius: 3px;
   color: var(--danger, #f85149);
+
+  svg {
+    width: 28px;
+    height: 28px;
+  }
 }
 
 .confirm-delete-warn {
-  font-size: 0.78rem !important;
+  font-size: 0.75rem !important;
   color: var(--danger, #f85149) !important;
   background: rgba(248, 81, 73, 0.08);
-  border: 1px solid rgba(248, 81, 73, 0.15);
+  border: 1px solid rgba(248, 81, 73, 0.2);
   padding: 8px 12px;
-  border-radius: 8px;
+  border-radius: 3px;
   margin-top: 12px !important;
+  font-family: 'JetBrains Mono', monospace;
 }
 
 .confirm-delete-preview {
@@ -871,13 +950,13 @@ $success: #2ea043;
   margin: 16px 0 20px;
 
   img {
-    width: 100px;
-    height: 100px;
+    width: 80px;
+    height: 80px;
     object-fit: cover;
-    border-radius: 50%;
+    border-radius: 0;
     background: var(--bg-input, #161b22);
-    border: 2px solid var(--border, #26313c);
-    padding: 4px;
+    border: 1px solid var(--border, #26313c);
+    padding: 2px;
   }
 }
 
@@ -892,13 +971,14 @@ $success: #2ea043;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 11px 18px;
-    border-radius: 10px;
-    font-size: 0.88rem;
+    padding: 10px 16px;
+    border-radius: 3px;
+    font-size: 0.8rem;
     font-weight: 700;
-    font-family: inherit;
+    font-family: 'JetBrains Mono', monospace;
     cursor: pointer;
-    border: none;
+    border: 1px solid transparent;
+    text-transform: uppercase;
 
     &:disabled {
       opacity: 0.4;
@@ -910,20 +990,29 @@ $success: #2ea043;
     background: transparent;
     color: var(--text-secondary, #8b98a5);
     border: 1px solid var(--border, #26313c);
+
+    &:hover:not(:disabled) {
+      border-color: var(--text-secondary, #8b98a5);
+    }
   }
 
   .btn-danger {
     background: var(--danger, #f85149);
     color: white;
+
+    &:hover:not(:disabled) {
+      filter: brightness(1.1);
+    }
   }
 }
 
 .spinner-mini {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   border: 2px solid rgba(255, 255, 255, 0.3);
   border-top-color: white;
   border-radius: 50%;
+  animation: spin 0.8s linear infinite;
 }
 
 // ============================================================
@@ -934,7 +1023,7 @@ $success: #2ea043;
   kiert-aviso-login {
     display: block;
     margin-bottom: 16px;
-    border-radius: 12px;
+    border-radius: 3px;
     overflow: hidden;
   }
 }

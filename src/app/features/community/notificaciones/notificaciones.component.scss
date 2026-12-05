@@ -1,16 +1,16 @@
 // src/app/features/community/notificaciones/notificaciones.component.scss
 
 // ============================================================
-// VARIABLES CSS QUE RESPONDEN AL TEMA GLOBAL (--tema-*)
-// Las --tema-* las aplica PersonalizacionStore al <html>/<body>.
-// Aquí solo las consumimos para que el color siga al tema activo.
+// VARIABLES CSS (RESPETANDO TU TEMA GLOBAL)
+// Se declaran también en .notif-overlay-root porque ese bloque
+// se mueve al <body> y ya no hereda de .notificaciones-container
 // ============================================================
-.notificaciones-container {
+.notificaciones-container,
+.notif-overlay-root {
   --notif-bg-dropdown: var(--tema-card-bg, #131a22);
   --notif-bg-header: var(--tema-card-bg, #0f1620);
   --notif-bg-body: var(--tema-card-bg, #131a22);
   --notif-bg-footer: var(--tema-card-bg, #0f1620);
-  --notif-bg-item-hover: color-mix(in srgb, var(--tema-accent, #2dd4bf) 8%, var(--tema-card-bg, #1b232c));
 
   --notif-border: var(--tema-border, #26313c);
   --notif-border-strong: color-mix(in srgb, var(--tema-border, #26313c) 70%, white 30%);
@@ -20,29 +20,28 @@
   --notif-text-muted: color-mix(in srgb, var(--tema-text-muted, #7a8899) 85%, transparent);
 
   --notif-primary: var(--tema-accent, #2dd4bf);
-  --notif-primary-dark: color-mix(in srgb, var(--tema-accent, #2dd4bf) 78%, black 22%);
   --notif-primary-soft: color-mix(in srgb, var(--tema-accent, #2dd4bf) 12%, transparent);
-  --notif-primary-soft-2: color-mix(in srgb, var(--tema-accent, #2dd4bf) 22%, transparent);
   --notif-primary-border: color-mix(in srgb, var(--tema-accent, #2dd4bf) 38%, transparent);
 
   --notif-danger: #f85149;
   --notif-danger-soft: rgba(248, 81, 73, 0.12);
   --notif-success: #2ea043;
-  --notif-success-soft: rgba(46, 160, 67, 0.15);
   --notif-success-border: rgba(46, 160, 67, 0.5);
   --notif-warning: #f9ca24;
   --notif-info: #6c5ce7;
   --notif-info-soft: rgba(108, 92, 231, 0.15);
-  --notif-info-soft-2: rgba(108, 92, 231, 0.35);
   --notif-info-border: rgba(108, 92, 231, 0.55);
 
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.notificaciones-container {
   position: relative;
   display: inline-block;
 }
 
-// ⚠️ AQUÍ ESTABAN LOS ~20 BLOQUES :host-context([data-theme="..."])
-// Se eliminaron porque el tema se aplica globalmente desde el store.
-// Los colores ahora se heredan vía var(--tema-*) sin duplicar por tema.
+$radius: 2px;
+$font-display: 'JetBrains Mono', monospace;
 
 // ============================================================
 // BOTON NOTIFICACIONES
@@ -53,34 +52,34 @@
   gap: 8px;
   position: relative;
   background: transparent;
-  border: 1px solid transparent;
+  border: 1px solid var(--notif-border);
   color: var(--notif-text-secondary);
-  padding: 8px 14px;
-  border-radius: 10px;
+  padding: 6px 12px;
+  border-radius: $radius;
   cursor: pointer;
-  font-size: 0.9rem;
-  font-weight: 500;
-  font-family: inherit;
-  transition: all 0.2s ease;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-family: $font-display;
   white-space: nowrap;
+  text-transform: uppercase;
 
   svg {
     flex-shrink: 0;
-    transition: transform 0.2s ease;
+    width: 16px;
+    height: 16px;
   }
 
   .btn-texto { display: inline; }
 
   &:hover {
-    color: var(--notif-text-primary);
-    background: color-mix(in srgb, var(--tema-accent, #2dd4bf) 10%, transparent);
-    border-color: var(--notif-border);
-
-    svg { transform: scale(1.08); }
+    color: var(--notif-primary);
+    border-color: var(--notif-primary);
+    background: var(--notif-primary-soft);
   }
 
   &.tiene-notificaciones {
     color: var(--notif-primary);
+    border-color: var(--notif-primary-soft);
     svg { color: var(--notif-primary); }
   }
 
@@ -88,20 +87,30 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 20px;
-    height: 20px;
-    padding: 0 6px;
-    background: linear-gradient(135deg, var(--notif-danger), #d63031);
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    background: var(--notif-danger);
     color: white;
-    border-radius: 999px;
-    font-size: 0.65rem;
-    font-weight: 700;
-    box-shadow: 0 2px 8px rgba(248, 81, 73, 0.5);
+    border-radius: $radius;
+    font-size: 0.6rem;
+    font-weight: 800;
+    font-family: $font-display;
   }
 }
 
 // ============================================================
-// DROPDOWN  (posición intacta)
+// BACKDROP (antes no tenía estilos)
+// ============================================================
+.notificaciones-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 9998;
+}
+
+// ============================================================
+// DROPDOWN (PANEL DE CONSOLA)
 // ============================================================
 .dropdown-notificaciones {
   position: fixed;
@@ -114,11 +123,12 @@
   flex-direction: column;
   background: var(--notif-bg-dropdown);
   border: 1px solid var(--notif-border-strong);
-  border-radius: 16px;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.03);
-  z-index: 1000;
+  border-radius: $radius;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.8);
+  z-index: 9999;
   overflow: hidden;
   color: var(--notif-text-primary);
+  pointer-events: auto;
 }
 
 .dropdown-header {
@@ -126,39 +136,42 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 16px 20px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--notif-border);
   flex-shrink: 0;
   background: var(--notif-bg-header);
+  position: relative;
+  z-index: 2;
 
   .dropdown-header-left {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     min-width: 0;
 
-    svg {
-      flex-shrink: 0;
-      color: var(--notif-primary);
-    }
+    svg { flex-shrink: 0; color: var(--notif-primary); width: 16px; height: 16px; }
 
     h3 {
       margin: 0;
-      font-size: 1rem;
-      font-weight: 700;
+      font-size: 0.9rem;
+      font-weight: 800;
       color: var(--notif-text-primary);
       white-space: nowrap;
+      font-family: $font-display;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
 
     .header-badge {
-      font-size: 0.65rem;
+      font-size: 0.6rem;
       font-weight: 700;
       color: var(--notif-primary);
       background: var(--notif-primary-soft);
-      padding: 3px 10px;
-      border-radius: 999px;
+      padding: 2px 8px;
+      border-radius: $radius;
       white-space: nowrap;
       border: 1px solid var(--notif-primary-border);
+      font-family: $font-display;
     }
   }
 
@@ -166,19 +179,28 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
+    width: 28px;
+    height: 28px;
     background: transparent;
-    border: none;
-    border-radius: 10px;
+    border: 1px solid transparent;
+    border-radius: $radius;
     color: var(--notif-text-secondary);
     cursor: pointer;
     flex-shrink: 0;
-    transition: all 0.2s ease;
+    position: relative;
+    z-index: 10;
+    pointer-events: auto !important;
+
+    svg {
+      pointer-events: none;
+      width: 14px;
+      height: 14px;
+    }
 
     &:hover {
       background: var(--notif-danger-soft);
       color: var(--notif-danger);
+      border-color: var(--notif-danger);
     }
   }
 }
@@ -189,16 +211,12 @@
   overflow-x: hidden;
   padding: 8px;
   background: var(--notif-bg-body);
+  position: relative;
+  z-index: 1;
 
-  &::-webkit-scrollbar { width: 6px; }
+  &::-webkit-scrollbar { width: 4px; }
   &::-webkit-scrollbar-track { background: var(--notif-bg-header); }
-  &::-webkit-scrollbar-thumb {
-    background: var(--notif-border-strong);
-    border-radius: 3px;
-
-    &:hover { background: var(--notif-text-muted); }
-  }
-
+  &::-webkit-scrollbar-thumb { background: var(--notif-border-strong); border-radius: 0; }
   scrollbar-width: thin;
   scrollbar-color: var(--notif-border-strong) var(--notif-bg-header);
 }
@@ -211,98 +229,77 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 56px 20px;
-  gap: 14px;
+  padding: 40px 20px;
+  gap: 12px;
   color: var(--notif-text-secondary);
-  font-size: 0.85rem;
+  font-size: 0.8rem;
+  font-family: $font-display;
 
   .spinner {
-    width: 36px;
-    height: 36px;
+    width: 28px;
+    height: 28px;
     border: 3px solid var(--notif-border);
     border-top-color: var(--notif-primary);
     border-radius: 50%;
-    animation: spin 0.7s linear infinite;
+    animation: spin 0.8s linear infinite;
   }
 }
 
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
+@keyframes spin { to { transform: rotate(360deg); } }
 
 .sin-notificaciones {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 60px 24px;
+  padding: 40px 20px;
   text-align: center;
-  gap: 10px;
+  gap: 8px;
 
-  svg {
-    color: var(--notif-primary);
-    opacity: 0.35;
-    margin-bottom: 8px;
-  }
-
-  p {
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--notif-text-primary);
-    margin: 0;
-  }
-
-  span {
-    font-size: 0.8rem;
-    color: var(--notif-text-muted);
-    max-width: 260px;
-  }
+  svg { color: var(--notif-primary); opacity: 0.3; margin-bottom: 8px; width: 40px; height: 40px; }
+  p { font-size: 0.9rem; font-weight: 700; color: var(--notif-text-primary); margin: 0; font-family: $font-display; }
+  span { font-size: 0.75rem; color: var(--notif-text-muted); max-width: 260px; }
 }
 
-.lista-notificaciones {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
+.lista-notificaciones { display: flex; flex-direction: column; gap: 2px; }
 
 // ============================================================
-// ITEM NOTIFICACIÓN
+// ITEM NOTIFICACION (FILA DE LOG)
 // ============================================================
 .notificacion-item {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 14px 16px;
+  gap: 10px;
+  padding: 10px 12px;
   cursor: pointer;
-  transition: all 0.2s ease;
   position: relative;
   min-width: 0;
-  border-radius: 10px;
+  border-radius: $radius;
   border: 1px solid transparent;
   color: var(--notif-text-primary);
   background: transparent;
 
   &:hover {
-    background: var(--notif-bg-item-hover);
+    background: var(--notif-bg-header);
     border-color: var(--notif-border);
   }
 
   &.leida {
-    opacity: 0.6;
-
-    &:hover { opacity: 0.85; }
+    opacity: 0.5;
+    &:hover { opacity: 0.8; }
   }
 
   .icono-tipo {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
+    width: 32px;
+    height: 32px;
+    border-radius: $radius;
     flex-shrink: 0;
+    border: 1px solid var(--notif-border);
 
-    svg { width: 20px; height: 20px; }
+    svg { width: 16px; height: 16px; }
   }
 
   .contenido-notificacion {
@@ -310,32 +307,31 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
 
     .tipo-label {
-      font-size: 0.65rem;
+      font-size: 0.6rem;
       font-weight: 700;
       color: var(--notif-text-muted);
       text-transform: uppercase;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
+      font-family: $font-display;
     }
 
     .mensaje {
-      font-size: 0.875rem;
-      line-height: 1.5;
+      font-size: 0.8rem;
+      line-height: 1.4;
       color: var(--notif-text-primary);
       word-break: break-word;
 
-      strong {
-        color: var(--notif-primary);
-        font-weight: 600;
-      }
+      strong { color: var(--notif-primary); font-weight: 700; }
     }
 
     .fecha {
-      font-size: 0.7rem;
+      font-size: 0.65rem;
       color: var(--notif-text-muted);
       font-weight: 500;
+      font-family: $font-display;
     }
   }
 
@@ -343,85 +339,61 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 30px;
-    height: 30px;
+    width: 24px;
+    height: 24px;
     background: transparent;
     border: none;
-    border-radius: 8px;
+    border-radius: $radius;
     color: var(--notif-text-muted);
     cursor: pointer;
     flex-shrink: 0;
-    transition: all 0.2s ease;
     opacity: 0;
     padding: 0;
 
-    &:hover {
-      color: var(--notif-danger);
-      background: var(--notif-danger-soft);
-    }
+    &:hover { color: var(--notif-danger); background: var(--notif-danger-soft); }
   }
 
   &:hover .btn-eliminar { opacity: 1; }
 
   .punto-no-leida {
     position: absolute;
-    top: 18px;
-    left: 6px;
-    width: 8px;
-    height: 8px;
+    top: 14px;
+    left: 4px;
+    width: 6px;
+    height: 6px;
     background: var(--notif-primary);
     border-radius: 50%;
-    box-shadow: 0 0 10px var(--notif-primary);
   }
 }
 
 // ============================================================
-// INVITACIÓN
+// INVITACION (RESALTADO)
 // ============================================================
 .notificacion-item--invitacion {
-  background: linear-gradient(135deg, var(--notif-info-soft), rgba(108, 92, 231, 0.06));
-  border: 1px solid var(--notif-info-soft-2);
-  padding-right: 12px;
+  background: var(--notif-info-soft);
+  border: 1px solid var(--notif-info-border);
 
-  &:hover {
-    background: linear-gradient(135deg, var(--notif-info-soft-2), var(--notif-info-soft));
-    border-color: var(--notif-info-border);
-    box-shadow: 0 4px 20px rgba(108, 92, 231, 0.2);
-  }
+  &:hover { background: rgba(108, 92, 231, 0.25); }
 
   .icono-tipo {
-    background: linear-gradient(135deg, rgba(108, 92, 231, 0.3), rgba(108, 92, 231, 0.15)) !important;
-    border: 1px solid rgba(108, 92, 231, 0.45);
-    box-shadow: 0 0 12px rgba(108, 92, 231, 0.25);
+    background: transparent;
+    border-color: var(--notif-info);
+    svg { stroke: var(--notif-info) !important; }
   }
 
   .tipo-label { color: var(--notif-info) !important; }
   .mensaje strong { color: var(--notif-info); }
 
-  .punto-no-leida {
-    background: var(--notif-info);
-    box-shadow: 0 0 12px rgba(108, 92, 231, 0.9);
-  }
+  .punto-no-leida { background: var(--notif-info); }
 }
 
 // ============================================================
 // PROCESADA
 // ============================================================
 .notificacion-item--procesada {
-  background: transparent;
-  border: 1px solid transparent;
-  padding-right: 16px;
-
-  &:hover {
-    background: var(--notif-bg-item-hover);
-    border-color: var(--notif-border);
-  }
-
   .icono-tipo {
-    background: rgba(128, 128, 128, 0.1) !important;
-    border: none;
-    box-shadow: none;
-
+    background: transparent;
+    border-color: var(--notif-border);
     svg { stroke: var(--notif-text-muted) !important; }
   }
 
@@ -431,79 +403,56 @@
 }
 
 // ============================================================
-// ACCIONES INVITACIÓN
+// ACCIONES INVITACION (BOTONES DE CONSOLA)
 // ============================================================
 .acciones-invitacion {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
   align-self: center;
 
   button {
-    width: 38px;
-    height: 38px;
-    border: none;
-    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    border-radius: $radius;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.25s ease;
     flex-shrink: 0;
     padding: 0;
+    border: 1px solid transparent;
 
-    svg {
-      stroke: currentColor;
-      flex-shrink: 0;
-      transition: transform 0.2s ease;
-    }
+    svg { stroke: currentColor; flex-shrink: 0; width: 14px; height: 14px; }
 
-    &:hover:not(:disabled) svg { transform: scale(1.15); }
-    &:active { transform: scale(0.9); }
-
-    &:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
   }
 
   .btn-aceptar-invitacion {
-    background: linear-gradient(135deg, rgba(46, 160, 67, 0.25), rgba(46, 160, 67, 0.12));
+    background: transparent;
     color: var(--notif-success);
-    border: 1.5px solid var(--notif-success-border);
+    border-color: var(--notif-success-border);
 
-    &:hover:not(:disabled) {
-      background: linear-gradient(135deg, rgba(46, 160, 67, 0.4), rgba(46, 160, 67, 0.25));
-      border-color: var(--notif-success);
-      color: #4ade80;
-      box-shadow: 0 0 0 3px rgba(46, 160, 67, 0.2), 0 6px 20px rgba(46, 160, 67, 0.4);
-      transform: scale(1.05);
-    }
+    &:hover:not(:disabled) { background: rgba(46, 160, 67, 0.15); border-color: var(--notif-success); }
   }
 
   .btn-rechazar-invitacion {
-    background: linear-gradient(135deg, rgba(248, 81, 73, 0.2), rgba(248, 81, 73, 0.08));
+    background: transparent;
     color: var(--notif-danger);
-    border: 1.5px solid rgba(248, 81, 73, 0.45);
+    border-color: rgba(248, 81, 73, 0.5);
 
-    &:hover:not(:disabled) {
-      background: linear-gradient(135deg, rgba(248, 81, 73, 0.35), rgba(248, 81, 73, 0.2));
-      border-color: var(--notif-danger);
-      color: #ff6b6b;
-      box-shadow: 0 0 0 3px rgba(248, 81, 73, 0.2), 0 6px 20px rgba(248, 81, 73, 0.4);
-      transform: scale(1.05);
-    }
+    &:hover:not(:disabled) { background: rgba(248, 81, 73, 0.15); border-color: var(--notif-danger); }
   }
 }
 
 // ============================================================
-// FOOTER
+// FOOTER (BARRA DE ACCIONES)
 // ============================================================
 .dropdown-footer {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 14px 16px;
+  gap: 6px;
+  padding: 12px 16px;
   border-top: 1px solid var(--notif-border);
   flex-shrink: 0;
   background: var(--notif-bg-footer);
@@ -512,45 +461,41 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 6px;
     width: 100%;
-    padding: 11px 16px;
-    border: none;
-    border-radius: 10px;
-    font-size: 0.85rem;
-    font-weight: 600;
+    padding: 8px 12px;
+    border-radius: $radius;
+    font-size: 0.75rem;
+    font-weight: 700;
     cursor: pointer;
-    font-family: inherit;
-    transition: all 0.2s ease;
+    font-family: $font-display;
+    text-transform: uppercase;
+    border: 1px solid transparent;
 
-    svg { flex-shrink: 0; }
+    svg { flex-shrink: 0; width: 14px; height: 14px; }
   }
 
   .btn-marcar-todas {
-    background: var(--notif-primary-soft);
+    background: transparent;
     color: var(--notif-primary);
-    border: 1px solid var(--notif-primary-border);
+    border-color: var(--notif-primary-border);
 
-    &:hover {
-      background: var(--notif-primary-soft-2);
-      border-color: var(--notif-primary);
-    }
+    &:hover { background: var(--notif-primary-soft); border-color: var(--notif-primary); }
   }
 
   .btn-ver-todas {
-    background: linear-gradient(135deg, var(--notif-primary), var(--notif-primary-dark));
+    background: var(--notif-primary);
     color: #0a0f14;
+    border-color: var(--notif-primary);
 
-    &:hover {
-      box-shadow: 0 6px 20px color-mix(in srgb, var(--notif-primary) 45%, transparent);
-    }
+    &:hover { background: transparent; color: var(--notif-primary); }
   }
 }
 
 .spinner-mini-btn {
   display: inline-block;
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   border: 2px solid rgba(0, 0, 0, 0.15);
   border-top-color: currentColor;
   border-radius: 50%;
@@ -558,17 +503,12 @@
 }
 
 // ============================================================
-// MODAL CONFIRMACIÓN  (intacto)
+// MODAL CONFIRMACION
 // ============================================================
 .confirmacion-overlay {
   position: fixed !important;
-  top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  background: rgba(0, 0, 0, 0.78) !important;
+  inset: 0 !important;
+  background: rgba(0, 0, 0, 0.85) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -579,47 +519,51 @@
 .confirmacion-card {
   background: var(--notif-bg-dropdown);
   border: 1px solid var(--notif-border-strong);
-  border-radius: 16px;
-  padding: 2rem 1.75rem 1.5rem;
-  max-width: 420px;
+  border-radius: $radius;
+  padding: 1.5rem;
+  max-width: 400px;
   width: 100%;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.85rem;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+  gap: 0.75rem;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.8);
   margin: auto;
+  color: var(--notif-text-primary);
 }
 
 .confirmacion-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  border-radius: $radius;
   margin-bottom: 0.25rem;
   flex-shrink: 0;
+  border: 1px solid transparent;
 
   &--rechazo {
-    background: rgba(248, 81, 73, 0.15);
+    background: var(--notif-danger-soft);
     color: var(--notif-danger);
-    border: 1.5px solid rgba(248, 81, 73, 0.4);
+    border-color: var(--notif-danger);
   }
 }
 
 .confirmacion-titulo {
   margin: 0;
-  font-size: 1.15rem;
-  font-weight: 700;
+  font-size: 1rem;
+  font-weight: 800;
   color: var(--notif-text-primary);
   line-height: 1.3;
+  font-family: $font-display;
+  text-transform: uppercase;
 }
 
 .confirmacion-mensaje {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: 0.8rem;
   line-height: 1.5;
   color: var(--notif-text-secondary);
   text-align: center;
@@ -628,80 +572,74 @@
 .confirmacion-grupo {
   display: inline-block;
   max-width: 100%;
-  padding: 0.5rem 1rem;
+  padding: 0.4rem 0.8rem;
   background: var(--notif-primary-soft);
   border: 1px solid var(--notif-primary-border);
-  border-radius: 10px;
+  border-radius: $radius;
   color: var(--notif-primary);
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   font-weight: 700;
   line-height: 1.3;
   word-break: break-word;
   text-align: center;
+  font-family: $font-display;
 }
 
 .confirmacion-aviso {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: 0.7rem;
   line-height: 1.5;
   color: var(--notif-text-muted);
   text-align: center;
   max-width: 300px;
+  font-family: $font-display;
 }
 
 .confirmacion-acciones {
   display: flex;
-  gap: 0.6rem;
+  gap: 0.5rem;
   width: 100%;
-  margin-top: 0.75rem;
+  margin-top: 0.5rem;
 
   button {
     flex: 1;
-    padding: 0.7rem 1rem;
-    border-radius: 10px;
-    font-family: inherit;
-    font-size: 0.85rem;
-    font-weight: 600;
+    padding: 0.6rem 1rem;
+    border-radius: $radius;
+    font-family: $font-display;
+    font-size: 0.75rem;
+    font-weight: 700;
     cursor: pointer;
-    transition: all 0.2s ease;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.4rem;
+    gap: 0.3rem;
     white-space: nowrap;
-    min-height: 42px;
+    min-height: 38px;
+    border: 1px solid transparent;
+    text-transform: uppercase;
 
-    &:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
   }
 
   .btn-cancelar {
     background: transparent;
     color: var(--notif-text-secondary);
-    border: 1px solid var(--notif-border-strong);
+    border-color: var(--notif-border-strong);
 
-    &:hover:not(:disabled) {
-      background: rgba(128, 128, 128, 0.1);
-      color: var(--notif-text-primary);
-    }
+    &:hover:not(:disabled) { background: rgba(128, 128, 128, 0.1); color: var(--notif-text-primary); }
   }
 
   .btn-confirmar-rechazo {
     background: var(--notif-danger);
     color: white;
-    border: 1px solid var(--notif-danger);
+    border-color: var(--notif-danger);
 
-    &:hover:not(:disabled) {
-      background: #d63031;
-      box-shadow: 0 6px 20px rgba(248, 81, 73, 0.5);
-    }
+    &:hover:not(:disabled) { background: transparent; color: var(--notif-danger); }
   }
 }
 
 // ============================================================
-// TOAST  (intacto)
+// TOAST (NOTIFICACION FLOTANTE)
 // ============================================================
 .mensaje-flotante {
   position: fixed;
@@ -710,17 +648,19 @@
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
-  padding: 1rem 2.75rem 1rem 1rem;
-  border-radius: 12px;
-  min-width: 320px;
-  max-width: 420px;
-  z-index: 99999;
+  padding: 0.8rem 2.5rem 0.8rem 0.8rem;
+  border-radius: $radius;
+  min-width: 300px;
+  max-width: 400px;
+  z-index: 2147483646;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
   pointer-events: auto;
+  border: 1px solid transparent;
+  font-family: $font-display;
 
   &--exito {
     background: #0d2818;
-    border: 1px solid rgba(46, 160, 67, 0.6);
+    border-color: rgba(46, 160, 67, 0.6);
     color: #4ade80;
 
     .mensaje-flotante__icono { color: #4ade80; }
@@ -730,7 +670,7 @@
 
   &--error {
     background: #2d0f0f;
-    border: 1px solid rgba(248, 81, 73, 0.6);
+    border-color: rgba(248, 81, 73, 0.6);
     color: #ff6b6b;
 
     .mensaje-flotante__icono { color: #ff6b6b; }
@@ -740,7 +680,7 @@
 
   &--rechazo {
     background: #2d2410;
-    border: 1px solid rgba(249, 202, 36, 0.6);
+    border-color: rgba(249, 202, 36, 0.6);
     color: var(--notif-warning);
 
     .mensaje-flotante__icono { color: var(--notif-warning); }
@@ -765,52 +705,49 @@
   }
 
   &__titulo {
-    font-size: 0.9rem;
+    font-size: 0.8rem;
     font-weight: 700;
     line-height: 1.2;
+    text-transform: uppercase;
   }
 
   &__descripcion {
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     line-height: 1.4;
   }
 
   &__cerrar {
     position: absolute;
-    top: 0.6rem;
-    right: 0.6rem;
+    top: 0.4rem;
+    right: 0.4rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
     background: transparent;
     border: none;
-    border-radius: 50%;
+    border-radius: $radius;
     color: currentColor;
     opacity: 0.6;
     cursor: pointer;
-    transition: all 0.15s ease;
 
-    &:hover {
-      opacity: 1;
-      background: rgba(128, 128, 128, 0.2);
-    }
+    &:hover { opacity: 1; background: rgba(128, 128, 128, 0.2); }
   }
 }
 
 // ============================================================
-// RESPONSIVE  (intacto)
+// RESPONSIVE
 // ============================================================
 @media (max-width: 768px) {
   .dropdown-notificaciones {
     position: fixed;
-    top: 60px;
+    top: 56px;
     left: 0;
     right: 0;
     width: 100%;
     max-width: 100%;
-    max-height: calc(100vh - 60px);
+    max-height: calc(100vh - 56px);
     border-radius: 0;
     border-left: none;
     border-right: none;
@@ -828,55 +765,55 @@
 
 @media (max-width: 640px) {
   .btn-notificaciones {
-    padding: 8px 10px;
+    padding: 6px 8px;
 
     .btn-texto { display: none; }
 
     .badge-notificacion {
       position: absolute;
-      top: 2px;
-      right: 2px;
-      min-width: 16px;
-      height: 16px;
-      font-size: 0.55rem;
-      padding: 0 4px;
-      border: 2px solid var(--notif-bg-header);
+      top: 0;
+      right: 0;
+      min-width: 14px;
+      height: 14px;
+      font-size: 0.5rem;
+      padding: 0 3px;
+      border: 1px solid var(--notif-bg-header);
     }
   }
 
-  .dropdown-notificaciones { top: 56px; }
+  .dropdown-notificaciones { top: 52px; }
 
   .notificacion-item {
-    padding: 12px;
+    padding: 8px 10px;
 
-    .icono-tipo { width: 36px; height: 36px; }
+    .icono-tipo { width: 28px; height: 28px; }
     .btn-eliminar { opacity: 1; }
   }
 
   .acciones-invitacion {
-    gap: 6px;
+    gap: 4px;
 
     button {
-      width: 34px;
-      height: 34px;
+      width: 28px;
+      height: 28px;
     }
   }
 
   .confirmacion-card {
-    padding: 1.75rem 1.25rem 1.25rem;
+    padding: 1.25rem 1rem;
     max-width: 100%;
   }
 
-  .confirmacion-titulo { font-size: 1.05rem; }
+  .confirmacion-titulo { font-size: 0.9rem; }
 
   .confirmacion-grupo {
-    font-size: 0.875rem;
-    padding: 0.45rem 0.85rem;
+    font-size: 0.8rem;
+    padding: 0.35rem 0.6rem;
   }
 
   .confirmacion-acciones {
     flex-direction: column-reverse;
-    gap: 0.5rem;
+    gap: 0.4rem;
 
     button {
       width: 100%;
@@ -887,27 +824,27 @@
 
 @media (max-width: 480px) {
   .notificacion-item {
-    padding: 10px;
-    gap: 8px;
+    padding: 8px;
+    gap: 6px;
 
     .icono-tipo {
-      width: 32px;
-      height: 32px;
+      width: 24px;
+      height: 24px;
 
-      svg { width: 14px; height: 14px; }
+      svg { width: 12px; height: 12px; }
     }
   }
 
   .notificacion-item--invitacion .acciones-invitacion {
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
   }
 
   .acciones-invitacion button {
-    width: 30px;
-    height: 30px;
+    width: 24px;
+    height: 24px;
 
-    svg { width: 12px; height: 12px; }
+    svg { width: 10px; height: 10px; }
   }
 }
 
@@ -918,14 +855,14 @@
     transition-duration: 0.01ms !important;
   }
 }
+
 // ============================================================
-// MODO PANEL (cuando el navbar lo controla)
+// MODO PANEL (cuando el navbar lo controla; NO se mueve al body)
 // ============================================================
 .notificaciones-container.modo-panel {
   display: block;
   width: 100%;
 
-  // El dropdown interno ya no se posiciona raro: el navbar controla el wrapper
   .dropdown-notificaciones {
     position: relative !important;
     top: auto !important;
@@ -935,12 +872,6 @@
     max-height: 100% !important;
     box-shadow: none;
     border: none;
-    border-radius: 16px;
-    animation: none;
+    border-radius: $radius;
   }
 }
-
-// ============================================================
-// ITEM DEL SIDEBAR (badge cuando está contraído)
-// ============================================================
-// (El .menu-item ya lo estiliza el navbar.component.scss)

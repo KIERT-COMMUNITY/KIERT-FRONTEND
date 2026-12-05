@@ -1,66 +1,85 @@
+// ============================================================
+// MODAL COMPARTIR - ESTILO TERMINAL (ESTÁTICO)
+// ============================================================
+$primary: #1d9bf0;
+$primary-dark: #1a8cd8;
+$bg-card: #1b232c;
+$bg-input: #0f1419;
+$border: #2f3336;
+$text-primary: #e7e9ea;
+$text-secondary: #8b98a5;
+$text-muted: #5a6a7a;
+$danger: #f4212e;
+$success: #00ba7c;
+$radius: 2px;
+$font-display: 'JetBrains Mono', monospace;
+
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.7);
+  background: rgba(0, 0, 0, 0.85);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 9999;
   padding: 20px;
-  backdrop-filter: blur(4px);
 }
 
 .modal-content {
-  background: #1b232c;
-  border-radius: 16px;
-  padding: 24px;
+  background: $bg-card;
+  border-radius: $radius;
+  padding: 20px;
   max-width: 520px;
   width: 100%;
   max-height: 90vh;
   overflow-y: auto;
-  color: #e7e9ea;
-  border: 1px solid #2f3336;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-  animation: slideUp 0.3s ease;
-}
-
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+  color: $text-primary;
+  border: 1px solid $border;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.8);
 }
 
 .modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid $border;
 
   h2 {
-    font-size: 1.2rem;
+    font-size: 1.1rem;
     margin: 0;
-    color: #e7e9ea;
+    color: $text-primary;
+    font-family: $font-display;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 800;
   }
 }
 
 .btn-close {
   background: none;
-  border: none;
-  color: #8b98a5;
+  border: 1px solid transparent;
+  color: $text-secondary;
   cursor: pointer;
   padding: 4px;
   display: inline-flex;
   align-items: center;
-  transition: color 0.2s;
+  border-radius: $radius;
 
-  svg { stroke: currentColor; }
+  svg { stroke: currentColor; width: 16px; height: 16px; }
 
-  &:hover { color: #e7e9ea; }
+  &:hover {
+    color: $text-primary;
+    border-color: $border;
+    background: $bg-input;
+  }
 }
 
 .section {
-  margin-bottom: 24px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid #2f3336;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid $border;
 
   &:last-of-type {
     border-bottom: none;
@@ -69,12 +88,13 @@
 }
 
 .section-title {
-  font-size: 0.85rem;
-  color: #8b98a5;
+  font-size: 0.7rem;
+  color: $text-secondary;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  font-weight: 600;
-  margin: 0 0 12px;
+  font-weight: 700;
+  margin: 0 0 10px;
+  font-family: $font-display;
 }
 
 .form-group {
@@ -83,46 +103,52 @@
 
 .form-control {
   width: 100%;
-  padding: 12px;
-  background: #0f1419;
-  border: 1px solid #2f3336;
-  border-radius: 8px;
-  color: #e7e9ea;
-  font-family: inherit;
-  font-size: 0.95rem;
+  padding: 10px 12px;
+  background: $bg-input;
+  border: 1px solid $border;
+  border-radius: $radius;
+  color: $text-primary;
+  font-family: $font-display;
+  font-size: 0.85rem;
   resize: vertical;
   box-sizing: border-box;
 
   &:focus {
     outline: none;
-    border-color: #1d9bf0;
-    box-shadow: 0 0 0 3px rgba(29, 155, 240, 0.1);
+    border-color: $primary;
   }
 
-  &::placeholder { color: #5a6a7a; }
+  &::placeholder { color: $text-muted; }
 }
 
 .char-count {
   display: block;
   text-align: right;
-  font-size: 0.75rem;
-  color: #8b98a5;
+  font-size: 0.65rem;
+  color: $text-muted;
   margin-top: 4px;
+  font-family: $font-display;
 }
 
 .btn-primary-full {
   width: 100%;
-  padding: 12px;
-  background: #1d9bf0;
+  padding: 10px;
+  background: $primary;
   color: white;
-  border: none;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 0.95rem;
+  border: 1px solid $primary;
+  border-radius: $radius;
+  font-weight: 700;
+  font-size: 0.8rem;
   cursor: pointer;
-  transition: all 0.2s;
+  font-family: $font-display;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 
-  &:hover:not(:disabled) { background: #1a8cd8; }
+  &:hover:not(:disabled) {
+    background: transparent;
+    color: $primary;
+  }
+
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
@@ -136,20 +162,22 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 12px 6px;
-  background: #0f1419;
-  border: 1px solid #2f3336;
-  border-radius: 10px;
-  color: #8b98a5;
+  gap: 6px;
+  padding: 10px 6px;
+  background: $bg-input;
+  border: 1px solid $border;
+  border-radius: $radius;
+  color: $text-secondary;
   cursor: pointer;
-  transition: all 0.2s;
-  font-size: 0.65rem;
+  font-size: 0.6rem;
+  font-family: $font-display;
+  text-transform: uppercase;
 
-  span { font-weight: 500; }
+  span { font-weight: 600; }
 
   &:hover {
-    transform: translateY(-2px);
+    border-color: $text-secondary;
+    color: $text-primary;
   }
 
   &.whatsapp:hover { color: #25D366; border-color: #25D366; }
@@ -166,47 +194,50 @@
 
 .link-input {
   flex: 1;
-  padding: 10px 12px;
-  background: #0f1419;
-  border: 1px solid #2f3336;
-  border-radius: 8px;
-  color: #8b98a5;
-  font-size: 0.85rem;
+  padding: 8px 10px;
+  background: $bg-input;
+  border: 1px solid $border;
+  border-radius: $radius;
+  color: $text-secondary;
+  font-size: 0.75rem;
   overflow: hidden;
   text-overflow: ellipsis;
   box-sizing: border-box;
+  font-family: $font-display;
 
-  &:focus { outline: none; }
+  &:focus { outline: none; border-color: $primary; }
 }
 
 .btn-copy {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 10px 16px;
-  background: #1d9bf0;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 0.85rem;
+  padding: 8px 14px;
+  background: transparent;
+  color: $primary;
+  border: 1px solid $primary;
+  border-radius: $radius;
+  font-weight: 700;
+  font-size: 0.75rem;
   cursor: pointer;
-  transition: all 0.2s;
   white-space: nowrap;
+  font-family: $font-display;
+  text-transform: uppercase;
 
-  svg { stroke: currentColor; }
+  svg { stroke: currentColor; width: 14px; height: 14px; }
 
-  &:hover { background: #1a8cd8; }
+  &:hover { background: rgba($primary, 0.1); }
 }
 
 .error-message {
   background: rgba(244, 33, 46, 0.1);
-  border: 1px solid #f4212e;
-  color: #f4212e;
-  padding: 10px;
-  border-radius: 8px;
+  border: 1px solid $danger;
+  color: $danger;
+  padding: 8px 12px;
+  border-radius: $radius;
   margin-top: 12px;
-  font-size: 0.9rem;
+  font-size: 0.75rem;
+  font-family: $font-display;
 }
 
 .success-message {
@@ -215,34 +246,39 @@
 
   .success-icon {
     margin-bottom: 12px;
-    color: #00ba7c;
+    color: $success;
 
-    svg { stroke: currentColor; }
+    svg { stroke: currentColor; width: 40px; height: 40px; }
   }
 
   h3 {
     margin: 0 0 8px;
-    color: #00ba7c;
-    font-size: 1.2rem;
+    color: $success;
+    font-size: 1.1rem;
+    font-family: $font-display;
+    text-transform: uppercase;
   }
 
   p {
-    color: #8b98a5;
+    color: $text-secondary;
     margin-bottom: 20px;
+    font-size: 0.8rem;
   }
 }
 
 .btn-primary {
-  padding: 10px 24px;
-  background: #1d9bf0;
+  padding: 8px 20px;
+  background: $primary;
   color: white;
-  border: none;
-  border-radius: 20px;
-  font-weight: 600;
+  border: 1px solid $primary;
+  border-radius: $radius;
+  font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s;
+  font-family: $font-display;
+  text-transform: uppercase;
+  font-size: 0.75rem;
 
-  &:hover { background: #1a8cd8; }
+  &:hover { background: transparent; color: $primary; }
 }
 
 @media (max-width: 480px) {
@@ -251,6 +287,6 @@
   }
 
   .modal-content {
-    padding: 16px;
+    padding: 14px;
   }
 }

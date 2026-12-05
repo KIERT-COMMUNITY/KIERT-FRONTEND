@@ -1,10 +1,26 @@
 // src/app/features/admin/admin-anuncios/admin-anuncios.component.scss
 
+// ============================================================
+// VARIABLES
+// ============================================================
+$primary: #2dd4bf;
+$danger: #f85149;
+$text-primary: #e6edf3;
+$text-secondary: #8b98a5;
+$bg-card: rgba(22, 27, 34, 0.7);
+$border: rgba(255, 255, 255, 0.08);
+$radius: 2px;
+$font-display: 'JetBrains Mono', monospace;
+
+// ============================================================
+// CONTENEDOR PRINCIPAL
+// ============================================================
 .admin-anuncios {
   padding: 32px 24px;
   max-width: 1200px;
   margin: 0 auto;
   box-sizing: border-box;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   @media (max-width: 600px) {
     padding: 20px 12px;
@@ -12,12 +28,20 @@
 }
 
 .admin-title {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #e6edf3;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: $text-primary;
   margin-bottom: 24px;
+  font-family: $font-display;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid $border;
 }
 
+// ============================================================
+// LAYOUT
+// ============================================================
 .admin-layout {
   display: grid;
   grid-template-columns: 380px 1fr;
@@ -30,54 +54,63 @@
 }
 
 .form-title {
-  font-size: 1rem;
-  font-weight: 600;
-  color: #e6edf3;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: $text-primary;
   margin-bottom: 16px;
+  font-family: $font-display;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
+// ============================================================
+// FORMULARIO Y LISTA (PANELES)
+// ============================================================
 .anuncio-form,
 .anuncio-lista {
-  background: rgba(22, 27, 34, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
+  background: $bg-card;
+  border: 1px solid $border;
+  border-radius: $radius;
   padding: 20px;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
 }
 
-/* ---------- Formulario ---------- */
+// ============================================================
+// FORMULARIO
+// ============================================================
 .field {
   display: block;
   margin-bottom: 14px;
 
   span {
     display: block;
-    font-size: 0.75rem;
-    color: #8b98a5;
+    font-size: 0.65rem;
+    color: $text-secondary;
     margin-bottom: 6px;
     text-transform: uppercase;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+    font-family: $font-display;
   }
 
   input:not([type="checkbox"]),
   textarea {
     width: 100%;
-    padding: 10px 12px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 6px;
-    color: #e6edf3;
-    font-size: 0.875rem;
+    padding: 8px 12px;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: $radius;
+    color: $text-primary;
+    font-size: 0.8rem;
     box-sizing: border-box;
-    font-family: inherit;
+    font-family: $font-display;
     max-width: 100%;
+    outline: none;
 
     &:focus {
-      outline: none;
-      border-color: #2dd4bf;
-      box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.12);
+      border-color: $primary;
     }
   }
 
@@ -94,45 +127,51 @@
     margin-bottom: 20px;
 
     input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
+      width: 16px;
+      height: 16px;
       flex-shrink: 0;
-      accent-color: #2dd4bf;
+      accent-color: $primary;
       margin: 0;
+      cursor: pointer;
     }
 
     span {
       margin: 0;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       text-transform: none;
-      color: #e6edf3;
+      color: $text-primary;
       line-height: 1.2;
+      font-weight: 500;
+      font-family: inherit;
     }
   }
 
   input[type="file"] {
     width: 100%;
-    font-size: 0.8rem;
-    color: #8b98a5;
+    font-size: 0.75rem;
+    color: $text-secondary;
+    font-family: $font-display;
   }
 }
 
 .error-msg {
   display: block;
   margin-top: 4px;
-  font-size: 0.7rem;
-  color: #f85149;
+  font-size: 0.65rem;
+  color: $danger;
+  font-family: $font-display;
 }
 
 .form-alert {
   padding: 8px 12px;
-  background: rgba(248, 81, 73, 0.08);
+  background: rgba(248, 81, 73, 0.1);
   border: 1px solid rgba(248, 81, 73, 0.4);
-  color: #ff7b72;
-  border-radius: 6px;
-  font-size: 0.75rem;
+  color: $danger;
+  border-radius: $radius;
+  font-size: 0.7rem;
   margin-bottom: 14px;
   word-break: break-word;
+  font-family: $font-display;
 }
 
 .preview {
@@ -142,8 +181,8 @@
     width: 100%;
     max-height: 180px;
     object-fit: cover;
-    border-radius: 6px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: $radius;
+    border: 1px solid $border;
     display: block;
   }
 }
@@ -158,17 +197,25 @@
 .btn-primary,
 .btn-secondary {
   flex: 1 1 120px;
-  padding: 10px;
-  border: none;
-  border-radius: 6px;
-  font-size: 0.85rem;
-  font-weight: 600;
+  padding: 9px;
+  border-radius: $radius;
+  font-size: 0.75rem;
+  font-weight: 700;
   cursor: pointer;
+  font-family: $font-display;
+  text-transform: uppercase;
+  border: 1px solid transparent;
 }
 
 .btn-primary {
-  background: #2dd4bf;
+  background: $primary;
   color: #0d1117;
+  border-color: $primary;
+
+  &:hover:not(:disabled) {
+    background: transparent;
+    color: $primary;
+  }
 
   &:disabled {
     opacity: 0.5;
@@ -177,27 +224,34 @@
 }
 
 .btn-secondary {
-  background: rgba(255, 255, 255, 0.08);
-  color: #e6edf3;
+  background: transparent;
+  border-color: $border;
+  color: $text-primary;
+
+  &:hover {
+    border-color: $text-secondary;
+  }
 }
 
-/* ---------- Lista ---------- */
+// ============================================================
+// LISTA
+// ============================================================
 .anuncio-item {
   display: flex;
   gap: 12px;
-  padding: 16px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 14px 0;
+  border-bottom: 1px solid $border;
   align-items: flex-start;
   min-width: 0;
   width: 100%;
-  flex-wrap: wrap; /* Permite que los botones bajen en mobile */
+  flex-wrap: wrap;
 
   &:last-child {
     border-bottom: none;
   }
 
   &--flotante {
-    border-left: 3px solid #2dd4bf;
+    border-left: 3px solid $primary;
     padding-left: 10px;
   }
 }
@@ -206,56 +260,69 @@
   width: 80px;
   height: 60px;
   object-fit: cover;
-  border-radius: 6px;
+  border-radius: $radius;
   flex-shrink: 0;
+  border: 1px solid $border;
 
   &--empty {
     background: rgba(255, 255, 255, 0.04);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.65rem;
-    color: #8b98a5;
+    font-size: 0.6rem;
+    color: $text-secondary;
+    font-family: $font-display;
   }
 }
 
 .anuncio-info {
-  flex: 1 1 200px; /* Ocupa el espacio disponible, pero puede encogerse */
+  flex: 1 1 200px;
   min-width: 0;
   overflow: hidden;
 
   h3 {
-    font-size: 0.9rem;
-    color: #e6edf3;
+    font-size: 0.85rem;
+    color: $primary;
     margin: 0 0 4px;
     word-break: break-word;
     white-space: normal;
+    font-family: $font-display;
+    font-weight: 700;
   }
 
   p {
-    font-size: 0.8rem;
-    color: #8b98a5;
+    font-size: 0.75rem;
+    color: $text-secondary;
     margin: 0 0 4px;
     word-break: break-word;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+    line-height: 1.4;
   }
 
   a {
-    font-size: 0.75rem;
-    color: #2dd4bf;
+    font-size: 0.7rem;
+    color: $primary;
     word-break: break-all;
     display: block;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 100%;
+    font-family: $font-display;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 }
 
-/* Botones: en PC van a la derecha, en mobile bajan a una fila */
+// ============================================================
+// ACCIONES
+// ============================================================
 .anuncio-acciones {
   display: flex;
   flex-direction: column;
@@ -263,21 +330,23 @@
   flex-shrink: 0;
 
   button {
-    padding: 6px 12px;
-    border: none;
-    border-radius: 4px;
-    font-size: 0.75rem;
-    font-weight: 600;
+    padding: 5px 12px;
+    border: 1px solid transparent;
+    border-radius: $radius;
+    font-size: 0.7rem;
+    font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
     width: 100%;
+    font-family: $font-display;
+    text-transform: uppercase;
   }
 
   @media (max-width: 650px) {
     flex-direction: row;
     width: 100%;
     margin-top: 8px;
-    gap: 8px;
+    gap: 6px;
 
     button {
       flex: 1;
@@ -287,29 +356,43 @@
 }
 
 .btn-edit {
-  background: rgba(45, 212, 191, 0.15);
-  color: #2dd4bf;
+  background: transparent;
+  border-color: rgba(45, 212, 191, 0.4);
+  color: $primary;
+
+  &:hover {
+    background: rgba(45, 212, 191, 0.1);
+    border-color: $primary;
+  }
 }
 
 .btn-delete {
-  background: rgba(248, 81, 73, 0.15);
-  color: #ff7b72;
+  background: transparent;
+  border-color: rgba(248, 81, 73, 0.4);
+  color: $danger;
+
+  &:hover {
+    background: rgba(248, 81, 73, 0.1);
+    border-color: $danger;
+  }
 }
 
 .empty {
-  color: #8b98a5;
-  font-size: 0.85rem;
+  color: $text-secondary;
+  font-size: 0.8rem;
   text-align: center;
   padding: 20px 0;
   word-break: break-word;
+  font-family: $font-display;
 }
+
 // ============================================================
-// MODAL DE CONFIRMACIÓN (ESTÉTICO)
+// MODAL DE CONFIRMACIÓN
 // ============================================================
 .admin-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.7);
+  background: rgba(0, 0, 0, 0.85);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -318,9 +401,9 @@
 }
 
 .admin-modal {
-  background: #131a20;
-  border: 1px solid rgba(248, 81, 73, 0.3);
-  border-radius: 12px;
+  background: $bg-card;
+  border: 1px solid rgba(248, 81, 73, 0.4);
+  border-radius: $radius;
   width: 100%;
   max-width: 420px;
   display: flex;
@@ -328,76 +411,91 @@
   overflow: hidden;
 
   &__header {
-    padding: 18px 20px;
-    border-bottom: 1px solid rgba(248, 81, 73, 0.2);
+    padding: 14px 18px;
+    border-bottom: 1px solid rgba(248, 81, 73, 0.3);
     background: rgba(248, 81, 73, 0.05);
 
     h2 {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: #f85149;
+      font-size: 1rem;
+      font-weight: 800;
+      color: $danger;
       margin: 0;
+      font-family: $font-display;
+      text-transform: uppercase;
     }
   }
 
   &__body {
-    padding: 20px;
+    padding: 18px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
 
     p {
       margin: 0;
-      font-size: 0.9rem;
-      color: #e6edf3;
+      font-size: 0.85rem;
+      color: $text-primary;
       line-height: 1.5;
     }
 
     strong {
-      color: #2dd4bf;
-      font-weight: 600;
+      color: $primary;
+      font-weight: 700;
+      font-family: $font-display;
     }
   }
 
   &__warning {
-    color: #8b98a5 !important;
-    font-size: 0.8rem !important;
+    color: $text-secondary !important;
+    font-size: 0.7rem !important;
+    font-family: $font-display;
   }
 
   &__footer {
     display: flex;
     justify-content: flex-end;
-    gap: 10px;
-    padding: 16px 20px;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    gap: 8px;
+    padding: 14px 18px;
+    border-top: 1px solid $border;
     background: rgba(0, 0, 0, 0.2);
     flex-wrap: wrap;
 
     button {
       flex: 1 1 120px;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      font-family: inherit;
+      padding: 8px 14px;
+      border-radius: $radius;
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-family: $font-display;
       cursor: pointer;
       border: 1px solid transparent;
-      min-height: 40px;
+      min-height: 36px;
       display: flex;
       align-items: center;
       justify-content: center;
+      text-transform: uppercase;
     }
   }
 }
 
 .admin-btn-secondary {
   background: transparent;
-  border-color: rgba(255, 255, 255, 0.1);
-  color: #8b98a5;
+  border-color: $border;
+  color: $text-secondary;
+
+  &:hover {
+    border-color: $text-primary;
+    color: $text-primary;
+  }
 }
 
 .admin-btn-danger {
   background: rgba(248, 81, 73, 0.15);
-  border-color: rgba(248, 81, 73, 0.3);
-  color: #f85149;
+  border-color: rgba(248, 81, 73, 0.5);
+  color: $danger;
+
+  &:hover {
+    background: transparent;
+    border-color: $danger;
+  }
 }

@@ -13,6 +13,8 @@ $text-muted: #5a6a7a;
 $danger: #f85149;
 $sidebar-expanded: 260px;
 $sidebar-collapsed: 78px;
+$radius: 2px;
+$font-display: 'JetBrains Mono', monospace;
 
 :host {
   display: block;
@@ -45,8 +47,8 @@ $sidebar-collapsed: 78px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 72px;
-  padding: 0 14px 0 20px;
+  min-height: 64px;
+  padding: 0 12px 0 16px;
   border-bottom: 1px solid $border;
 }
 
@@ -56,12 +58,13 @@ $sidebar-collapsed: 78px;
   gap: 4px;
   min-width: 0;
   color: inherit;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 1.2rem;
-  font-weight: 700;
+  font-family: $font-display;
+  font-size: 1.1rem;
+  font-weight: 800;
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
+  text-transform: uppercase;
 
   .brand-prompt { color: $primary; }
   .brand-name { color: $text-primary; }
@@ -71,21 +74,26 @@ $sidebar-collapsed: 78px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  flex: 0 0 36px;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
   padding: 0;
   color: $text-secondary;
-  background: $bg-secondary;
+  background: transparent;
   border: 1px solid $border;
-  border-radius: 10px;
+  border-radius: $radius;
   cursor: pointer;
 
-  svg { width: 19px; height: 19px; }
+  svg { width: 16px; height: 16px; }
+
+  &:hover {
+    border-color: $primary;
+    color: $primary;
+  }
 
   &:focus-visible {
-    outline: 2px solid $primary;
-    outline-offset: 2px;
+    outline: 1px solid $primary;
+    outline-offset: 1px;
   }
 }
 
@@ -100,34 +108,35 @@ $sidebar-collapsed: 78px;
 .navbar-menu-inner {
   flex: 1;
   min-height: 0;
-  padding: 14px 12px;
+  padding: 12px 8px;
   overflow-x: hidden;
   overflow-y: auto;
   scrollbar-color: $border transparent;
   scrollbar-width: thin;
 
-  &::-webkit-scrollbar { width: 5px; }
-  &::-webkit-scrollbar-thumb { background: $border; border-radius: 10px; }
+  &::-webkit-scrollbar { width: 4px; }
+  &::-webkit-scrollbar-thumb { background: $border; border-radius: 0; }
 }
 
 .menu-section {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 
-  & + .menu-section { margin-top: 20px; }
+  & + .menu-section { margin-top: 16px; }
 }
 
 .menu-section-title {
   display: block;
-  margin: 0 10px 7px;
+  margin: 0 8px 6px;
   color: $text-muted;
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.11em;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
   line-height: 1.2;
   text-transform: uppercase;
   white-space: nowrap;
+  font-family: $font-display;
 }
 
 .menu-item {
@@ -135,32 +144,33 @@ $sidebar-collapsed: 78px;
   display: flex;
   align-items: center;
   width: 100%;
-  min-height: 44px;
-  gap: 12px;
-  padding: 10px 12px;
+  min-height: 40px;
+  gap: 10px;
+  padding: 8px 10px;
   color: $text-secondary;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: $radius;
   box-sizing: border-box;
-  font-family: inherit;
-  font-size: 0.91rem;
-  font-weight: 500;
+  font-family: $font-display;
+  font-size: 0.8rem;
+  font-weight: 600;
   line-height: 1.2;
   text-align: left;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
+  text-transform: uppercase;
 
   &::before {
     content: '';
     position: absolute;
     top: 50%;
-    left: -1px;
+    left: 0;
     width: 3px;
     height: 0;
     background: $primary;
-    border-radius: 0 4px 4px 0;
+    border-radius: 0;
     transform: translateY(-50%);
   }
 
@@ -168,15 +178,21 @@ $sidebar-collapsed: 78px;
     color: $primary;
     background: $primary-light;
     border-color: $primary-border;
-    font-weight: 600;
+    font-weight: 700;
 
-    &::before { height: 24px; }
+    &::before { height: 20px; }
     .menu-icon { color: $primary; }
   }
 
+  &:hover:not(.active) {
+    color: $text-primary;
+    background: rgba(255, 255, 255, 0.03);
+    border-color: $border;
+  }
+
   &:focus-visible {
-    outline: 2px solid $primary;
-    outline-offset: 2px;
+    outline: 1px solid $primary;
+    outline-offset: 1px;
   }
 }
 
@@ -186,12 +202,12 @@ $sidebar-collapsed: 78px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 21px;
-  height: 21px;
-  flex: 0 0 21px;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
   color: $text-muted;
 
-  svg { width: 20px; height: 20px; }
+  svg { width: 16px; height: 16px; }
 }
 
 .menu-label {
@@ -204,32 +220,38 @@ $sidebar-collapsed: 78px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 21px;
-  height: 21px;
+  min-width: 18px;
+  height: 18px;
   margin-left: auto;
-  padding: 0 6px;
+  padding: 0 5px;
   color: #ffffff;
   background: $danger;
-  border: 2px solid $bg-primary;
-  border-radius: 20px;
+  border: 1px solid $bg-primary;
+  border-radius: $radius;
   box-sizing: border-box;
-  font-size: 0.66rem;
-  font-weight: 700;
+  font-size: 0.6rem;
+  font-weight: 800;
   line-height: 1;
+  font-family: $font-display;
 }
 
 .navbar-footer {
   flex: 0 0 auto;
-  padding: 12px;
+  padding: 10px 8px;
   border-top: 1px solid $border;
   background: rgba(13, 17, 23, 0.86);
 }
 
 .btn-logout {
   color: $danger;
-  border-color: rgba(248, 81, 73, 0.18);
+  border-color: rgba(248, 81, 73, 0.2);
 
   .menu-icon { color: $danger; }
+
+  &:hover {
+    background: rgba(248, 81, 73, 0.05);
+    border-color: $danger;
+  }
 }
 
 .navbar-toggle,
@@ -243,26 +265,26 @@ $sidebar-collapsed: 78px;
 
   .sidebar-header {
     justify-content: center;
-    min-height: 72px;
-    padding: 0 10px;
+    min-height: 64px;
+    padding: 0 8px;
   }
 
   .sidebar-brand { display: none; }
 
   .collapse-button {
-    width: 42px;
-    height: 42px;
-    flex-basis: 42px;
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
   }
 
-  .navbar-menu-inner { padding: 14px 10px; }
+  .navbar-menu-inner { padding: 12px 8px; }
 
   .menu-section {
     align-items: center;
 
     & + .menu-section {
-      margin-top: 14px;
-      padding-top: 14px;
+      margin-top: 12px;
+      padding-top: 12px;
       border-top: 1px solid $border;
     }
   }
@@ -277,12 +299,12 @@ $sidebar-collapsed: 78px;
 
   .menu-item {
     justify-content: center;
-    width: 54px;
-    min-height: 46px;
-    padding: 11px;
+    width: 48px;
+    min-height: 42px;
+    padding: 10px;
     gap: 0;
 
-    &::before { left: -10px; }
+    &::before { left: -8px; }
   }
 
   .menu-label {
@@ -295,18 +317,18 @@ $sidebar-collapsed: 78px;
 
   .menu-badge {
     position: absolute;
-    top: 3px;
+    top: 2px;
     right: 2px;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 4px;
-    font-size: 0.58rem;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 3px;
+    font-size: 0.55rem;
   }
 
   .navbar-footer {
     display: flex;
     justify-content: center;
-    padding: 12px 10px;
+    padding: 10px 8px;
   }
 }
 
@@ -317,261 +339,40 @@ $sidebar-collapsed: 78px;
 }
 
 // ============================================================
-// NOTIFICACIONES — panel flotante (no se recorta)
+// NOTIFICACIONES — PANEL FLOTANTE
 // ============================================================
 .notificaciones-panel-backdrop {
   position: fixed;
   inset: 0;
   z-index: 1190;
-  background: rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(2px);
-  animation: notif-fade 0.15s ease-out;
+  background: rgba(0, 0, 0, 0.6);
 }
 
 .notificaciones-panel-flotante {
   position: fixed;
-  top: 72px;
+  top: 64px;
   left: calc(#{$sidebar-expanded} + 12px);
   z-index: 1200;
   width: 420px;
   max-width: calc(100vw - #{$sidebar-expanded} - 32px);
-  max-height: calc(100vh - 96px);
+  max-height: calc(100vh - 80px);
   overflow: visible;
-  animation: notif-pop 0.18s ease-out;
 
-  // El componente hijo ya trae su dropdown con su propio estilo
   ::ng-deep .dropdown-notificaciones {
     position: relative !important;
     top: auto !important;
     left: auto !important;
     width: 100% !important;
     max-width: 100% !important;
-    max-height: calc(100vh - 96px) !important;
-    box-shadow:
-      0 24px 64px rgba(0, 0, 0, 0.75),
-      0 0 0 1px rgba(255, 255, 255, 0.04),
-      0 0 0 1px rgba(45, 212, 191, 0.18);
+    max-height: calc(100vh - 80px) !important;
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.8);
+    border-radius: $radius;
   }
 }
 
-@keyframes notif-pop {
-  from { opacity: 0; transform: translateY(-8px) scale(0.98); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-@keyframes notif-fade {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-// Sidebar contraído → mover panel a la izquierda
 :host:has(.navbar.menu-contraido) .notificaciones-panel-flotante {
   left: calc(#{$sidebar-collapsed} + 12px);
   max-width: calc(100vw - #{$sidebar-collapsed} - 32px);
-}
-
-// ============================================================
-// RESPONSIVE (MÓVIL)
-// ============================================================
-@media (max-width: 1024px) {
-  :host,
-  :host:has(.navbar.menu-contraido) {
-    width: 100%;
-    min-width: 0;
-    height: 60px;
-    flex: 0 0 60px;
-  }
-
-  .navbar,
-  .navbar.menu-contraido {
-    position: fixed;
-    inset: 0 0 auto;
-    width: 100%;
-    height: 60px;
-    border-right: 0;
-    border-bottom: 1px solid $border;
-  }
-
-  .navbar-mobile-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 60px;
-    padding: 0 16px;
-  }
-
-  .sidebar-header { display: none; }
-
-  .navbar-toggle {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    gap: 5px;
-    padding: 8px;
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 9px;
-    cursor: pointer;
-
-    .toggle-line {
-      display: block;
-      width: 22px;
-      height: 2px;
-      margin: 0 auto;
-      background: $text-primary;
-      border-radius: 2px;
-      transform-origin: center;
-    }
-
-    &.is-active {
-      .toggle-line:nth-child(1) { background: $primary; transform: translateY(7px) rotate(45deg); }
-      .toggle-line:nth-child(2) { opacity: 0; }
-      .toggle-line:nth-child(3) { background: $primary; transform: translateY(-7px) rotate(-45deg); }
-    }
-  }
-
-  .navbar-container {
-    position: fixed;
-    top: 60px;
-    bottom: 0;
-    left: 0;
-    width: min(86vw, 310px);
-    height: calc(100dvh - 60px);
-    background: rgba(13, 17, 23, 0.99);
-    border-right: 1px solid $border;
-    display: none;
-  }
-
-  .navbar.menu-abierto .navbar-container { display: flex; }
-
-  .navbar.menu-contraido {
-    .navbar-menu-inner { padding: 16px 14px; }
-
-    .menu-section {
-      align-items: stretch;
-
-      & + .menu-section {
-        margin-top: 20px;
-        padding-top: 0;
-        border-top: 0;
-      }
-    }
-
-    .menu-section-title {
-      width: auto;
-      height: auto;
-      margin: 0 10px 7px;
-      overflow: visible;
-      opacity: 1;
-    }
-
-    .menu-item {
-      justify-content: flex-start;
-      width: 100%;
-      min-height: 46px;
-      padding: 11px 12px;
-      gap: 12px;
-
-      &::before { left: -1px; }
-    }
-
-    .menu-label {
-      width: auto;
-      height: auto;
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .menu-badge {
-      position: static;
-      min-width: 21px;
-      height: 21px;
-      margin-left: auto;
-      padding: 0 6px;
-      font-size: 0.66rem;
-    }
-
-    .navbar-footer {
-      display: block;
-      padding: 12px 14px;
-    }
-  }
-
-  .navbar-overlay {
-    position: fixed;
-    inset: 60px 0 0;
-    z-index: 990;
-    display: block;
-    width: 100%;
-    height: calc(100dvh - 60px);
-    padding: 0;
-    background: rgba(0, 0, 0, 0.6);
-    border: 0;
-  }
-
-  // Panel de notificaciones en móvil → centrado
-  .notificaciones-panel-flotante {
-    top: 68px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: calc(100vw - 24px);
-    max-width: 440px;
-    max-height: calc(100dvh - 84px);
-
-    ::ng-deep .dropdown-notificaciones {
-      max-height: calc(100dvh - 84px) !important;
-    }
-  }
-}
-
-@media (max-width: 640px) {
-  :host,
-  :host:has(.navbar.menu-contraido) {
-    height: 56px;
-    flex-basis: 56px;
-  }
-
-  .navbar,
-  .navbar.menu-contraido,
-  .navbar-mobile-header {
-    height: 56px;
-  }
-
-  .navbar-mobile-header { padding: 0 12px; }
-  .navbar-brand { font-size: 1.05rem; }
-
-  .navbar-container {
-    top: 56px;
-    height: calc(100dvh - 56px);
-  }
-
-  .navbar-overlay {
-    inset: 56px 0 0;
-    height: calc(100dvh - 56px);
-  }
-
-  .notificaciones-panel-flotante {
-    top: 60px;
-    max-height: calc(100dvh - 72px);
-
-    ::ng-deep .dropdown-notificaciones {
-      max-height: calc(100dvh - 72px) !important;
-    }
-  }
-}
-
-@media (max-width: 380px) {
-  .navbar-container { width: 90vw; }
-  .navbar-brand { font-size: 0.96rem; }
-
-  .menu-item,
-  .navbar.menu-contraido .menu-item {
-    min-height: 42px;
-    padding: 9px 10px;
-    font-size: 0.85rem;
-  }
 }
 
 // ============================================================
@@ -585,22 +386,22 @@ $sidebar-collapsed: 78px;
     color: $primary;
 
     svg {
-      width: 12px;
-      height: 12px;
+      width: 10px;
+      height: 10px;
       flex-shrink: 0;
       color: $primary;
     }
 
     span {
-      font-size: 0.66rem;
-      letter-spacing: 0.11em;
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
     }
   }
 }
 
 .menu-button--admin {
-  background: rgba(45, 212, 191, 0.06);
-  border: 1px solid rgba(45, 212, 191, 0.15);
+  background: rgba(45, 212, 191, 0.05);
+  border: 1px solid rgba(45, 212, 191, 0.2);
   color: $primary;
 
   .menu-icon {
@@ -610,11 +411,11 @@ $sidebar-collapsed: 78px;
 
   .menu-label {
     color: $primary;
-    font-weight: 600;
+    font-weight: 700;
   }
 
   &.active {
-    background: rgba(45, 212, 191, 0.15);
+    background: rgba(45, 212, 191, 0.12);
     border-color: $primary;
   }
 }
@@ -623,28 +424,236 @@ $sidebar-collapsed: 78px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 20px;
-  height: 18px;
-  padding: 0 6px;
+  min-width: 18px;
+  height: 16px;
+  padding: 0 5px;
   margin-left: auto;
   background: rgba(45, 212, 191, 0.2) !important;
   color: $primary !important;
   border: 1px solid rgba(45, 212, 191, 0.4) !important;
-  border-radius: 9px;
-  font-size: 0.55rem;
+  border-radius: $radius;
+  font-size: 0.5rem;
   font-weight: 800;
   letter-spacing: 0.5px;
   text-transform: uppercase;
+  font-family: $font-display;
 }
 
 .navbar.menu-contraido {
   .menu-badge--admin {
     position: absolute;
-    top: 3px;
+    top: 2px;
     right: 2px;
-    min-width: 16px;
-    height: 16px;
+    min-width: 14px;
+    height: 14px;
     padding: 0 3px;
-    font-size: 0.5rem;
+    font-size: 0.45rem;
+  }
+}
+
+// ============================================================
+// RESPONSIVE (MÓVIL)
+// ============================================================
+@media (max-width: 1024px) {
+  :host,
+  :host:has(.navbar.menu-contraido) {
+    width: 100%;
+    min-width: 0;
+    height: 56px;
+    flex: 0 0 56px;
+  }
+
+  .navbar,
+  .navbar.menu-contraido {
+    position: fixed;
+    inset: 0 0 auto;
+    width: 100%;
+    height: 56px;
+    border-right: 0;
+    border-bottom: 1px solid $border;
+  }
+
+  .navbar-mobile-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    padding: 0 12px;
+  }
+
+  .sidebar-header { display: none; }
+
+  .navbar-toggle {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    gap: 5px;
+    padding: 7px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: $radius;
+    cursor: pointer;
+
+    .toggle-line {
+      display: block;
+      width: 20px;
+      height: 2px;
+      margin: 0 auto;
+      background: $text-primary;
+      border-radius: 0;
+      transform-origin: center;
+    }
+
+    &.is-active {
+      .toggle-line:nth-child(1) { background: $primary; transform: translateY(7px) rotate(45deg); }
+      .toggle-line:nth-child(2) { opacity: 0; }
+      .toggle-line:nth-child(3) { background: $primary; transform: translateY(-7px) rotate(-45deg); }
+    }
+
+    &:hover {
+      border-color: $border;
+    }
+  }
+
+  .navbar-container {
+    position: fixed;
+    top: 56px;
+    bottom: 0;
+    left: 0;
+    width: min(86vw, 300px);
+    height: calc(100dvh - 56px);
+    background: rgba(13, 17, 23, 0.99);
+    border-right: 1px solid $border;
+    display: none;
+  }
+
+  .navbar.menu-abierto .navbar-container { display: flex; }
+
+  .navbar.menu-contraido {
+    .navbar-menu-inner { padding: 12px 10px; }
+
+    .menu-section {
+      align-items: stretch;
+
+      & + .menu-section {
+        margin-top: 16px;
+        padding-top: 0;
+        border-top: 0;
+      }
+    }
+
+    .menu-section-title {
+      width: auto;
+      height: auto;
+      margin: 0 8px 6px;
+      overflow: visible;
+      opacity: 1;
+    }
+
+    .menu-item {
+      justify-content: flex-start;
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 10px;
+      gap: 10px;
+
+      &::before { left: 0; }
+    }
+
+    .menu-label {
+      width: auto;
+      height: auto;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .menu-badge {
+      position: static;
+      min-width: 18px;
+      height: 18px;
+      margin-left: auto;
+      padding: 0 5px;
+      font-size: 0.6rem;
+    }
+
+    .navbar-footer {
+      display: block;
+      padding: 10px;
+    }
+  }
+
+  .navbar-overlay {
+    position: fixed;
+    inset: 56px 0 0;
+    z-index: 990;
+    display: block;
+    width: 100%;
+    height: calc(100dvh - 56px);
+    padding: 0;
+    background: rgba(0, 0, 0, 0.7);
+    border: 0;
+  }
+
+  .notificaciones-panel-flotante {
+    top: 62px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100vw - 24px);
+    max-width: 440px;
+    max-height: calc(100dvh - 78px);
+
+    ::ng-deep .dropdown-notificaciones {
+      max-height: calc(100dvh - 78px) !important;
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  :host,
+  :host:has(.navbar.menu-contraido) {
+    height: 52px;
+    flex-basis: 52px;
+  }
+
+  .navbar,
+  .navbar.menu-contraido,
+  .navbar-mobile-header {
+    height: 52px;
+  }
+
+  .navbar-mobile-header { padding: 0 10px; }
+  .navbar-brand { font-size: 0.95rem; }
+
+  .navbar-container {
+    top: 52px;
+    height: calc(100dvh - 52px);
+  }
+
+  .navbar-overlay {
+    inset: 52px 0 0;
+    height: calc(100dvh - 52px);
+  }
+
+  .notificaciones-panel-flotante {
+    top: 58px;
+    max-height: calc(100dvh - 70px);
+
+    ::ng-deep .dropdown-notificaciones {
+      max-height: calc(100dvh - 70px) !important;
+    }
+  }
+}
+
+@media (max-width: 380px) {
+  .navbar-container { width: 90vw; }
+  .navbar-brand { font-size: 0.9rem; }
+
+  .menu-item,
+  .navbar.menu-contraido .menu-item {
+    min-height: 38px;
+    padding: 8px 9px;
+    font-size: 0.75rem;
   }
 }

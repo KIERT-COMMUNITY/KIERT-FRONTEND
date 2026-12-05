@@ -13,7 +13,8 @@ $text-primary: var(--tema-text, #e6edf3);
 $text-secondary: var(--tema-text-muted, #8b98a5);
 $text-muted: var(--tema-text-muted, #5a6a7a);
 $danger: #f85149;
-$transition: all 0.2s ease;
+$radius: 2px; // Bordes rectos estilo terminal
+$font-display: 'JetBrains Mono', monospace;
 
 * {
   box-sizing: border-box;
@@ -31,7 +32,7 @@ $transition: all 0.2s ease;
   min-height: 100vh;
   overflow-x: hidden;
   color: $text-primary;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 // ============================================================
@@ -50,7 +51,7 @@ $transition: all 0.2s ease;
     display: flex;
     align-items: center;
     gap: 12px;
-    flex: 1 1 240px;   // ✅ permite encoger
+    flex: 1 1 240px;
     min-width: 0;
   }
 
@@ -62,13 +63,15 @@ $transition: all 0.2s ease;
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 1.6rem;
-      font-weight: 700;
+      font-size: 1.5rem;
+      font-weight: 800;
       color: $text-primary;
       margin: 0 0 4px;
-      letter-spacing: -0.02em;
+      letter-spacing: 0.5px;
       line-height: 1.2;
       min-width: 0;
+      font-family: $font-display;
+      text-transform: uppercase;
 
       svg {
         flex-shrink: 0;
@@ -80,18 +83,19 @@ $transition: all 0.2s ease;
       span {
         overflow: hidden;
         text-overflow: ellipsis;
-        white-space: nowrap;   // ✅ evita que el título rompa el flex
+        white-space: nowrap;
         min-width: 0;
       }
     }
 
     p {
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       color: $text-secondary;
       margin: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      font-family: $font-display;
     }
   }
 
@@ -109,24 +113,23 @@ $transition: all 0.2s ease;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 40px;
+  min-height: 36px;
   padding: 0 12px;
-  background: $bg-card;
+  background: transparent;
   border: 1px solid $border;
-  border-radius: 10px;
+  border-radius: $radius;
   color: $text-primary;
-  font-family: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-family: $font-display;
+  font-size: 0.75rem;
+  font-weight: 700;
   cursor: pointer;
   flex-shrink: 0;
-  transition: $transition;
   white-space: nowrap;
+  text-transform: uppercase;
 
-  svg { flex-shrink: 0; }
+  svg { flex-shrink: 0; width: 14px; height: 14px; }
 
   &:hover {
-    background: $bg-card-hover;
     border-color: $primary;
     color: $primary;
   }
@@ -137,26 +140,26 @@ $transition: all 0.2s ease;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 38px;
-  padding: 8px 14px;
-  background: $bg-card;
+  min-height: 34px;
+  padding: 6px 12px;
+  background: transparent;
   border: 1px solid $border;
-  border-radius: 8px;
+  border-radius: $radius;
   color: $text-primary;
-  font-size: 0.8rem;
-  font-weight: 500;
+  font-size: 0.75rem;
+  font-weight: 700;
   cursor: pointer;
-  font-family: inherit;
-  white-space: nowrap;         // ✅ ahora sí seguro porque el padre puede wrap
-  transition: $transition;
+  font-family: $font-display;
+  white-space: nowrap;
   max-width: 100%;
   min-width: 0;
   overflow: hidden;
+  text-transform: uppercase;
 
   svg {
     flex-shrink: 0;
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
   }
 
   span {
@@ -167,7 +170,6 @@ $transition: all 0.2s ease;
   }
 
   &:hover {
-    background: $bg-card-hover;
     border-color: $primary;
     color: $primary;
   }
@@ -200,33 +202,31 @@ $transition: all 0.2s ease;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  padding: 14px 8px;
-  background: $bg-card;
+  padding: 12px 8px;
+  background: transparent;
   border: 1px solid $border;
-  border-radius: 12px;
+  border-radius: $radius;
   cursor: pointer;
-  font-family: inherit;
-  transition: $transition;
+  font-family: $font-display;
   min-width: 0;
   overflow: hidden;
 
   &:hover {
-    background: $bg-card-hover;
     border-color: $text-muted;
   }
 
   &--active {
     border-color: $primary;
-    background: rgba(45, 212, 191, 0.08);
+    background: rgba(45, 212, 191, 0.05);
 
     .stat-number { color: $primary; }
   }
 
   .stat-number {
-    font-size: 1.5rem;
-    font-weight: 700;
+    font-size: 1.4rem;
+    font-weight: 800;
     color: $text-primary;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: $font-display;
     line-height: 1;
     max-width: 100%;
     overflow: hidden;
@@ -236,16 +236,16 @@ $transition: all 0.2s ease;
   }
 
   .stat-label {
-    font-size: 0.7rem;
+    font-size: 0.65rem;
     color: $text-secondary;
     text-transform: uppercase;
-    letter-spacing: 0.4px;
-    font-weight: 500;
+    letter-spacing: 0.5px;
+    font-weight: 700;
     text-align: center;
     line-height: 1.25;
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;      // ✅ una sola línea, con ellipsis si no cabe
+    white-space: nowrap;
     max-width: 100%;
     padding: 0 2px;
   }
@@ -278,34 +278,32 @@ $transition: all 0.2s ease;
   align-items: center;
   gap: 10px;
   padding: 0 14px;
-  background: $bg-card;
+  background: rgba(0, 0, 0, 0.2);
   border: 1px solid $border;
-  border-radius: 10px;
-  transition: $transition;
-  min-height: 40px;
+  border-radius: $radius;
+  min-height: 38px;
 
   &:focus-within {
     border-color: $primary;
-    box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.1);
   }
 
   > svg {
     color: $text-secondary;
     flex-shrink: 0;
-    width: 18px;
-    height: 18px;
+    width: 16px;
+    height: 16px;
   }
 
   input {
     flex: 1;
     min-width: 0;
-    padding: 11px 0;
+    padding: 8px 0;
     background: transparent;
     border: none;
     color: $text-primary;
-    font-size: 0.9rem;
+    font-size: 0.8rem;
     outline: none;
-    font-family: inherit;
+    font-family: $font-display;
 
     &::placeholder {
       color: $text-muted;
@@ -317,19 +315,18 @@ $transition: all 0.2s ease;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
     background: transparent;
     border: none;
-    border-radius: 50%;
+    border-radius: $radius;
     color: $text-muted;
     cursor: pointer;
     flex-shrink: 0;
-    transition: $transition;
 
     &:hover {
       color: $text-primary;
-      background: $bg-card;
+      background: rgba(255, 255, 255, 0.1);
     }
   }
 }
@@ -340,25 +337,25 @@ $transition: all 0.2s ease;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 40px;
-  padding: 0 14px;
-  background: $bg-card;
+  min-height: 38px;
+  padding: 0 12px;
+  background: transparent;
   border: 1px solid $border;
-  border-radius: 10px;
+  border-radius: $radius;
   color: $text-secondary;
-  font-size: 0.8rem;
-  font-weight: 500;
+  font-size: 0.75rem;
+  font-weight: 700;
   cursor: pointer;
-  font-family: inherit;
-  transition: $transition;
+  font-family: $font-display;
   min-width: 0;
   max-width: 100%;
   overflow: hidden;
+  text-transform: uppercase;
 
   svg {
     flex-shrink: 0;
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
   }
 
   span {
@@ -369,25 +366,23 @@ $transition: all 0.2s ease;
   }
 
   &:hover {
-    background: $bg-card-hover;
     color: $text-primary;
+    border-color: $text-muted;
   }
 }
 
 .btn-toggle-select {
   &--active {
-    background: rgba(45, 212, 191, 0.12);
     border-color: $primary;
     color: $primary;
+    background: rgba(45, 212, 191, 0.05);
   }
 }
 
 .btn-limpiar {
-  background: transparent;
-
   &:hover {
     color: $text-primary;
-    background: $bg-card;
+    background: rgba(255, 255, 255, 0.05);
   }
 }
 
@@ -399,23 +394,23 @@ $transition: all 0.2s ease;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 16px;
-  background: rgba(45, 212, 191, 0.08);
+  padding: 10px 14px;
+  background: rgba(45, 212, 191, 0.05);
   border: 1px solid rgba(45, 212, 191, 0.2);
-  border-radius: 10px;
+  border-radius: $radius;
   margin-bottom: 16px;
   flex-wrap: wrap;
-  animation: slideDown 0.2s ease;
   width: 100%;
 
   &__count {
-    font-size: 0.85rem;
-    font-weight: 600;
+    font-size: 0.8rem;
+    font-weight: 700;
     color: $primary;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    font-family: $font-display;
   }
 
   &__actions {
@@ -431,28 +426,28 @@ $transition: all 0.2s ease;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-height: 32px;
-  padding: 7px 12px;
+  min-height: 30px;
+  padding: 5px 10px;
   background: transparent;
-  border: 1px solid rgba(45, 212, 191, 0.3);
-  border-radius: 6px;
+  border: 1px solid rgba(45, 212, 191, 0.4);
+  border-radius: $radius;
   color: $primary;
-  font-size: 0.75rem;
-  font-weight: 500;
+  font-size: 0.7rem;
+  font-weight: 700;
   cursor: pointer;
-  font-family: inherit;
+  font-family: $font-display;
   white-space: nowrap;
-  transition: $transition;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  text-transform: uppercase;
 
   &:hover {
     background: rgba(45, 212, 191, 0.1);
   }
 
   &--danger {
-    border-color: rgba(248, 81, 73, 0.3);
+    border-color: rgba(248, 81, 73, 0.4);
     color: $danger;
 
     &:hover {
@@ -465,11 +460,6 @@ $transition: all 0.2s ease;
     cursor: not-allowed;
     pointer-events: none;
   }
-}
-
-@keyframes slideDown {
-  from { opacity: 0; transform: translateY(-8px); }
-  to   { opacity: 1; transform: translateY(0); }
 }
 
 // ============================================================
@@ -490,13 +480,14 @@ $transition: all 0.2s ease;
   color: $text-secondary;
   width: 100%;
   min-width: 0;
+  font-family: $font-display;
 
   svg { max-width: 100%; height: auto; }
 }
 
 .notif-loading .spinner {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   border: 3px solid $border;
   border-top-color: $primary;
   border-radius: 50%;
@@ -508,24 +499,24 @@ $transition: all 0.2s ease;
 .notif-error {
   p {
     color: $danger;
-    font-size: 0.95rem;
+    font-size: 0.85rem;
     margin: 0;
     word-break: break-word;
   }
 
   button {
-    padding: 8px 16px;
+    padding: 6px 14px;
     background: $primary;
     color: $bg-primary;
-    border: none;
-    border-radius: 6px;
-    font-weight: 600;
-    font-size: 0.85rem;
+    border: 1px solid $primary;
+    border-radius: $radius;
+    font-weight: 700;
+    font-size: 0.75rem;
     cursor: pointer;
-    font-family: inherit;
-    transition: $transition;
+    font-family: $font-display;
+    text-transform: uppercase;
 
-    &:hover { background: #22b8a8; }
+    &:hover { background: transparent; color: $primary; }
   }
 }
 
@@ -533,14 +524,15 @@ $transition: all 0.2s ease;
   svg { opacity: 0.5; color: $primary; margin-bottom: 8px; }
 
   h3 {
-    font-size: 1.15rem;
-    font-weight: 600;
+    font-size: 1rem;
+    font-weight: 800;
     color: $text-primary;
     margin: 0;
+    text-transform: uppercase;
   }
 
   p {
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     color: $text-secondary;
     margin: 0;
     max-width: 320px;
@@ -548,18 +540,18 @@ $transition: all 0.2s ease;
 
   .btn-limpiar-filtros {
     margin-top: 12px;
-    padding: 8px 16px;
-    background: $primary;
-    color: $bg-primary;
-    border: none;
-    border-radius: 6px;
-    font-weight: 600;
-    font-size: 0.85rem;
+    padding: 6px 14px;
+    background: transparent;
+    color: $primary;
+    border: 1px solid $primary;
+    border-radius: $radius;
+    font-weight: 700;
+    font-size: 0.75rem;
     cursor: pointer;
-    font-family: inherit;
-    transition: $transition;
+    font-family: $font-display;
+    text-transform: uppercase;
 
-    &:hover { background: #22b8a8; }
+    &:hover { background: rgba($primary, 0.1); }
   }
 }
 
@@ -569,23 +561,22 @@ $transition: all 0.2s ease;
 .notif-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
 }
 
 // ============================================================
-// TARJETA
+// TARJETA (FILA DE LOG)
 // ============================================================
 .notif-card {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 14px 16px;
-  background: $bg-card;
+  padding: 12px 14px;
+  background: transparent;
   border: 1px solid $border;
-  border-radius: 12px;
+  border-radius: $radius;
   cursor: pointer;
-  transition: $transition;
   position: relative;
   min-width: 0;
   width: 100%;
@@ -593,20 +584,19 @@ $transition: all 0.2s ease;
   color: $text-primary;
 
   &:hover {
-    background: $bg-card-hover;
-    border-color: rgba(45, 212, 191, 0.2);
-    transform: translateY(-1px);
+    background: rgba(255, 255, 255, 0.02);
+    border-color: rgba(45, 212, 191, 0.3);
   }
 
   &--leida {
-    opacity: 0.65;
+    opacity: 0.6;
 
     &:hover { opacity: 0.9; }
   }
 
   &--seleccionada {
     border-color: $primary;
-    background: rgba(45, 212, 191, 0.06);
+    background: rgba(45, 212, 191, 0.05);
     opacity: 1;
   }
 
@@ -615,25 +605,24 @@ $transition: all 0.2s ease;
     align-items: flex-start;
     justify-content: center;
     flex-shrink: 0;
-    padding-top: 10px;
+    padding-top: 8px;
 
     .checkbox {
-      width: 20px;
-      height: 20px;
+      width: 18px;
+      height: 18px;
       border: 2px solid $border;
-      border-radius: 5px;
+      border-radius: $radius;
       display: flex;
       align-items: center;
       justify-content: center;
       color: $bg-primary;
-      transition: $transition;
 
       &--checked {
         background: $primary;
         border-color: $primary;
       }
 
-      svg { stroke: currentColor; }
+      svg { stroke: currentColor; width: 12px; height: 12px; }
     }
   }
 
@@ -641,12 +630,13 @@ $transition: all 0.2s ease;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    border-radius: $radius;
     flex-shrink: 0;
+    border: 1px solid $border;
 
-    svg { width: 22px; height: 22px; }
+    svg { width: 18px; height: 18px; }
   }
 
   &__content {
@@ -654,7 +644,7 @@ $transition: all 0.2s ease;
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
     overflow: hidden;
   }
 
@@ -667,37 +657,40 @@ $transition: all 0.2s ease;
   }
 
   &__tipo {
-    font-size: 0.7rem;
+    font-size: 0.65rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.5px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     max-width: 100%;
+    font-family: $font-display;
   }
 
   &__nueva {
     flex-shrink: 0;
-    font-size: 0.6rem;
-    font-weight: 700;
+    font-size: 0.55rem;
+    font-weight: 800;
     color: $bg-primary;
     background: $primary;
-    padding: 2px 7px;
-    border-radius: 8px;
-    letter-spacing: 0.4px;
+    padding: 1px 6px;
+    border-radius: $radius;
+    letter-spacing: 0.5px;
     white-space: nowrap;
+    font-family: $font-display;
+    text-transform: uppercase;
   }
 
   &__mensaje {
-    font-size: 0.9rem;
-    line-height: 1.5;
+    font-size: 0.85rem;
+    line-height: 1.4;
     color: $text-primary;
     word-break: break-word;
     overflow-wrap: break-word;
     min-width: 0;
 
-    strong { color: $primary; font-weight: 600; }
+    strong { color: $primary; font-weight: 700; }
   }
 
   &__footer {
@@ -710,34 +703,36 @@ $transition: all 0.2s ease;
   }
 
   &__fecha {
-    font-size: 0.7rem;
+    font-size: 0.65rem;
     color: $text-muted;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     min-width: 0;
+    font-family: $font-display;
   }
 
   &__link {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 0.75rem;
-    font-weight: 500;
+    font-size: 0.7rem;
+    font-weight: 700;
     color: $primary;
     text-decoration: none;
-    padding: 3px 8px;
-    border-radius: 6px;
-    background: rgba(45, 212, 191, 0.1);
-    transition: $transition;
+    padding: 2px 8px;
+    border-radius: $radius;
+    background: transparent;
+    border: 1px solid rgba($primary, 0.3);
     white-space: nowrap;
     flex-shrink: 0;
+    font-family: $font-display;
+    text-transform: uppercase;
 
-    svg { flex-shrink: 0; }
+    svg { flex-shrink: 0; width: 12px; height: 12px; }
 
     &:hover {
-      background: rgba(45, 212, 191, 0.2);
-      text-decoration: none;
+      background: rgba($primary, 0.1);
     }
   }
 
@@ -752,45 +747,43 @@ $transition: all 0.2s ease;
 }
 
 // ============================================================
-// BOTONES DE ACCIÓN (texto: "Leída" / "Eliminar")
+// BOTONES DE ACCIÓN
 // ============================================================
 .btn-card-action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-height: 32px;
-  padding: 0 10px;
+  min-height: 28px;
+  padding: 0 8px;
   background: transparent;
   border: 1px solid $border;
-  border-radius: 8px;
+  border-radius: $radius;
   color: $text-secondary;
-  font-family: inherit;
-  font-size: 0.75rem;
-  font-weight: 500;
+  font-family: $font-display;
+  font-size: 0.65rem;
+  font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
-  transition: $transition;
   flex-shrink: 0;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
+  text-transform: uppercase;
 
   svg {
-    width: 14px;
-    height: 14px;
+    width: 12px;
+    height: 12px;
     flex-shrink: 0;
   }
 
   &:hover {
-    background: rgba(45, 212, 191, 0.1);
     border-color: $primary;
     color: $primary;
   }
 
   &--danger {
     &:hover {
-      background: rgba(248, 81, 73, 0.1);
       border-color: $danger;
       color: $danger;
     }
@@ -798,7 +791,7 @@ $transition: all 0.2s ease;
 }
 
 // ============================================================
-// RESPONSIVE - TABLET (<= 768px)
+// RESPONSIVE
 // ============================================================
 @media (max-width: 768px) {
   .notif-page { padding: 20px 16px; }
@@ -807,7 +800,7 @@ $transition: all 0.2s ease;
     margin-bottom: 20px;
 
     &__title h1 {
-      font-size: 1.35rem;
+      font-size: 1.3rem;
 
       svg { width: 22px; height: 22px; }
     }
@@ -819,30 +812,27 @@ $transition: all 0.2s ease;
   }
 
   .stat-item {
-    padding: 12px 6px;
+    padding: 10px 6px;
 
-    .stat-number { font-size: 1.25rem; }
-    .stat-label { font-size: 0.65rem; }
+    .stat-number { font-size: 1.2rem; }
+    .stat-label { font-size: 0.6rem; }
   }
 
   .notif-card {
-    padding: 12px 14px;
+    padding: 10px 12px;
     gap: 10px;
 
     &__icon {
-      width: 40px;
-      height: 40px;
+      width: 32px;
+      height: 32px;
 
-      svg { width: 20px; height: 20px; }
+      svg { width: 16px; height: 16px; }
     }
 
-    &__mensaje { font-size: 0.85rem; }
+    &__mensaje { font-size: 0.8rem; }
   }
 }
 
-// ============================================================
-// RESPONSIVE - MÓVIL (<= 640px)
-// ============================================================
 @media (max-width: 640px) {
   .notif-page { padding: 16px 14px; }
 
@@ -859,7 +849,7 @@ $transition: all 0.2s ease;
       svg { width: 20px; height: 20px; }
     }
 
-    &__title p { font-size: 0.75rem; }
+    &__title p { font-size: 0.7rem; }
 
     &__actions {
       width: 100%;
@@ -868,16 +858,16 @@ $transition: all 0.2s ease;
       .btn-accion {
         flex: 1 1 auto;
         min-width: 0;
-        padding: 8px 12px;
-        font-size: 0.75rem;
+        padding: 6px 10px;
+        font-size: 0.7rem;
       }
     }
   }
 
   .btn-back {
-    min-height: 36px;
+    min-height: 32px;
     padding: 0 10px;
-    font-size: 0.8rem;
+    font-size: 0.7rem;
   }
 
   .notif-stats {
@@ -887,10 +877,10 @@ $transition: all 0.2s ease;
   }
 
   .stat-item {
-    padding: 10px 4px;
+    padding: 8px 4px;
 
-    .stat-number { font-size: 1.1rem; }
-    .stat-label { font-size: 0.6rem; letter-spacing: 0.2px; }
+    .stat-number { font-size: 1rem; }
+    .stat-label { font-size: 0.55rem; letter-spacing: 0.2px; }
   }
 
   .notif-toolbar {
@@ -915,9 +905,9 @@ $transition: all 0.2s ease;
 
   .btn-toggle-select,
   .btn-limpiar {
-    font-size: 0.75rem;
-    padding: 0 12px;
-    min-height: 38px;
+    font-size: 0.7rem;
+    padding: 0 10px;
+    min-height: 34px;
   }
 
   .selection-bar {
@@ -940,23 +930,23 @@ $transition: all 0.2s ease;
   }
 
   .notif-card {
-    padding: 12px 10px;
+    padding: 10px 8px;
     gap: 8px;
-    flex-wrap: wrap;   // ✅ permite que las acciones bajen si no caben
+    flex-wrap: wrap;
 
     &__icon {
-      width: 36px;
-      height: 36px;
+      width: 28px;
+      height: 28px;
 
-      svg { width: 18px; height: 18px; }
+      svg { width: 14px; height: 14px; }
     }
 
-    &__content { gap: 5px; }
-    &__tipo { font-size: 0.65rem; }
+    &__content { gap: 4px; }
+    &__tipo { font-size: 0.6rem; }
 
     &__mensaje {
-      font-size: 0.8rem;
-      line-height: 1.4;
+      font-size: 0.75rem;
+      line-height: 1.3;
     }
 
     &__footer { gap: 6px; }
@@ -972,17 +962,14 @@ $transition: all 0.2s ease;
   }
 
   .btn-card-action {
-    min-height: 30px;
-    padding: 0 8px;
-    font-size: 0.7rem;
+    min-height: 26px;
+    padding: 0 6px;
+    font-size: 0.6rem;
 
-    svg { width: 12px; height: 12px; }
+    svg { width: 10px; height: 10px; }
   }
 }
 
-// ============================================================
-// RESPONSIVE - MÓVIL PEQUEÑO (<= 480px)
-// ============================================================
 @media (max-width: 480px) {
   .notif-page { padding: 14px 12px; }
 
@@ -993,11 +980,11 @@ $transition: all 0.2s ease;
       svg { width: 18px; height: 18px; }
     }
 
-    &__title p { font-size: 0.7rem; }
+    &__title p { font-size: 0.65rem; }
 
     &__actions .btn-accion {
-      padding: 7px 10px;
-      font-size: 0.7rem;
+      padding: 6px 8px;
+      font-size: 0.65rem;
     }
   }
 
@@ -1005,51 +992,44 @@ $transition: all 0.2s ease;
     gap: 5px;
 
     .stat-item {
-      padding: 8px 3px;
+      padding: 6px 3px;
 
-      .stat-number { font-size: 1rem; }
-
-      .stat-label {
-        font-size: 0.55rem;
-        letter-spacing: 0;
-      }
+      .stat-number { font-size: 0.9rem; }
+      .stat-label { font-size: 0.5rem; letter-spacing: 0; }
     }
   }
 
   .notif-card {
-    padding: 10px 8px;
-    gap: 8px;
+    padding: 8px 6px;
+    gap: 6px;
 
     &__icon {
-      width: 32px;
-      height: 32px;
+      width: 24px;
+      height: 24px;
 
-      svg { width: 16px; height: 16px; }
+      svg { width: 12px; height: 12px; }
     }
 
-    &__tipo { font-size: 0.6rem; }
-    &__mensaje { font-size: 0.75rem; }
+    &__tipo { font-size: 0.55rem; }
+    &__mensaje { font-size: 0.7rem; }
 
     &__footer { flex-wrap: wrap; }
 
     &__link {
-      font-size: 0.7rem;
+      font-size: 0.6rem;
       padding: 2px 6px;
     }
   }
 
   .btn-card-action {
-    min-height: 28px;
-    padding: 0 6px;
-    font-size: 0.65rem;
+    min-height: 24px;
+    padding: 0 5px;
+    font-size: 0.55rem;
 
-    svg { width: 11px; height: 11px; }
+    svg { width: 10px; height: 10px; }
   }
 }
 
-// ============================================================
-// RESPONSIVE - MÓVIL MUY PEQUEÑO (<= 380px)
-// ============================================================
 @media (max-width: 380px) {
   .notif-page { padding: 12px 10px; }
 
@@ -1060,32 +1040,28 @@ $transition: all 0.2s ease;
     gap: 4px;
 
     .stat-item {
-      padding: 6px 2px;
+      padding: 5px 2px;
 
-      .stat-number { font-size: 0.9rem; }
-
-      .stat-label {
-        font-size: 0.5rem;
-        letter-spacing: 0;
-      }
+      .stat-number { font-size: 0.8rem; }
+      .stat-label { font-size: 0.45rem; letter-spacing: 0; }
     }
   }
 
   .notif-card {
-    padding: 8px 6px;
+    padding: 6px 4px;
     gap: 6px;
 
     &__icon {
-      width: 28px;
-      height: 28px;
+      width: 20px;
+      height: 20px;
 
-      svg { width: 14px; height: 14px; }
+      svg { width: 10px; height: 10px; }
     }
 
-    &__mensaje { font-size: 0.72rem; }
+    &__mensaje { font-size: 0.65rem; }
   }
 
-  .btn-card-action { font-size: 0.6rem; padding: 0 6px; }
+  .btn-card-action { font-size: 0.5rem; padding: 0 4px; }
 }
 
 // ============================================================
@@ -1094,9 +1070,7 @@ $transition: all 0.2s ease;
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.85);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1107,35 +1081,37 @@ $transition: all 0.2s ease;
 .modal-card {
   background: $bg-secondary;
   border: 1px solid $border;
-  border-radius: 14px;
+  border-radius: $radius;
   width: 100%;
-  max-width: 440px;
+  max-width: 420px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.8);
 
-  &--small { max-width: 400px; }
+  &--small { max-width: 380px; }
 }
 
 .modal-header {
-  padding: 18px 20px;
+  padding: 14px 16px;
   border-bottom: 1px solid $border;
   background: rgba(255, 255, 255, 0.02);
 
   h3 {
     margin: 0;
-    font-size: 1.05rem;
-    font-weight: 700;
+    font-size: 0.95rem;
+    font-weight: 800;
     color: $text-primary;
     word-break: break-word;
+    font-family: $font-display;
+    text-transform: uppercase;
   }
 }
 
 .modal-body {
-  padding: 20px;
+  padding: 16px;
   color: $text-secondary;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   line-height: 1.5;
   overflow-wrap: break-word;
 
@@ -1143,45 +1119,47 @@ $transition: all 0.2s ease;
 
   .modal-warn {
     color: $danger;
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     background: rgba(248, 81, 73, 0.1);
-    border: 1px solid rgba(248, 81, 73, 0.2);
-    padding: 8px 12px;
-    border-radius: 8px;
-    margin-top: 12px;
+    border: 1px solid rgba(248, 81, 73, 0.3);
+    padding: 6px 10px;
+    border-radius: $radius;
+    margin-top: 10px;
+    font-family: $font-display;
   }
 }
 
 .modal-actions {
   display: flex;
-  gap: 10px;
-  padding: 16px 20px;
+  gap: 8px;
+  padding: 14px 16px;
   border-top: 1px solid $border;
   background: rgba(0, 0, 0, 0.2);
 
   button {
     flex: 1;
     min-width: 0;
-    min-height: 42px;
-    padding: 10px 16px;
-    border-radius: 8px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    font-family: inherit;
+    min-height: 36px;
+    padding: 8px 12px;
+    border-radius: $radius;
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-family: $font-display;
     cursor: pointer;
-    border: none;
+    border: 1px solid transparent;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    text-transform: uppercase;
   }
 
   .btn-secondary {
     background: transparent;
     color: $text-secondary;
-    border: 1px solid $border;
+    border-color: $border;
 
     &:hover {
-      background: $bg-card-hover;
+      background: rgba(255, 255, 255, 0.05);
       color: $text-primary;
     }
   }
@@ -1189,8 +1167,9 @@ $transition: all 0.2s ease;
   .btn-danger {
     background: $danger;
     color: #fff;
+    border-color: $danger;
 
-    &:hover { background: #d63031; }
+    &:hover { background: transparent; color: $danger; }
   }
 }
 

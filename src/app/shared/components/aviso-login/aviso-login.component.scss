@@ -4,25 +4,18 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 18px;
+  padding: 12px 16px;
 
-  // ✅ Fondo y borde del tema actual
+  // Fondo y borde del tema actual
   background: var(--tema-card-bg, rgba(19, 26, 34, 0.85));
   border: 1px solid var(--tema-accent, #2dd4bf);
   border-left: 3px solid var(--tema-accent, #2dd4bf);
-  border-radius: 10px;
+  border-radius: 2px;
   color: var(--tema-text, #e6edf3);
 
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.4;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
-
-  // Fondo ligeramente teñido con el color de acento del tema
-  background-image: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--tema-accent, #2dd4bf) 10%, transparent) 0%,
-    transparent 60%
-  );
+  box-shadow: none; // Sin sombra para estilo plano
 
   // ===== ICONO =====
   &__icon {
@@ -30,16 +23,16 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--tema-accent, #2dd4bf) 15%, transparent);
+    width: 32px;
+    height: 32px;
+    border-radius: 2px;
+    background: transparent;
     color: var(--tema-accent, #2dd4bf);
-    border: 1px solid color-mix(in srgb, var(--tema-accent, #2dd4bf) 30%, transparent);
+    border: 1px solid var(--tema-accent, #2dd4bf);
 
     svg {
-      width: 18px;
-      height: 18px;
+      width: 16px;
+      height: 16px;
       stroke: currentColor;
     }
   }
@@ -54,50 +47,48 @@
   }
 
   &__title {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 700;
     color: var(--tema-text, #e6edf3);
-    letter-spacing: -0.01em;
+    letter-spacing: 0.5px;
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
   }
 
   &__msg {
-    font-size: 13px;
+    font-size: 12px;
     color: var(--tema-text-muted, #8b98a5);
     line-height: 1.4;
+    font-family: 'JetBrains Mono', monospace;
   }
 
-  // ===== BOTÓN PRINCIPAL (color del tema) =====
+  // ===== BOTÓN PRINCIPAL =====
   &__btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 9px 18px;
+    padding: 8px 16px;
     border: 1px solid var(--tema-accent, #2dd4bf);
-    border-radius: 8px;
+    border-radius: 2px;
     background: var(--tema-accent, #2dd4bf);
     color: #0d1117;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
     cursor: pointer;
-    font-family: inherit;
-    transition: all 0.2s ease;
-    box-shadow: 0 2px 10px color-mix(in srgb, var(--tema-accent, #2dd4bf) 25%, transparent);
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 
     &:hover {
-      filter: brightness(1.1);
-      transform: translateY(-1px);
-      box-shadow: 0 4px 16px color-mix(in srgb, var(--tema-accent, #2dd4bf) 40%, transparent);
-    }
-
-    &:active {
-      transform: translateY(0);
+      background: transparent;
+      color: var(--tema-accent, #2dd4bf);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--tema-accent, #2dd4bf);
-      outline-offset: 2px;
+      outline: 1px solid var(--tema-accent, #2dd4bf);
+      outline-offset: 1px;
     }
   }
 
@@ -106,31 +97,31 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
+    width: 26px;
+    height: 26px;
     padding: 0;
-    border: none;
-    border-radius: 50%;
+    border: 1px solid transparent;
+    border-radius: 2px;
     background: transparent;
     color: var(--tema-text-muted, #8b98a5);
     cursor: pointer;
     flex-shrink: 0;
-    transition: all 0.2s ease;
 
     svg {
-      width: 16px;
-      height: 16px;
+      width: 14px;
+      height: 14px;
       stroke: currentColor;
+      pointer-events: none; // Asegura que el clic pase al botón
     }
 
     &:hover {
-      background: color-mix(in srgb, var(--tema-text, #e6edf3) 8%, transparent);
+      border-color: var(--tema-text-muted, #8b98a5);
       color: var(--tema-text, #e6edf3);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--tema-accent, #2dd4bf);
-      outline-offset: 2px;
+      outline: 1px solid var(--tema-accent, #2dd4bf);
+      outline-offset: 1px;
     }
   }
 }
@@ -141,42 +132,41 @@
 @media (max-width: 480px) {
   .aviso-login {
     flex-wrap: wrap;
-    padding: 12px 14px;
-    gap: 10px;
+    padding: 10px 12px;
+    gap: 8px;
 
     &__icon {
-      width: 32px;
-      height: 32px;
+      width: 28px;
+      height: 28px;
 
       svg {
-        width: 16px;
-        height: 16px;
+        width: 14px;
+        height: 14px;
       }
     }
 
     &__btn {
       width: 100%;
-      margin-top: 6px;
-      padding: 10px 16px;
-      font-size: 13px;
+      margin-top: 4px;
+      padding: 8px 14px;
+      font-size: 11px;
     }
 
     &__close {
-      width: 32px;
-      height: 32px;
+      width: 28px;
+      height: 28px;
     }
   }
 }
 
 // ============================================================
-// TEMA LIGHT — asegura buen contraste
+// TEMA LIGHT
 // ============================================================
 .tema-light {
   .aviso-login {
-    background: rgba(255, 255, 255, 0.95);
+    background: #ffffff;
     border-color: var(--tema-accent, #2dd4bf);
     color: #1a1a2e;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
 
     &__title {
       color: #1a1a2e;
@@ -189,13 +179,18 @@
     &__btn {
       background: var(--tema-accent, #2dd4bf);
       color: #0d1117;
+
+      &:hover {
+        background: transparent;
+        color: var(--tema-accent, #2dd4bf);
+      }
     }
 
     &__close {
       color: #666666;
 
       &:hover {
-        background: rgba(0, 0, 0, 0.05);
+        border-color: #666666;
         color: #1a1a2e;
       }
     }

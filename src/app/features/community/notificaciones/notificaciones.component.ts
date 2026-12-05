@@ -1,7 +1,7 @@
 // src/app/features/community/notificaciones/notificaciones.component.ts
 import {
   Component, signal, inject, HostListener, Input, Output, EventEmitter,
-  OnInit, OnDestroy, ElementRef, Renderer2
+  OnInit, OnDestroy, AfterViewInit, ElementRef, Renderer2, ViewChild
 } from '@angular/core';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { Router } from '@angular/router';
@@ -24,7 +24,7 @@ const STORAGE_KEY = 'kiert_notificaciones_estados';
   templateUrl: './notificaciones.component.html',
   styleUrl: './notificaciones.component.scss'
 })
-export class NotificacionesComponent implements OnInit, OnDestroy {
+export class NotificacionesComponent implements OnInit, AfterViewInit, OnDestroy {
   private notificationService = inject(NotificationService);
   private authService = inject(AuthService);
   private grupoService = inject(GrupoService);
@@ -32,6 +32,9 @@ export class NotificacionesComponent implements OnInit, OnDestroy {
   private elementRef = inject(ElementRef);
   private document = inject(DOCUMENT);
   private renderer = inject(Renderer2);
+
+  /** Contenedor del panel, backdrop, modal y toast. Se mueve al <body>. */
+  @ViewChild('overlayRoot', { static: true }) overlayRoot!: ElementRef<HTMLElement>;
 
   /** true = renderiza SOLO el panel (sin botón). Controlado por el navbar. */
   @Input() modoPanel = false;
@@ -110,6 +113,16 @@ export class NotificacionesComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Mueve el panel al <body> para que ningún estilo del navbar/sidebar
+   * (transform, overflow, z-index...) lo atrape o bloquee los clics.
+   */
+  ngAfterViewInit(): void {
+    if (!this.modoPanel) {
+      this.renderer.appendChild(this.document.body, this.overlayRoot.nativeElement);
+    }
+  }
+
   ngOnDestroy(): void {
     this.renderer.setStyle(this.document.body, 'overflow', 'auto');
     this.subscription?.unsubscribe();
@@ -117,6 +130,9 @@ export class NotificacionesComponent implements OnInit, OnDestroy {
     if (this.intervalId !== null) { clearInterval(this.intervalId); this.intervalId = null; }
     if (this.mensajeTimerId !== null) { clearTimeout(this.mensajeTimerId); this.mensajeTimerId = null; }
     if (this.navegacionTimerId !== null) { clearTimeout(this.navegacionTimerId); this.navegacionTimerId = null; }
+
+    // Quitar el overlay que movimos al body
+    this.overlayRoot?.nativeElement.remove();
   }
 
   @HostListener('document:keydown.escape')
@@ -125,7 +141,7 @@ export class NotificacionesComponent implements OnInit, OnDestroy {
       this.cancelarRechazo();
       return;
     }
-    if (this.mostrando()) {
+    if (this.mostrando() || this.modoPanel) {
       this.cerrarMenu();
     }
   }
@@ -133,13 +149,18 @@ export class NotificacionesComponent implements OnInit, OnDestroy {
   @HostListener('document:click', ['$event'])
   onClickFuera(event: MouseEvent): void {
     if (!this.mostrando() || this.modoPanel) return;
-    const target = event.target as HTMLElement;
+    const target = event.target as Node;
+
+    // Clics dentro del botón del navbar o del overlay (panel/modal/toast): ignorar
     if (
-      !this.elementRef.nativeElement.contains(target) &&
-      !target.closest('.confirmacion-overlay')
+      this.elementRef.nativeElement.contains(target) ||
+      this.overlayRoot.nativeElement.contains(target) &&
+        (target as HTMLElement).closest?.('.dropdown-notificaciones, .confirmacion-overlay, .mensaje-flotante')
     ) {
-      this.cerrarMenu();
+      return;
     }
+
+    this.cerrarMenu();
   }
 
   actualizarContadorNoLeidas(): void {
@@ -188,7 +209,6 @@ export class NotificacionesComponent implements OnInit, OnDestroy {
     });
   }
 
-  // El navbar llama esto para abrir/cerrar el panel (modoPanel)
   toggleMenu(): void {
     this.mostrando.update(val => !val);
     if (this.mostrando()) {
@@ -197,13 +217,24 @@ export class NotificacionesComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** Cierra el panel. En modoPanel solo avisa al navbar (él controla la visibilidad). */
   cerrarMenu(): void {
+    if (this.modoPanel) {
+      this.cerrar.emit();
+      return;
+    }
     if (!this.mostrando()) return;
     this.mostrando.set(false);
     this.cerrar.emit();
   }
 
-  // ==== acciones ====
+  /** Clic en la X: siempre cierra. */
+  onCerrarClick(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.cerrarMenu();
+  }
+
   marcarComoLeida(id: number): void {
     this.notificationService.marcarComoLeida(id).subscribe({
       next: () => {

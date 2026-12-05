@@ -1,26 +1,5 @@
 // src/app/shared/components/confirm-dialog/confirm-dialog.component.scss
 
-@keyframes confirmFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes confirmScaleIn {
-  from {
-    opacity: 0;
-    transform: scale(0.9) translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
-
-@keyframes iconPulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.08); }
-}
-
 // ============================================================
 // OVERLAY
 // ============================================================
@@ -28,11 +7,9 @@
   position: fixed;
   inset: 0;
   width: 100%;
-  height: 100dvh;              // ⬅️ dvh en vez de 100%
+  height: 100dvh;
   max-height: 100dvh;
-  background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.85);
   z-index: 100001;
   display: flex;
   align-items: center;
@@ -40,8 +17,7 @@
   padding: 1rem;
   padding-top: calc(1rem + env(safe-area-inset-top, 0px));
   padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
-  animation: confirmFadeIn 0.2s ease;
-  overflow-y: auto;            // por si el contenido es más alto que la pantalla
+  overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
 }
@@ -52,16 +28,13 @@
 .confirm-dialog {
   width: 100%;
   max-width: 440px;
-  max-height: calc(100dvh - 2rem);   // ⬅️ no se sale del viewport
-  overflow-y: auto;                   // ⬅️ scroll interno si hace falta
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
   background: var(--tema-card-bg, #131a22);
   border: 1px solid var(--tema-border, #26313c);
-  border-radius: 18px;
-  padding: 1.75rem 1.75rem 1.5rem;
-  box-shadow:
-    0 24px 80px rgba(0, 0, 0, 0.5),
-    0 0 0 1px rgba(255, 255, 255, 0.04) inset;
-  animation: confirmScaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: 2px;
+  padding: 1.5rem;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.8);
   text-align: center;
   position: relative;
   overflow: hidden;
@@ -73,7 +46,7 @@
     left: 0;
     right: 0;
     height: 3px;
-    background: linear-gradient(90deg, transparent, var(--confirm-color, #2dd4bf), transparent);
+    background: var(--confirm-color, #2dd4bf);
   }
 }
 
@@ -81,57 +54,46 @@
 // ICONO
 // ============================================================
 .confirm-icon {
-  width: 72px;
-  height: 72px;
-  margin: 0 auto 1.25rem;
-  border-radius: 50%;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 1rem;
+  border-radius: 2px;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
-  animation: iconPulse 2s ease-in-out infinite;
-  border: 2px solid;
+  border: 1px solid;
+  flex-shrink: 0;
 
   svg {
     stroke: currentColor;
     stroke-linecap: round;
     stroke-linejoin: round;
-  }
-
-  &::after {
-    content: '';
-    position: absolute;
-    inset: -8px;
-    border-radius: 50%;
-    border: 2px solid;
-    opacity: 0.15;
-    animation: iconPulse 2s ease-in-out infinite;
-    animation-delay: 0.3s;
+    width: 28px;
+    height: 28px;
   }
 }
 
 // ============================================================
-// COLORES POR TIPO (sin cambios)
+// COLORES POR TIPO
 // ============================================================
 .confirm-overlay--danger {
   --confirm-color: #f85149;
 
   .confirm-icon {
     color: #f85149;
-    background: rgba(248, 81, 73, 0.12);
-    border-color: rgba(248, 81, 73, 0.35);
-    box-shadow: 0 0 40px rgba(248, 81, 73, 0.25);
-
-    &::after { border-color: #f85149; }
+    background: rgba(248, 81, 73, 0.1);
+    border-color: #f85149;
   }
 
   .confirm-btn--danger {
-    background: linear-gradient(135deg, #f85149, #d63031);
+    background: #f85149;
     color: #ffffff;
-    box-shadow: 0 8px 24px rgba(248, 81, 73, 0.35);
+    border-color: #f85149;
 
     &:hover {
-      box-shadow: 0 12px 32px rgba(248, 81, 73, 0.5);
+      background: transparent;
+      color: #f85149;
     }
   }
 }
@@ -141,20 +103,18 @@
 
   .confirm-icon {
     color: #f9ca24;
-    background: rgba(249, 202, 36, 0.12);
-    border-color: rgba(249, 202, 36, 0.35);
-    box-shadow: 0 0 40px rgba(249, 202, 36, 0.2);
-
-    &::after { border-color: #f9ca24; }
+    background: rgba(249, 202, 36, 0.1);
+    border-color: #f9ca24;
   }
 
   .confirm-btn--warning {
-    background: linear-gradient(135deg, #f9ca24, #fdcb6e);
+    background: #f9ca24;
     color: #0d1117;
-    box-shadow: 0 8px 24px rgba(249, 202, 36, 0.35);
+    border-color: #f9ca24;
 
     &:hover {
-      box-shadow: 0 12px 32px rgba(249, 202, 36, 0.5);
+      background: transparent;
+      color: #f9ca24;
     }
   }
 }
@@ -164,17 +124,19 @@
 
   .confirm-icon {
     color: #58a6ff;
-    background: rgba(88, 166, 255, 0.12);
-    border-color: rgba(88, 166, 255, 0.35);
-    box-shadow: 0 0 40px rgba(88, 166, 255, 0.2);
-
-    &::after { border-color: #58a6ff; }
+    background: rgba(88, 166, 255, 0.1);
+    border-color: #58a6ff;
   }
 
   .confirm-btn--info {
-    background: linear-gradient(135deg, #58a6ff, #0984e3);
+    background: #58a6ff;
     color: #ffffff;
-    box-shadow: 0 8px 24px rgba(88, 166, 255, 0.35);
+    border-color: #58a6ff;
+
+    &:hover {
+      background: transparent;
+      color: #58a6ff;
+    }
   }
 }
 
@@ -183,34 +145,38 @@
 
   .confirm-icon {
     color: #2ea043;
-    background: rgba(46, 160, 67, 0.12);
-    border-color: rgba(46, 160, 67, 0.35);
-    box-shadow: 0 0 40px rgba(46, 160, 67, 0.2);
-
-    &::after { border-color: #2ea043; }
+    background: rgba(46, 160, 67, 0.1);
+    border-color: #2ea043;
   }
 
   .confirm-btn--success {
-    background: linear-gradient(135deg, #2ea043, #238636);
+    background: #2ea043;
     color: #ffffff;
-    box-shadow: 0 8px 24px rgba(46, 160, 67, 0.35);
+    border-color: #2ea043;
+
+    &:hover {
+      background: transparent;
+      color: #2ea043;
+    }
   }
 }
 
 // ============================================================
-// TEXTO (sin cambios)
+// TEXTO
 // ============================================================
 .confirm-title {
-  font-size: 1.25rem;
-  font-weight: 700;
+  font-size: 1.1rem;
+  font-weight: 800;
   color: var(--tema-text, #e6edf3);
   margin: 0 0 0.5rem;
   line-height: 1.3;
-  letter-spacing: -0.02em;
+  font-family: 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .confirm-message {
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   color: var(--tema-text, #e6edf3);
   opacity: 0.8;
   margin: 0 0 0.5rem;
@@ -218,13 +184,15 @@
 }
 
 .confirm-detail {
-  font-size: 0.78rem;
+  font-size: 0.7rem;
   color: var(--tema-text-muted, #8b98a5);
   margin: 0.75rem 0 1.25rem;
-  padding: 0.5rem 0.85rem;
-  background: rgba(128, 128, 128, 0.08);
-  border-radius: 8px;
+  padding: 0.4rem 0.75rem;
+  background: transparent;
+  border-radius: 2px;
+  border: 1px dashed var(--tema-border, #26313c);
   display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
 }
 
 // ============================================================
@@ -232,7 +200,7 @@
 // ============================================================
 .confirm-actions {
   display: flex;
-  gap: 0.6rem;
+  gap: 0.5rem;
   margin-top: 1.25rem;
 
   @media (max-width: 400px) {
@@ -245,57 +213,53 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  padding: 0.75rem 1.25rem;
-  border-radius: 10px;
-  font-size: 0.88rem;
+  gap: 0.4rem;
+  padding: 0.65rem 1rem;
+  border-radius: 2px;
+  font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  font-family: inherit;
+  font-family: 'JetBrains Mono', monospace;
   border: 1px solid transparent;
   white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 
   svg {
     stroke: currentColor;
     flex-shrink: 0;
+    width: 14px;
+    height: 14px;
   }
 
   &:focus-visible {
-    outline: 3px solid var(--tema-accent, #2dd4bf);
-    outline-offset: 3px;
-  }
-
-  &:active {
-    transform: scale(0.97);
+    outline: 1px solid var(--tema-accent, #2dd4bf);
+    outline-offset: 1px;
   }
 
   &--cancel {
-    background: rgba(128, 128, 128, 0.08);
+    background: transparent;
     color: var(--tema-text, #e6edf3);
     border-color: var(--tema-border, #26313c);
 
     &:hover {
-      background: rgba(128, 128, 128, 0.15);
       border-color: var(--tema-text-muted, #8b98a5);
-      transform: translateY(-1px);
     }
   }
 
   &--accept {
     &:hover {
-      transform: translateY(-2px);
       filter: brightness(1.1);
     }
   }
 }
 
 // ============================================================
-// HINT (sin cambios)
+// HINT
 // ============================================================
 .confirm-hint {
-  margin-top: 1.1rem;
-  font-size: 0.7rem;
+  margin-top: 1rem;
+  font-size: 0.65rem;
   color: var(--tema-text-muted, #8b98a5);
   opacity: 0.6;
   display: flex;
@@ -303,20 +267,20 @@
   justify-content: center;
   gap: 0.4rem;
   flex-wrap: wrap;
+  font-family: 'JetBrains Mono', monospace;
 
   kbd {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 22px;
-    height: 22px;
-    padding: 0 6px;
-    background: rgba(128, 128, 128, 0.15);
-    border: 1px solid rgba(128, 128, 128, 0.3);
-    border-bottom-width: 2px;
-    border-radius: 4px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    background: transparent;
+    border: 1px solid var(--tema-border, #26313c);
+    border-radius: 2px;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.65rem;
+    font-size: 0.6rem;
     font-weight: 700;
     text-transform: uppercase;
   }
@@ -328,18 +292,17 @@
 @media (max-width: 480px) {
   .confirm-overlay {
     padding: 0.75rem;
-    align-items: flex-end;   // ⬅️ abajo, como un "sheet", evita que el teclado tape
+    align-items: flex-end;
   }
 
   .confirm-dialog {
-    padding: 1.5rem 1.25rem 1.25rem;
-    border-radius: 16px;
+    padding: 1.25rem 1rem 1rem;
     max-height: calc(100dvh - 1.5rem);
   }
 
   .confirm-icon {
-    width: 60px;
-    height: 60px;
+    width: 52px;
+    height: 52px;
 
     svg {
       width: 24px;
@@ -347,17 +310,16 @@
     }
   }
 
-  .confirm-title { font-size: 1.1rem; }
-  .confirm-message { font-size: 0.88rem; }
+  .confirm-title { font-size: 1rem; }
+  .confirm-message { font-size: 0.8rem; }
 }
 
 // ============================================================
 // REDUCED MOTION
 // ============================================================
 @media (prefers-reduced-motion: reduce) {
-  .confirm-overlay,
-  .confirm-dialog,
-  .confirm-icon {
+  * {
     animation: none !important;
+    transition: none !important;
   }
 }
