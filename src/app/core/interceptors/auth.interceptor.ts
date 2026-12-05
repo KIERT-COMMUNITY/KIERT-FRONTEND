@@ -1,7 +1,6 @@
 // src/app/core/interceptors/auth.interceptor.ts
-import { HttpInterceptorFn, HttpRequest, HttpHandlerFn } from '@angular/common/http';
+import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { AdminAuthService } from '../services/admin-auth.service';
@@ -32,17 +31,34 @@ const RUTAS_PUBLICAS = [
   '/grupos/invitacion/'
 ];
 
+/**
+ * ✅ NUEVO: rutas secundarias. Un 401 aquí NO debe cerrar la sesión
+ * (por ejemplo, consultar contactos mientras se busca un usuario).
+ * Ajusta esta lista a los endpoints reales de tu backend.
+ */
+const RUTAS_SIN_LOGOUT = [
+  '/chat/',
+  '/contactos',
+  '/notificaciones',
+  '/presencia/'
+];
+
 function esRutaPublica(url: string): boolean {
-  if (!esUrlDeLaApi(url)) return true; // no tocar peticiones a terceros
+  if (!esUrlDeLaApi(url)) return true;
   return RUTAS_PUBLICAS.some(r => url.startsWith(API_BASE + r));
 }
+
+function esRutaSinLogout(url: string): boolean {
+  return RUTAS_SIN_LOGOUT.some(r => url.startsWith(API_BASE + r));
+}
+
+/** Evita varios logout seguidos cuando llegan varios 401 a la vez */
+let cerrandoSesion = false;
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
   const adminAuth = inject(AdminAuthService);
-  const router = inject(Router);
 
-  // No inyectar tokens en peticiones a dominios externos
   if (!esUrlDeLaApi(req.url)) {
     return next(req);
   }
@@ -61,7 +77,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   } else if (rutaPresencia) {
     token = auth.obtenerTokenUsuario();
   } else {
-    token = adminAuth.getToken() ?? auth.obtenerToken();
+    // ✅ CORREGIDO: en rutas de usuario se prioriza el token de usuario.
+    // Antes se enviaba primero el de admin, y un token admin viejo daba 401.
+    token = auth.obtenerToken() ?? adminAuth.getToken();
   }
 
   const cloned = token
@@ -70,13 +88,25 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(cloned).pipe(
     catchError((error) => {
-      if (error.status === 401 && token && !rutaPresencia) {
-        if (rutaAdmin) {
-          adminAuth.logout();
-        } else if (adminAuth.estaLogueado()) {
-          adminAuth.logout();
-        } else {
-          auth.logout();
+      const debeCerrarSesion =
+        error.status === 401 &&
+        !!token &&
+        !rutaPresencia &&
+        !esRutaSinLogout(req.url) &&
+        !cerrandoSesion;
+
+      if (debeCerrarSesion) {
+        cerrandoSesion = true;
+        try {
+          if (rutaAdmin) {
+            adminAuth.logout();
+          } else if (adminAuth.estaLogueado() && !auth.obtenerToken()) {
+            adminAuth.logout();
+          } else {
+            auth.logout();
+          }
+        } finally {
+          setTimeout(() => { cerrandoSesion = false; }, 1000);
         }
       }
       return throwError(() => error);

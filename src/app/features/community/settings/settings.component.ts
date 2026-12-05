@@ -4,8 +4,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-import { debounceTime, distinctUntilChanged, switchMap, takeUntil, catchError } from 'rxjs/operators';
-import { Subject, of } from 'rxjs';
+import { debounceTime, distinctUntilChanged, switchMap, takeUntil, catchError, map } from 'rxjs/operators';
+import { Subject, of, EMPTY } from 'rxjs';
 
 import { AuthService } from '../../../core/services/auth.service';
 import { PersonalizacionService } from '../../../core/services/personalizacion.service';
@@ -25,6 +25,11 @@ import { PullToRefreshDirective } from '../../../shared/directives/pull-to-refre
 
 type SeccionActiva = 'perfil' | 'bloqueados' | 'accesibilidad' | 'cuenta';
 type EstadoRelacion = 'DESCONOCIDO' | 'CONTACTO' | 'SOLICITUD_ENVIADA' | 'SOLICITUD_RECIBIDA' | 'YO_MISMO';
+
+/** ✅ Máximo de usuarios a los que se consulta la relación (evita ráfagas de peticiones) */
+const MAX_CONSULTAS_RELACION = 5;
+/** ✅ Mínimo de caracteres para buscar */
+const MIN_CARACTERES_BUSQUEDA = 2;
 
 @Component({
   selector: 'kiert-settings',
@@ -57,6 +62,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
   private usuarioSeleccionandoTema = false;
+
+  /** ✅ Si el chat privado está deshabilitado, no se consulta /contactos (evita 401/403) */
+  private readonly chatHabilitado = environment.chatPrivadoEnabled ?? false;
 
   usuario = this.authService.usuario;
   cargando = signal(false);
@@ -188,9 +196,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // ✅ El servicio ya carga solo en el constructor (cargarDeStorage),
-    // no hace falta llamar a ningún "cargar()".
-
     this.cargarDatosUsuario();
     this.personalizacionStore.cargarPersonalizacion();
     this.personalizacionStore.cargarMarcos();
@@ -212,23 +217,26 @@ export class SettingsComponent implements OnInit, OnDestroy {
       this.aplicarFondoGlobal(fondo);
     }
 
+    // ✅ CORREGIDO: debounce mayor, mínimo de caracteres y errores controlados
     this.busquedaSubject.pipe(
-      debounceTime(300),
+      map(q => q.trim()),
+      debounceTime(400),
       distinctUntilChanged(),
-      switchMap(query => {
-        const username = query.trim();
-        if (!username || username.length < 1) {
+      switchMap(username => {
+        if (username.length < MIN_CARACTERES_BUSQUEDA) {
           this.usuariosEncontrados.set([]);
           this.usuarioBuscado.set(null);
           this.busquedaError.set(null);
           this.mostrandoResultados.set(false);
-          return [];
+          this.buscando.set(false);
+          return EMPTY;
         }
+
         this.buscando.set(true);
         this.mostrandoResultados.set(true);
 
         return this.userService.buscarUsuarios(username).pipe(
-          catchError(() => of([]))
+          catchError(() => of<User[]>([]))
         );
       }),
       takeUntil(this.destroy$)
@@ -265,7 +273,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // ✅ Tu servicio real tiene "mostrar(postId)" para quitar uno
     this.postsOcultos.mostrar(postId);
 
     this.exitoMsg.set(`Post "${titulo || 'sin título'}" restaurado en tu feed`);
@@ -308,7 +315,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   }
 
   // ============================================================
-  // RESTO DE MÉTODOS (sin cambios)
+  // RESTO DE MÉTODOS
   // ============================================================
   recargarTodo(): void {
     if (!this.estaLogueado) {
@@ -400,7 +407,12 @@ export class SettingsComponent implements OnInit, OnDestroy {
     return this.usuario()?.id === usuarioId;
   }
 
+  /**
+   * ✅ CORREGIDO: solo consulta si el chat está habilitado y los errores se ignoran.
+   * Antes, un 401/403 aquí podía disparar el logout del interceptor.
+   */
   private consultarEstadoRelacion(usuarioId: number): void {
+    if (!this.chatHabilitado) return;
     if (this.estadosRelacion().has(usuarioId)) return;
 
     this.estadosRelacion.update(map => {
@@ -409,7 +421,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
       return nuevo;
     });
 
-    this.chatService.sonContactos(usuarioId).subscribe({
+    this.chatService.sonContactos(usuarioId).pipe(
+      takeUntil(this.destroy$),
+      catchError(() => EMPTY)
+    ).subscribe({
       next: (respuesta: any) => {
         let esContacto = false;
         if (typeof respuesta === 'boolean') esContacto = respuesta;
@@ -422,8 +437,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
           nuevo.set(usuarioId, esContacto ? 'CONTACTO' : 'DESCONOCIDO');
           return nuevo;
         });
-      },
-      error: () => {}
+      }
     });
   }
 
@@ -433,11 +447,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.busquedaError.set(null);
     if (usuarios.length === 1) this.usuarioBuscado.set(usuarios[0]);
 
-    usuarios.forEach(u => {
-      if (u.id && !this.esMiPropioPerfil(u.id)) {
-        this.consultarEstadoRelacion(u.id);
-      }
-    });
+    // ✅ Limitado a los primeros resultados para no saturar el backend
+    usuarios
+      .filter(u => u.id && !this.esMiPropioPerfil(u.id))
+      .slice(0, MAX_CONSULTAS_RELACION)
+      .forEach(u => this.consultarEstadoRelacion(u.id!));
   }
 
   irASeccion(seccion: SeccionActiva): void {
@@ -609,11 +623,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   onBusquedaChange(): void {
     const query = this.busquedaUsuario().trim();
-    if (query.startsWith('@')) {
-      this.busquedaSubject.next(query.substring(1));
-    } else {
-      this.busquedaSubject.next(query);
-    }
+    this.busquedaSubject.next(query.startsWith('@') ? query.substring(1) : query);
   }
 
   buscarUsuario(): void {
@@ -627,12 +637,17 @@ export class SettingsComponent implements OnInit, OnDestroy {
       return;
     }
     const username = query.startsWith('@') ? query.substring(1) : query;
+    if (username.length < MIN_CARACTERES_BUSQUEDA) {
+      this.busquedaError.set(`Escribe al menos ${MIN_CARACTERES_BUSQUEDA} caracteres`);
+      return;
+    }
+
     this.buscando.set(true);
     this.busquedaError.set(null);
     this.mostrandoResultados.set(true);
 
     this.userService.buscarUsuarios(username).pipe(
-      catchError(() => of([])),
+      catchError(() => of<User[]>([])),
       takeUntil(this.destroy$)
     ).subscribe({
       next: (usuarios: User[]) => {

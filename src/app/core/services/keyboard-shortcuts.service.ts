@@ -27,7 +27,6 @@ export class KeyboardShortcutsService {
   constructor() {
     document.addEventListener('keydown', this.onKeyDown);
     effect(() => {
-      // Guardar estado cada vez que cambia
       try {
         localStorage.setItem('kiert_atajos_activos', String(this.atajosActivos()));
       } catch {}
@@ -50,8 +49,9 @@ export class KeyboardShortcutsService {
         accion: () => this.router.navigate(['/chat']) },
       { tecla: 'b', descripcion: 'Ir a la biblioteca', categoria: 'Navegación',
         accion: () => this.router.navigate(['/biblioteca']) },
+      // ✅ CORREGIDO: la ruta real es /ajustes (antes /settings)
       { tecla: 'a', descripcion: 'Ir a ajustes', categoria: 'Navegación',
-        accion: () => this.router.navigate(['/settings']) },
+        accion: () => this.router.navigate(['/ajustes']) },
       { tecla: 'n', descripcion: 'Ir a notificaciones', categoria: 'Navegación',
         accion: () => this.router.navigate(['/notificaciones']) },
 
@@ -89,8 +89,10 @@ export class KeyboardShortcutsService {
   // MANEJO DE ATAJOS
   // ============================================================
   private onKeyDown = (event: KeyboardEvent): void => {
-    const target = event.target as HTMLElement;
-    const escribiendo = this.estaEscribiendo(target);
+    // ✅ Autocompletado del navegador / IME: event.key puede venir undefined
+    if (!event.key || event.isComposing) return;
+
+    const escribiendo = this.estaEscribiendo(event);
 
     // ===== ESC funciona SIEMPRE =====
     if (event.key === 'Escape') {
@@ -127,6 +129,7 @@ export class KeyboardShortcutsService {
     // Si está escribiendo, no interceptar
     if (escribiendo) return;
     if (!this.atajosActivos()) return;
+    if (event.repeat) return;
 
     // ===== Buscar atajo coincidente =====
     const atajo = this.atajosDisponibles.find(a => {
@@ -140,31 +143,67 @@ export class KeyboardShortcutsService {
       );
     });
 
-    if (atajo) {
-      event.preventDefault();
-      atajo.accion();
+    if (!atajo) return;
+
+    // ✅ Los atajos de navegación no corren sin sesión ni con un modal abierto
+    if (atajo.categoria === 'Navegación') {
+      if (!this.authService.estaLogueado()) return;
+      if (this.hayModalAbierto()) return;
     }
+
+    event.preventDefault();
+    atajo.accion();
   };
 
   // ============================================================
   // HELPERS
   // ============================================================
-  private estaEscribiendo(elemento: HTMLElement | null): boolean {
-    if (!elemento) return false;
-    const tag = elemento.tagName?.toLowerCase();
-    const esEditable = elemento.isContentEditable;
-    const tipoInput = (elemento as HTMLInputElement).type;
-    const esInputTexto = tag === 'input' &&
-      !['checkbox', 'radio', 'button', 'submit', 'range'].includes(tipoInput);
 
-    return tag === 'textarea' || tag === 'select' || esInputTexto || esEditable;
+  /**
+   * ✅ CORREGIDO: revisa el target, el elemento activo y toda la ruta del evento.
+   * Antes solo miraba event.target; si el input perdía el foco al re-renderizar,
+   * la tecla disparaba un atajo de navegación.
+   */
+  private estaEscribiendo(event: KeyboardEvent): boolean {
+    const candidatos: (EventTarget | null)[] = [
+      event.target,
+      document.activeElement,
+      ...(event.composedPath?.() ?? [])
+    ];
+    return candidatos.some(el => this.esCampoEditable(el));
+  }
+
+  private esCampoEditable(el: EventTarget | null): boolean {
+    if (!(el instanceof HTMLElement)) return false;
+
+    const tag = el.tagName.toLowerCase();
+    if (tag === 'textarea' || tag === 'select') return true;
+
+    if (tag === 'input') {
+      const tipo = (el as HTMLInputElement).type;
+      return !['checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'color', 'file', 'image'].includes(tipo);
+    }
+
+    const role = el.getAttribute('role');
+    return (
+      el.isContentEditable ||
+      role === 'textbox' ||
+      role === 'searchbox' ||
+      role === 'combobox'
+    );
+  }
+
+  private hayModalAbierto(): boolean {
+    return !!document.querySelector(
+      '[role="dialog"][aria-modal="true"], .modal-overlay, .confirmacion-overlay'
+    );
   }
 
   private cerrarTodo(): void {
     this.mostrarAyuda.set(false);
-    // Cerrar modales abiertos
+    // Las notificaciones gestionan su propio Escape, por eso ya no se incluyen aquí
     const overlays = document.querySelectorAll<HTMLElement>(
-      '.modal-overlay, .dropdown-notificaciones, .dropdown-categoria, .dropdown-menu'
+      '.modal-overlay, .dropdown-categoria, .dropdown-menu'
     );
     if (overlays.length > 0) {
       overlays[0]?.click?.();
