@@ -183,16 +183,23 @@ $accent-safe: var(--tema-accent, #2dd4bf);
     overflow-wrap: anywhere;
   }
 
+  // ============================================================
+  // GALERÍA — ACEPTA CUALQUIER PROPORCIÓN DE IMAGEN
+  // ============================================================
   &__galeria {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 4px;
+    gap: 6px;
     margin: 1rem 0;
     border: 1px solid $border-safe;
 
     &.galeria-multiple {
       grid-template-columns: repeat(2, 1fr);
-      .post-detail__imagen:first-child { grid-column: span 2; grid-row: span 2; }
+
+      // La primera imagen ocupa todo el ancho
+      .post-detail__imagen:first-child {
+        grid-column: 1 / -1;
+      }
     }
   }
 
@@ -201,10 +208,53 @@ $accent-safe: var(--tema-accent, #2dd4bf);
     cursor: pointer;
     overflow: hidden;
     background: $bg-body-safe;
-    aspect-ratio: 16/9;
     border: 1px solid $border-safe;
 
-    img { width: 100%; height: 100%; object-fit: cover; }
+    // SIN aspect-ratio fijo y SIN object-fit: cover
+    // → la imagen conserva su proporción natural
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 80px;
+    max-height: 80vh;
+
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 80vh;
+      object-fit: contain; // imagen completa, sin recortes
+      background: $bg-body-safe;
+    }
+
+    // Overlay del icono de lupa
+    &-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.35);
+      color: #fff;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+
+      svg {
+        width: 28px;
+        height: 28px;
+        stroke: #fff;
+      }
+    }
+
+    &:hover .post-detail__imagen-overlay {
+      opacity: 1;
+    }
+
+    // En galería múltiple limitamos la altura de las miniaturas
+    .galeria-multiple & img {
+      max-height: 40vh;
+    }
   }
 
   &__adjuntos {
@@ -309,8 +359,7 @@ $accent-safe: var(--tema-accent, #2dd4bf);
   &:hover { border-color: $text-muted-safe; color: $text-safe; }
 
   &.active { border-color: $accent-safe; color: $accent-safe; background: rgba($accent-safe, 0.1); }
-  
-  // Colores específicos para reacciones activas (manteniendo tus colores)
+
   &[data-tipo="like"].active { border-color: #1d9bf0; color: #1d9bf0; background: rgba(29, 155, 240, 0.1); }
   &[data-tipo="love"].active { border-color: $danger; color: $danger; background: rgba(248, 81, 73, 0.1); }
   &[data-tipo="haha"].active { border-color: #f9ca24; color: #f9ca24; background: rgba(249, 202, 36, 0.1); }
@@ -937,8 +986,23 @@ $accent-safe: var(--tema-accent, #2dd4bf);
 @media (max-width: 768px) {
   .post-detail {
     padding: 1rem;
+
     &__titulo { font-size: 1.1rem; }
-    &__galeria.galeria-multiple { grid-template-columns: 1fr; }
+
+    // Galería múltiple pasa a 1 columna en móvil
+    &__galeria.galeria-multiple {
+      grid-template-columns: 1fr;
+
+      .post-detail__imagen:first-child {
+        grid-column: auto;
+      }
+    }
+
+    &__imagen {
+      max-height: 70vh;
+
+      img { max-height: 70vh; }
+    }
   }
   .comentarios { padding: 1rem; }
 }
@@ -953,6 +1017,12 @@ $accent-safe: var(--tema-accent, #2dd4bf);
     &__desc { font-size: 0.85rem; }
     &__header { flex-direction: column; align-items: flex-start; }
     &__header-right { width: 100%; justify-content: space-between; margin-top: 8px; }
+
+    &__imagen {
+      max-height: 60vh;
+
+      img { max-height: 60vh; }
+    }
   }
 
   .comentarios {
