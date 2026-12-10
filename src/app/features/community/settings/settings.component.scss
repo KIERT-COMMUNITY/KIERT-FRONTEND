@@ -1,11 +1,11 @@
 // ============================================================
-// SETTINGS — Estilo Panel de Control / Terminal (ESTÁTICO)
+// SETTINGS - Estilo Panel de Control / Terminal (ESTATICO)
 // ============================================================
 
 $primary: #2dd4bf;
 $primary-dark: #17b6a4;
 $danger: #f85149;
-$radius: 2px; // Bordes rectos estilo terminal
+$radius: 2px;
 $font-display: 'JetBrains Mono', monospace;
 
 // ============================================================
@@ -111,7 +111,7 @@ $font-display: 'JetBrains Mono', monospace;
 }
 
 // ============================================================
-// BÚSQUEDA
+// BUSQUEDA
 // ============================================================
 .search-wrapper {
   display: flex;
@@ -381,6 +381,24 @@ $font-display: 'JetBrains Mono', monospace;
 }
 
 // ============================================================
+// FOOTER DE INLINE-SELECTOR (acciones al pie del desplegable)
+// ============================================================
+.inline-selector__footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+  border-top: 1px dashed var(--tema-border);
+
+  .btn-select,
+  .btn-edit {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+}
+
+// ============================================================
 // SELECTOR DE COLORES Y MARCOS
 // ============================================================
 .color-picker-grid,
@@ -419,7 +437,7 @@ $font-display: 'JetBrains Mono', monospace;
   }
 
   &--active &__circle::after {
-    content: '✓';
+    content: 'v';
     position: absolute;
     inset: 0;
     display: flex;
@@ -532,7 +550,7 @@ $font-display: 'JetBrains Mono', monospace;
 }
 
 // ============================================================
-// RESULTADOS DE BÚSQUEDA
+// RESULTADOS DE BUSQUEDA
 // ============================================================
 .search-results {
   margin-bottom: 1.2rem;
@@ -603,7 +621,7 @@ $font-display: 'JetBrains Mono', monospace;
         cursor: pointer;
 
         img { width: 100%; height: 100%; object-fit: cover; }
-        .result-initial { font-size: 0.9rem; font-weight: 800; color: var(--primary); font-family: $font-display; }
+        .result-initial { font-size: 0.9rem; font-weight: 800; color: $primary; font-family: $font-display; }
       }
 
       .result-info {
@@ -699,7 +717,7 @@ $font-display: 'JetBrains Mono', monospace;
 }
 
 // ============================================================
-// APLICAR (móvil)
+// APLICAR (movil)
 // ============================================================
 .apply-section {
   @media (min-width: 901px) { display: none; }
@@ -845,7 +863,7 @@ $font-display: 'JetBrains Mono', monospace;
 }
 
 // ============================================================
-// TAMAÑO DE TEXTO
+// TAMANO DE TEXTO
 // ============================================================
 .fuente-indicator {
   display: flex;

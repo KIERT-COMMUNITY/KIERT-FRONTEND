@@ -26,9 +26,9 @@ import { PullToRefreshDirective } from '../../../shared/directives/pull-to-refre
 type SeccionActiva = 'perfil' | 'bloqueados' | 'accesibilidad' | 'cuenta';
 type EstadoRelacion = 'DESCONOCIDO' | 'CONTACTO' | 'SOLICITUD_ENVIADA' | 'SOLICITUD_RECIBIDA' | 'YO_MISMO';
 
-/** ✅ Máximo de usuarios a los que se consulta la relación (evita ráfagas de peticiones) */
+/** Maximo de usuarios a los que se consulta la relacion (evita rafagas de peticiones) */
 const MAX_CONSULTAS_RELACION = 5;
-/** ✅ Mínimo de caracteres para buscar */
+/** Minimo de caracteres para buscar */
 const MIN_CARACTERES_BUSQUEDA = 2;
 
 @Component({
@@ -63,7 +63,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
   private usuarioSeleccionandoTema = false;
 
-  /** ✅ Si el chat privado está deshabilitado, no se consulta /contactos (evita 401/403) */
+  /** Si el chat privado esta deshabilitado, no se consulta /contactos (evita 401/403) */
   private readonly chatHabilitado = environment.chatPrivadoEnabled ?? false;
 
   usuario = this.authService.usuario;
@@ -97,7 +97,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   mostrarModalOcultos = signal(false);
 
   // ============================================================
-  // POSTS OCULTOS — listado y desbloqueo individual
+  // POSTS OCULTOS - listado y desbloqueo individual
   // ============================================================
   cantidadOcultos = computed(() => this.postsOcultos.total());
   postsOcultosLista = computed(() => this.postsOcultos.lista());
@@ -126,10 +126,15 @@ export class SettingsComponent implements OnInit, OnDestroy {
     );
   });
 
+  // ============================================================
+  // TOGGLES DE SELECTORES Y SECCIONES DESPLEGABLES
+  // ============================================================
   showThemeSelector = signal(false);
   showFrameSelector = signal(false);
   showBackgroundSelector = signal(false);
   showFontSizeSelector = signal(false);
+  showOcultosSelector = signal(false);
+  showBloqueadosSelector = signal(false);
 
   private busquedaSubject = new Subject<string>();
 
@@ -217,7 +222,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
       this.aplicarFondoGlobal(fondo);
     }
 
-    // ✅ CORREGIDO: debounce mayor, mínimo de caracteres y errores controlados
     this.busquedaSubject.pipe(
       map(q => q.trim()),
       debounceTime(400),
@@ -275,7 +279,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
     this.postsOcultos.mostrar(postId);
 
-    this.exitoMsg.set(`Post "${titulo || 'sin título'}" restaurado en tu feed`);
+    this.exitoMsg.set(`Post "${titulo || 'sin titulo'}" restaurado en tu feed`);
     setTimeout(() => this.exitoMsg.set(null), 3000);
   }
 
@@ -285,7 +289,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
     if (diffDias === 0) return 'hoy';
     if (diffDias === 1) return 'ayer';
-    if (diffDias < 7) return `hace ${diffDias} días`;
+    if (diffDias < 7) return `hace ${diffDias} dias`;
 
     return new Date(fecha).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
   }
@@ -310,12 +314,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
     setTimeout(() => this.exitoMsg.set(null), 3000);
   }
 
-  mostrarTodosLosOcultos(): void {
-    this.abrirModalOcultos();
-  }
-
   // ============================================================
-  // RESTO DE MÉTODOS
+  // RESTO DE METODOS
   // ============================================================
   recargarTodo(): void {
     if (!this.estaLogueado) {
@@ -377,12 +377,12 @@ export class SettingsComponent implements OnInit, OnDestroy {
       next: () => {
         this.cargando.set(false);
         this.cerrarModalEliminar();
-        alert('Tu cuenta ha sido eliminada correctamente. Serás redirigido al inicio.');
+        alert('Tu cuenta ha sido eliminada correctamente. Seras redirigido al inicio.');
         this.authService.logout();
       },
       error: (err) => {
         this.cargando.set(false);
-        this.errorMsg.set('Error al eliminar la cuenta: ' + (err.error?.error || 'Inténtalo de nuevo.'));
+        this.errorMsg.set('Error al eliminar la cuenta: ' + (err.error?.error || 'Intentalo de nuevo.'));
         setTimeout(() => this.errorMsg.set(null), 5000);
         this.cerrarModalEliminar();
       }
@@ -407,10 +407,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
     return this.usuario()?.id === usuarioId;
   }
 
-  /**
-   * ✅ CORREGIDO: solo consulta si el chat está habilitado y los errores se ignoran.
-   * Antes, un 401/403 aquí podía disparar el logout del interceptor.
-   */
   private consultarEstadoRelacion(usuarioId: number): void {
     if (!this.chatHabilitado) return;
     if (this.estadosRelacion().has(usuarioId)) return;
@@ -447,7 +443,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.busquedaError.set(null);
     if (usuarios.length === 1) this.usuarioBuscado.set(usuarios[0]);
 
-    // ✅ Limitado a los primeros resultados para no saturar el backend
     usuarios
       .filter(u => u.id && !this.esMiPropioPerfil(u.id))
       .slice(0, MAX_CONSULTAS_RELACION)
@@ -486,7 +481,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
       this.abrirAvisoLogin('Debes registrarte para gestionar bloqueados.');
       return;
     }
-    if (!confirm(`¿Desbloquear a @${nombreUsuario}? Volverán a poder enviarse mensajes.`)) return;
+    if (!confirm(`Desbloquear a @${nombreUsuario}? Volveran a poder enviarse mensajes.`)) return;
 
     this.bloqueoService.desbloquear(usuarioId).subscribe({
       next: () => {
@@ -547,43 +542,54 @@ export class SettingsComponent implements OnInit, OnDestroy {
   }
 
   // ============================================================
-  // SELECTORES
+  // SELECTORES / TOGGLES
   // ============================================================
   toggleThemeSelector(): void {
     this.showThemeSelector.update(v => !v);
-    this.showFrameSelector.set(false);
-    this.showBackgroundSelector.set(false);
-    this.showFontSizeSelector.set(false);
+    this.cerrarOtrosSelectores('theme');
   }
 
   toggleFrameSelector(): void {
     this.showFrameSelector.update(v => !v);
-    this.showThemeSelector.set(false);
-    this.showBackgroundSelector.set(false);
-    this.showFontSizeSelector.set(false);
+    this.cerrarOtrosSelectores('frame');
   }
 
   toggleBackgroundSelector(): void {
     this.showBackgroundSelector.update(v => !v);
-    this.showThemeSelector.set(false);
-    this.showFrameSelector.set(false);
-    this.showFontSizeSelector.set(false);
+    this.cerrarOtrosSelectores('background');
   }
 
   toggleFontSizeSelector(): void {
     this.showFontSizeSelector.update(v => !v);
-    this.showThemeSelector.set(false);
-    this.showFrameSelector.set(false);
-    this.showBackgroundSelector.set(false);
+    this.cerrarOtrosSelectores('fontSize');
+  }
+
+  toggleOcultosSelector(): void {
+    this.showOcultosSelector.update(v => !v);
+    this.cerrarOtrosSelectores('ocultos');
+  }
+
+  toggleBloqueadosSelector(): void {
+    this.showBloqueadosSelector.update(v => !v);
+    this.cerrarOtrosSelectores('bloqueados');
+  }
+
+  private cerrarOtrosSelectores(excepto: 'theme' | 'frame' | 'background' | 'fontSize' | 'ocultos' | 'bloqueados'): void {
+    if (excepto !== 'theme') this.showThemeSelector.set(false);
+    if (excepto !== 'frame') this.showFrameSelector.set(false);
+    if (excepto !== 'background') this.showBackgroundSelector.set(false);
+    if (excepto !== 'fontSize') this.showFontSizeSelector.set(false);
+    if (excepto !== 'ocultos') this.showOcultosSelector.set(false);
+    if (excepto !== 'bloqueados') this.showBloqueadosSelector.set(false);
   }
 
   seleccionarTamanoFuente(valor: number): void {
     if (!this.estaLogueado) {
-      this.abrirAvisoLogin('Debes registrarte para cambiar el tamaño de texto.');
+      this.abrirAvisoLogin('Debes registrarte para cambiar el tamano de texto.');
       return;
     }
     this.personalizacionStore.setEscalaFuente(valor);
-    this.exitoMsg.set(`Tamaño de texto: ${this.personalizacionStore.etiquetaEscala()}`);
+    this.exitoMsg.set(`Tamano de texto: ${this.personalizacionStore.etiquetaEscala()}`);
     setTimeout(() => this.exitoMsg.set(null), 2000);
   }
 
@@ -593,7 +599,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   ajustarFuente(delta: number): void {
     if (!this.estaLogueado) {
-      this.abrirAvisoLogin('Debes registrarte para cambiar el tamaño de texto.');
+      this.abrirAvisoLogin('Debes registrarte para cambiar el tamano de texto.');
       return;
     }
     this.personalizacionStore.ajustarEscala(delta);
@@ -601,11 +607,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   resetearFuente(): void {
     if (!this.estaLogueado) {
-      this.abrirAvisoLogin('Debes registrarte para cambiar el tamaño de texto.');
+      this.abrirAvisoLogin('Debes registrarte para cambiar el tamano de texto.');
       return;
     }
     this.personalizacionStore.resetearEscala();
-    this.exitoMsg.set('Tamaño de texto restablecido');
+    this.exitoMsg.set('Tamano de texto restablecido');
     setTimeout(() => this.exitoMsg.set(null), 2000);
   }
 
@@ -722,7 +728,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   }
 
   // ============================================================
-  // PERSONALIZACIÓN
+  // PERSONALIZACION
   // ============================================================
   seleccionarTheme(themeId: string): void {
     if (!this.estaLogueado) {
@@ -776,14 +782,14 @@ export class SettingsComponent implements OnInit, OnDestroy {
         next: () => {
           this.cargando.set(false);
           this.usuarioSeleccionandoTema = false;
-          this.exitoMsg.set('Personalización aplicada correctamente');
+          this.exitoMsg.set('Personalizacion aplicada correctamente');
           setTimeout(() => this.exitoMsg.set(null), 3000);
           this.personalizacionStore.recargar();
         },
         error: (err) => {
           this.cargando.set(false);
           this.usuarioSeleccionandoTema = false;
-          this.errorMsg.set(err?.error?.error || 'Error al guardar la personalización');
+          this.errorMsg.set(err?.error?.error || 'Error al guardar la personalizacion');
           setTimeout(() => this.errorMsg.set(null), 4000);
         }
       });
@@ -863,7 +869,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     if (!archivoOriginal) return;
 
     if (!archivoOriginal.type.startsWith('image/')) {
-      this.errorMsg.set('Solo se permiten imágenes');
+      this.errorMsg.set('Solo se permiten imagenes');
       setTimeout(() => this.errorMsg.set(null), 3000);
       input.value = '';
       return;
