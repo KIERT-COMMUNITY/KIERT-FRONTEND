@@ -1,5 +1,9 @@
 // src/app/core/models/biblioteca.model.ts
 
+// ============================================================
+// TIPOS BASE
+// ============================================================
+
 export type CategoriaRecurso =
   | 'certificacion'
   | 'curso'
@@ -10,17 +14,22 @@ export type CategoriaRecurso =
   | 'idiomas'
   | 'entretenimiento'
   | 'juego'
+  | 'desarrollo'
   | 'recurso'
   | 'otro';
 
 export type NivelRecurso = 'principiante' | 'intermedio' | 'avanzado';
+
+// ============================================================
+// RECURSO BIBLIOTECA
+// ============================================================
 
 export interface RecursoBiblioteca {
   id: number;
   titulo: string;
   descripcion: string;
   url: string;
-  categoria: CategoriaRecurso | string; // string libre para categorías personalizadas
+  categoria: CategoriaRecurso | string;
   subcategoria?: string;
   imagen?: string;
   autor?: string;
@@ -40,7 +49,21 @@ export interface RecursoBiblioteca {
   esUsuario?: boolean;
   usuarioId?: number;
   usuarioNombre?: string;
+
+  // ===== REPOSITORIO GITHUB =====
+  esRepositorio?: boolean;
+  repoOwner?: string;
+  repoName?: string;
+  repoLenguaje?: string;
+  repoEstrellas?: number;
+  repoForks?: number;
+  repoActualizado?: Date | string;
 }
+
+// ============================================================
+// HISTORIAL
+// ============================================================
+
 export interface HistorialRecurso {
   id: number;
   recursoId?: number;

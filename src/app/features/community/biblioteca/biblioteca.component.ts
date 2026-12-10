@@ -23,6 +23,8 @@ interface CategoriaInfo {
   color: string;
 }
 
+type TipoVista = 'todos' | 'recursos' | 'repositorios';
+
 @Component({
   selector: 'kiert-biblioteca',
   standalone: true,
@@ -42,6 +44,11 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
   recursos = signal<RecursoBiblioteca[]>([]);
   categoriaSeleccionada = signal<string>('todas');
   busqueda = signal<string>('');
+
+  // ============================================================
+  // FILTRO TIPO: TODOS / RECURSOS / REPOSITORIOS
+  // ============================================================
+  tipoVista = signal<TipoVista>('todos');
 
   cargando = signal(true);
   errorMsg = signal<string | null>(null);
@@ -107,32 +114,69 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
 
   totalCategorias = computed(() => this.categoriasDisponibles().length);
 
+  // Contadores para las tabs
+  totalRecursos = computed(() => this.recursos().length);
+  totalDeUsuarios = computed(() => this.recursos().filter(r => r.esUsuario).length);
+  totalRepositorios = computed(() =>
+    this.recursos().filter(r => r.esRepositorio === true).length
+  );
+  totalRecursosNoRepo = computed(() =>
+    this.recursos().filter(r => r.esRepositorio !== true).length
+  );
+
+  // ============================================================
+  // DESTACADOS — filtrados también por tipoVista
+  // ============================================================
   destacadosMostrados = computed(() => {
-    const todos = this.recursos().filter(r => r.destacado);
+    let todos = this.recursos().filter(r => r.destacado);
+    if (this.tipoVista() === 'repositorios') {
+      todos = todos.filter(r => r.esRepositorio === true);
+    } else if (this.tipoVista() === 'recursos') {
+      todos = todos.filter(r => r.esRepositorio !== true);
+    }
     if (this.destacadosExpandidos()) return todos;
     return todos.slice(0, this.destacadosPorPagina);
   });
 
   destacadosOcultos = computed(() => {
-    const total = this.recursos().filter(r => r.destacado).length;
-    return Math.max(0, total - this.destacadosMostrados().length);
+    let total = this.recursos().filter(r => r.destacado);
+    if (this.tipoVista() === 'repositorios') {
+      total = total.filter(r => r.esRepositorio === true);
+    } else if (this.tipoVista() === 'recursos') {
+      total = total.filter(r => r.esRepositorio !== true);
+    }
+    return Math.max(0, total.length - this.destacadosMostrados().length);
   });
 
   toggleDestacados(): void {
     this.destacadosExpandidos.update(v => !v);
   }
 
+  // ============================================================
+  // RECURSOS FILTRADOS (incluye filtro de tipo)
+  // ============================================================
   recursosExpandidos = signal(false);
   recursosPorPagina = 8;
 
   recursosFiltradosComputed = computed(() => {
     let resultado = this.recursos();
+    const tipo = this.tipoVista();
     const categoria = this.categoriaSeleccionada();
     const query = this.busqueda().toLowerCase().trim();
 
+    // Filtro por tipo
+    if (tipo === 'repositorios') {
+      resultado = resultado.filter(r => r.esRepositorio === true);
+    } else if (tipo === 'recursos') {
+      resultado = resultado.filter(r => r.esRepositorio !== true);
+    }
+
+    // Filtro por categoría
     if (categoria !== 'todas') {
       resultado = resultado.filter(r => safeClassToken(r.categoria, 'otro') === categoria);
     }
+
+    // Filtro por búsqueda
     if (query) {
       resultado = resultado.filter(r =>
         r.titulo?.toLowerCase().includes(query) ||
@@ -141,7 +185,10 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
         r.subcategoria?.toLowerCase().includes(query) ||
         r.autor?.toLowerCase().includes(query) ||
         r.plataforma?.toLowerCase().includes(query) ||
-        r.usuarioNombre?.toLowerCase().includes(query)
+        r.usuarioNombre?.toLowerCase().includes(query) ||
+        r.repoOwner?.toLowerCase().includes(query) ||
+        r.repoName?.toLowerCase().includes(query) ||
+        r.repoLenguaje?.toLowerCase().includes(query)
       );
     }
     return resultado;
@@ -162,6 +209,15 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
     this.recursosExpandidos.update(v => !v);
   }
 
+  // ============================================================
+  // CAMBIAR TIPO DE VISTA
+  // ============================================================
+  cambiarTipoVista(tipo: TipoVista): void {
+    this.tipoVista.set(tipo);
+    this.recursosExpandidos.set(false);
+    this.destacadosExpandidos.set(false);
+  }
+
   mostrarModal = signal(false);
   modoEdicion = signal(false);
   recursoEditandoId = signal<number | null>(null);
@@ -179,6 +235,14 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
   formTags = signal('');
   formDestacado = signal(false);
   formError = signal<string | null>(null);
+
+  // Campos de repositorio en el formulario
+  formEsRepositorio = signal(false);
+  formRepoOwner = signal('');
+  formRepoName = signal('');
+  formRepoLenguaje = signal('');
+  formRepoEstrellas = signal<number | null>(null);
+  formRepoForks = signal<number | null>(null);
 
   recursoAEliminar = signal<RecursoBiblioteca | null>(null);
   eliminandoRecurso = signal(false);
@@ -246,14 +310,8 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
       });
   }
 
-  totalRecursos = computed(() => this.recursos().length);
-
-  totalDeUsuarios = computed(() =>
-    this.recursos().filter(r => r.esUsuario).length
-  );
-
   contarPorCategoria(categoria: string): number {
-    if (categoria === 'todas') return this.recursos().length;
+    if (categoria === 'todas') return this.recursosFiltradosComputed().length;
     const safeCat = safeClassToken(categoria, 'otro');
     return this.recursos().filter(r => safeClassToken(r.categoria, 'otro') === safeCat).length;
   }
@@ -299,6 +357,7 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
   limpiarFiltros(): void {
     this.categoriaSeleccionada.set('todas');
     this.busqueda.set('');
+    this.tipoVista.set('todos');
     this.dropdownCategoriaAbierto.set(false);
     this.recursosExpandidos.set(false);
     this.destacadosExpandidos.set(false);
@@ -371,6 +430,43 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
   }
 
   // ============================================================
+  // DETECTAR GITHUB EN URL (auto-rellenar campos del repo)
+  // ============================================================
+  detectarRepositorioEnUrl(url: string): void {
+    if (!url) {
+      this.formEsRepositorio.set(false);
+      return;
+    }
+    try {
+      const u = new URL(url);
+      const host = u.hostname.toLowerCase().replace(/^www\./, '');
+      if (host !== 'github.com') {
+        this.formEsRepositorio.set(false);
+        return;
+      }
+      const partes = u.pathname.split('/').filter(Boolean);
+      if (partes.length >= 2) {
+        this.formEsRepositorio.set(true);
+        this.formRepoOwner.set(partes[0]);
+        this.formRepoName.set(partes[1].replace(/\.git$/, ''));
+        if (!this.formPlataforma()) this.formPlataforma.set('GitHub');
+        // Sugerir título si está vacío
+        if (!this.formTitulo()) {
+          this.formTitulo.set(`${partes[0]}/${partes[1].replace(/\.git$/, '')}`);
+        }
+      }
+    } catch {
+      // URL inválida, no hacer nada
+    }
+  }
+
+  onUrlChange(valor: string): void {
+    this.formUrl.set(valor);
+    this.marcarCambios();
+    this.detectarRepositorioEnUrl(valor);
+  }
+
+  // ============================================================
   // MODAL CREAR/EDITAR
   // ============================================================
   abrirModalAgregar(): void {
@@ -385,7 +481,6 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
     this.mostrarModal.set(true);
   }
 
-  // ✅ CORREGIDO: verifica propiedad real (usuarioId === logueado)
   abrirModalEditar(recurso: RecursoBiblioteca, event?: Event): void {
     event?.stopPropagation();
     if (!this.estaLogueado) {
@@ -412,6 +507,15 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
     this.formNivel.set((recurso.nivel as string) || '');
     this.formTags.set((recurso.tags || []).join(', '));
     this.formDestacado.set(!!recurso.destacado);
+
+    // Repositorio
+    this.formEsRepositorio.set(!!recurso.esRepositorio);
+    this.formRepoOwner.set(recurso.repoOwner || '');
+    this.formRepoName.set(recurso.repoName || '');
+    this.formRepoLenguaje.set(recurso.repoLenguaje || '');
+    this.formRepoEstrellas.set(recurso.repoEstrellas ?? null);
+    this.formRepoForks.set(recurso.repoForks ?? null);
+
     this.formError.set(null);
     this.mostrarModal.set(true);
   }
@@ -453,6 +557,12 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
     this.formNivel.set('');
     this.formTags.set('');
     this.formDestacado.set(false);
+    this.formEsRepositorio.set(false);
+    this.formRepoOwner.set('');
+    this.formRepoName.set('');
+    this.formRepoLenguaje.set('');
+    this.formRepoEstrellas.set(null);
+    this.formRepoForks.set(null);
     this.formError.set(null);
     this.hayCambiosSinGuardar.set(false);
   }
@@ -488,7 +598,7 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
       .filter(t => t.length > 0)
       .slice(0, 10);
 
-    const datos = {
+    const datos: any = {
       titulo,
       descripcion: descripcion || undefined,
       url: urlRaw,
@@ -500,12 +610,17 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
       nivel: nivel || undefined,
       tags: tagsArray.length > 0 ? tagsArray : undefined,
       destacado: this.formDestacado(),
+      esRepositorio: this.formEsRepositorio(),
+      repoOwner: this.formRepoOwner().trim().slice(0, 150) || undefined,
+      repoName: this.formRepoName().trim().slice(0, 150) || undefined,
+      repoLenguaje: this.formRepoLenguaje().trim().slice(0, 50) || undefined,
+      repoEstrellas: this.formRepoEstrellas() ?? undefined,
+      repoForks: this.formRepoForks() ?? undefined,
     };
 
     this.ejecutarGuardado(datos);
   }
 
-  // ✅ CORREGIDO: manejo explícito de 403 y 404
   private ejecutarGuardado(datos: any): void {
     const op$ = (this.modoEdicion() && this.recursoEditandoId() !== null)
       ? this.bibliotecaService.actualizarRecursoUsuario(this.recursoEditandoId()!, datos)
@@ -547,7 +662,6 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
   // ============================================================
   // ELIMINAR
   // ============================================================
-  // ✅ CORREGIDO: verifica propiedad real
   confirmarEliminar(recurso: RecursoBiblioteca, event?: Event): void {
     event?.stopPropagation();
     if (!this.estaLogueado) { this.mostrarAvisoLogin.set(true); return; }
@@ -564,7 +678,6 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
     this.recursoAEliminar.set(null);
   }
 
-  // ✅ CORREGIDO: manejo explícito de 403
   eliminarRecurso(): void {
     const recurso = this.recursoAEliminar();
     if (!recurso) return;
@@ -601,7 +714,6 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
   // ============================================================
   // HISTORIAL
   // ============================================================
-  // ✅ CORREGIDO: verifica propiedad real + maneja 403
   abrirHistorial(recurso: RecursoBiblioteca, event?: Event): void {
     event?.stopPropagation();
     if (!this.estaLogueado) { this.mostrarAvisoLogin.set(true); return; }
@@ -695,6 +807,9 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
     } catch { return jsonStr.slice(0, 100); }
   }
 
+  // ============================================================
+  // ICONOS Y COLORES
+  // ============================================================
   getIconoCategoria(categoria: string): string {
     const key = safeClassToken(categoria, 'libro');
     const iconos: Record<string, string> = {
@@ -707,6 +822,7 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
       'idiomas': '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
       'entretenimiento': '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8"/><path d="M2 8l3-5h14l3 5"/><path d="M6 12h.01"/><path d="M10 12h.01"/><path d="M14 12h.01"/><path d="M18 12h.01"/><path d="M6 16h.01"/><path d="M10 16h.01"/><path d="M14 16h.01"/><path d="M18 16h.01"/></svg>',
       'juego': '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.152A4 4 0 0 0 17.32 5z"/></svg>',
+      'desarrollo': '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
       'recurso': '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
       'otro': '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>'
     };
@@ -725,6 +841,7 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
       'idiomas': '#feca57',
       'entretenimiento': '#a29bfe',
       'juego': '#ff9f7a',
+      'desarrollo': '#58a6ff',
       'recurso': '#55efc4',
       'otro': '#8b98a5'
     };
@@ -739,7 +856,13 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
     return safe.charAt(0).toUpperCase() + safe.slice(1);
   }
 
-  // ✅ CORREGIDO: compara usuarioId con el usuario logueado
+  formatearNumero(n: number | null | undefined): string {
+    if (n === null || n === undefined) return '0';
+    if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
+    if (n >= 1000) return (n / 1000).toFixed(1) + 'k';
+    return String(n);
+  }
+
   esRecursoDeUsuario(recurso: RecursoBiblioteca): boolean {
     if (!recurso?.esUsuario) return false;
     const usuarioActual = this.authService.usuario();
@@ -747,7 +870,6 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
     if (recurso.usuarioId !== undefined && recurso.usuarioId !== null) {
       return Number(recurso.usuarioId) === Number(usuarioActual.id);
     }
-    // Fallback: si el backend no envía usuarioId, ocultar acciones (seguro)
     return false;
   }
 

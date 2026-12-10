@@ -1,139 +1,204 @@
 <!-- src/app/features/biblioteca/biblioteca.component.html -->
-<div class="biblioteca-container" [ngClass]="'tema-' + temaClaseSeguro">
+<div class="biblioteca-container" [class]="temaClaseSeguro">
 
-  <kiert-aviso-login
-    [visible]="mostrarAvisoLogin()"
-    titulo="Debes registrarte para agregar recursos"
-    mensaje="Como invitado solo puedes explorar la biblioteca. Inicia sesion para agregar, editar o eliminar recursos."
-    textoBoton="Ir al login"
-    (irAlLogin)="irALogin()"
-    (cerrar)="cerrarAvisoLogin()">
-  </kiert-aviso-login>
+  <!-- ============================================================ -->
+  <!-- AVISO DE SEGURIDAD -->
+  <!-- ============================================================ -->
+  @if (mostrarAvisoSeguridad()) {
+    <div class="aviso-seguridad">
+      <div class="aviso-seguridad__icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </div>
+      <div class="aviso-seguridad__text">
+        <strong>Enlaces externos</strong>
+        <p>Los recursos abren sitios de terceros. Verifica siempre la URL antes de descargar o registrarte.</p>
+      </div>
+      <button type="button" class="aviso-seguridad__close" (click)="cerrarAvisoSeguridad()">
+        Cerrar ({{ contadorSeguridad() }})
+      </button>
+    </div>
+  }
 
+  <!-- ============================================================ -->
   <!-- HEADER -->
-  <div class="biblioteca-header">
+  <!-- ============================================================ -->
+  <header class="biblioteca-header">
     <div class="biblioteca-header__info">
       <h1>
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
           <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-          <line x1="8" y1="7" x2="16" y2="7"/>
-          <line x1="8" y1="11" x2="16" y2="11"/>
-          <line x1="8" y1="15" x2="12" y2="15"/>
         </svg>
-        <span>Foro de Recursos</span>
+        <span>Biblioteca</span>
       </h1>
-      <p>Encuentra tus recursos, elementos, cursos, herramientas y todo lo que necesites para tu desarrollo</p>
+      <p>Recursos, herramientas, cursos y repositorios de la comunidad</p>
     </div>
 
     <div class="header-actions">
       <button
         type="button"
-        class="btn-historial-global"
-        [class.btn-historial-global--disabled]="!estaLogueado"
-        [attr.title]="!estaLogueado ? 'Inicia sesion para ver tu historial' : 'Mi historial de cambios'"
-        (click)="abrirHistorialGlobal()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="10"/>
-          <polyline points="12 6 12 12 16 14"/>
+        class="btn-agregar"
+        [class.btn-agregar--disabled]="!estaLogueado"
+        (click)="abrirModalAgregar()"
+        [attr.title]="estaLogueado ? 'Agregar recurso' : 'Inicia sesión para agregar'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
         </svg>
-        <span>Mi historial</span>
+        Agregar
       </button>
 
       <button
         type="button"
-        class="btn-agregar"
-        [class.btn-agregar--disabled]="!estaLogueado"
-        [attr.title]="!estaLogueado ? 'Inicia sesion para agregar recursos' : 'Agregar recurso'"
-        (click)="abrirModalAgregar()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="12" y1="5" x2="12" y2="19"/>
-          <line x1="5" y1="12" x2="19" y2="12"/>
+        class="btn-historial-global"
+        [class.btn-historial-global--disabled]="!estaLogueado"
+        (click)="abrirHistorialGlobal()"
+        [attr.title]="estaLogueado ? 'Mi historial' : 'Inicia sesión'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 3v5h5"/>
+          <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/>
+          <path d="M12 7v5l4 2"/>
         </svg>
-        <span>Agregar recurso</span>
+        Historial
       </button>
     </div>
-  </div>
+  </header>
 
-  <!-- ESTADISTICAS -->
+  <!-- ============================================================ -->
+  <!-- STATS -->
+  <!-- ============================================================ -->
   <div class="biblioteca-stats">
     <div class="stat-item">
       <span class="stat-number">{{ totalRecursos() }}</span>
-      <span class="stat-label">Recursos</span>
+      <span class="stat-label">Recursos totales</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">{{ totalRepositorios() }}</span>
+      <span class="stat-label">Repositorios</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">{{ totalDeUsuarios() }}</span>
+      <span class="stat-label">Aportados por usuarios</span>
     </div>
   </div>
 
+  <!-- ============================================================ -->
   <!-- DESTACADOS -->
+  <!-- ============================================================ -->
   @if (destacadosMostrados().length > 0) {
-    <div class="biblioteca-destacados">
+    <section class="biblioteca-destacados">
       <div class="biblioteca-destacados__header">
         <h2>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f9ca24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
           </svg>
           <span>Destacados</span>
-          <span class="biblioteca-destacados__count">{{ destacadosMostrados().length }}</span>
         </h2>
       </div>
-
       <div class="destacados-grid">
         @for (recurso of destacadosMostrados(); track recurso.id) {
           <div class="destacado-card" (click)="abrirEnlace(recurso.url, recurso.titulo)">
-            <div class="destacado-card__icono" [innerHTML]="getIconoCategoria(recurso.categoria)"></div>
+            <div class="destacado-card__icono" [style.color]="getColorCategoria(recurso.categoria)">
+              <span [innerHTML]="getIconoCategoria(recurso.categoria)"></span>
+            </div>
             <div class="destacado-card__info">
               <h4>{{ recurso.titulo }}</h4>
-              <p>{{ recurso.descripcion | slice:0:60 }}...</p>
-              <span class="destacado-card__categoria">{{ formatearCategoria(recurso.categoria) }}</span>
+              <p>{{ recurso.descripcion }}</p>
+              @if (recurso.esRepositorio) {
+                <span class="destacado-card__categoria">REPO · {{ recurso.repoLenguaje || 'GitHub' }}</span>
+              } @else {
+                <span class="destacado-card__categoria">{{ formatearCategoria(recurso.categoria) }}</span>
+              }
             </div>
-            <button type="button" class="destacado-card__btn" (click)="$event.stopPropagation(); abrirEnlace(recurso.url, recurso.titulo)">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="5" y1="12" x2="19" y2="12"/>
-                <polyline points="12 5 19 12 12 19"/>
+            <button type="button" class="destacado-card__btn" (click)="abrirEnlace(recurso.url, recurso.titulo); $event.stopPropagation()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                <polyline points="15 3 21 3 21 9"/>
+                <line x1="10" y1="14" x2="21" y2="3"/>
               </svg>
-              <span>Ver</span>
+              Abrir
             </button>
           </div>
         }
       </div>
-
       @if (destacadosOcultos() > 0 || destacadosExpandidos()) {
         <button type="button" class="btn-ver-mas" (click)="toggleDestacados()">
-          @if (!destacadosExpandidos()) {
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="6 9 12 15 18 9"/>
-            </svg>
-            <span>Ver mas destacados ({{ destacadosOcultos() }})</span>
+          @if (destacadosExpandidos()) {
+            Ver menos
           } @else {
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="18 15 12 9 6 15"/>
-            </svg>
-            <span>Ver menos</span>
+            Ver más ({{ destacadosOcultos() }})
           }
         </button>
       }
-    </div>
+    </section>
   }
 
+  <!-- ============================================================ -->
   <!-- FILTROS -->
+  <!-- ============================================================ -->
   <div class="biblioteca-filtros">
+
+    <!-- Tabs: Todos / Recursos / Repositorios -->
+    <div class="filtros-tipo-tabs">
+      <button
+        type="button"
+        class="tab-tipo"
+        [class.active]="tipoVista() === 'todos'"
+        (click)="cambiarTipoVista('todos')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7"/>
+          <rect x="14" y="3" width="7" height="7"/>
+          <rect x="3" y="14" width="7" height="7"/>
+          <rect x="14" y="14" width="7" height="7"/>
+        </svg>
+        Todos
+        <span class="tab-tipo__count">{{ totalRecursos() }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="tab-tipo"
+        [class.active]="tipoVista() === 'recursos'"
+        (click)="cambiarTipoVista('recursos')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+        Recursos
+        <span class="tab-tipo__count">{{ totalRecursosNoRepo() }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="tab-tipo tab-tipo--repos"
+        [class.active]="tipoVista() === 'repositorios'"
+        (click)="cambiarTipoVista('repositorios')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>
+        </svg>
+        Repos
+        <span class="tab-tipo__count">{{ totalRepositorios() }}</span>
+      </button>
+    </div>
+
+    <!-- Búsqueda y acciones -->
     <div class="filtros-busqueda">
       <div class="buscador">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="11" cy="11" r="8"/>
           <line x1="21" y1="21" x2="16.65" y2="16.65"/>
         </svg>
         <input
           type="text"
-          placeholder="Buscar recursos, elementos, cursos..."
-          [(ngModel)]="busqueda"
-          (input)="buscarRecursos()"
-          maxlength="100"
-          autocomplete="off"
-          aria-label="Buscar recursos"
+          placeholder="Buscar por título, tag, autor, lenguaje..."
+          [value]="busqueda()"
+          (input)="busqueda.set($any($event.target).value); buscarRecursos()"
         />
         @if (busqueda()) {
-          <button type="button" class="btn-clear-input" (click)="busqueda.set('')" title="Limpiar busqueda" aria-label="Limpiar busqueda">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <button type="button" class="btn-clear-input" (click)="busqueda.set(''); buscarRecursos()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
               <line x1="18" y1="6" x2="6" y2="18"/>
               <line x1="6" y1="6" x2="18" y2="18"/>
             </svg>
@@ -142,16 +207,26 @@
       </div>
 
       <div class="filtros-acciones">
-        <button type="button" class="btn-vista" [class.active]="vista() === 'grid'" (click)="cambiarVista('grid')" title="Vista cuadricula" aria-label="Vista cuadricula">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button
+          type="button"
+          class="btn-vista"
+          [class.active]="vista() === 'grid'"
+          (click)="cambiarVista('grid')"
+          title="Vista grid">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="3" y="3" width="7" height="7"/>
             <rect x="14" y="3" width="7" height="7"/>
             <rect x="3" y="14" width="7" height="7"/>
             <rect x="14" y="14" width="7" height="7"/>
           </svg>
         </button>
-        <button type="button" class="btn-vista" [class.active]="vista() === 'lista'" (click)="cambiarVista('lista')" title="Vista lista" aria-label="Vista lista">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button
+          type="button"
+          class="btn-vista"
+          [class.active]="vista() === 'lista'"
+          (click)="cambiarVista('lista')"
+          title="Vista lista">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="8" y1="6" x2="21" y2="6"/>
             <line x1="8" y1="12" x2="21" y2="12"/>
             <line x1="8" y1="18" x2="21" y2="18"/>
@@ -161,78 +236,59 @@
           </svg>
         </button>
         <button type="button" class="btn-limpiar" (click)="limpiarFiltros()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="3 6 5 6 21 6"/>
-            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
           </svg>
-          <span>Limpiar</span>
+          Limpiar
         </button>
       </div>
     </div>
 
-    <!-- DROPDOWN CATEGORIA -->
+    <!-- Dropdown categoría -->
     <div class="filtros-categorias">
-      <label>Categoria</label>
+      <label>Categoría:</label>
       <div class="dropdown-categoria" [class.dropdown-categoria--open]="dropdownCategoriaAbierto()">
-
         <button type="button" class="dropdown-trigger" (click)="toggleDropdownCategoria($event)">
-          <span class="dropdown-trigger__icon"
-                [style.color]="categoriaSeleccionada() === 'todas' ? '#2dd4bf' : getColorCategoria(categoriaSeleccionada())">
-            @if (categoriaSeleccionada() === 'todas') {
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="3" width="7" height="7"/>
-                <rect x="14" y="3" width="7" height="7"/>
-                <rect x="3" y="14" width="7" height="7"/>
-                <rect x="14" y="14" width="7" height="7"/>
-              </svg>
-            } @else {
-              <span [innerHTML]="getIconoCategoria(categoriaSeleccionada())"></span>
-            }
+          <span class="dropdown-trigger__icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            </svg>
           </span>
-          <span class="dropdown-trigger__label">{{ formatearCategoria(categoriaSeleccionada()) }}</span>
-          @if (categoriaSeleccionada() !== 'todas') {
-            <span class="dropdown-trigger__badge"
-                  [style.background]="getColorCategoria(categoriaSeleccionada()) + '25'"
-                  [style.color]="getColorCategoria(categoriaSeleccionada())">
-              {{ contarPorCategoria(categoriaSeleccionada()) }}
-            </span>
-          }
-          <svg class="dropdown-trigger__arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <span class="dropdown-trigger__label">
+            {{ categoriaSeleccionada() === 'todas' ? 'Todas' : formatearCategoria(categoriaSeleccionada()) }}
+          </span>
+          <span class="dropdown-trigger__badge">{{ contarPorCategoria(categoriaSeleccionada()) }}</span>
+          <svg class="dropdown-trigger__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="6 9 12 15 18 9"/>
           </svg>
         </button>
 
         @if (dropdownCategoriaAbierto()) {
-          <div class="dropdown-menu" (click)="$event.stopPropagation()">
+          <div class="dropdown-menu">
             <div class="dropdown-menu__header">
-              <span>Seleccionar categoria</span>
-              <span class="dropdown-menu__count">{{ totalCategorias() + 1 }} opciones</span>
+              <span>Categorías</span>
+              <span class="dropdown-menu__count">{{ totalCategorias() }}</span>
             </div>
-
             <div class="dropdown-menu__list">
               <button
                 type="button"
                 class="dropdown-item"
                 [class.dropdown-item--active]="categoriaSeleccionada() === 'todas'"
-                (click)="seleccionarCategoria('todas')"
-              >
-                <span class="dropdown-item__icon" style="color:#2dd4bf">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="3" y="3" width="7" height="7"/>
-                    <rect x="14" y="3" width="7" height="7"/>
-                    <rect x="3" y="14" width="7" height="7"/>
-                    <rect x="14" y="14" width="7" height="7"/>
+                (click)="seleccionarCategoria('todas')">
+                <span class="dropdown-item__icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="2" y1="12" x2="22" y2="12"/>
                   </svg>
                 </span>
                 <span class="dropdown-item__label">Todas</span>
                 <span class="dropdown-item__count">{{ totalRecursos() }}</span>
-                @if (categoriaSeleccionada() === 'todas') {
-                  <span class="dropdown-item__check">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <polyline points="20 6 9 17 4 12"/>
-                    </svg>
-                  </span>
-                }
+                <span class="dropdown-item__check">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </span>
               </button>
 
               @for (cat of categoriasDisponibles(); track cat.id) {
@@ -240,20 +296,17 @@
                   type="button"
                   class="dropdown-item"
                   [class.dropdown-item--active]="categoriaSeleccionada() === cat.id"
-                  (click)="seleccionarCategoria(cat.id)"
-                >
+                  (click)="seleccionarCategoria(cat.id)">
                   <span class="dropdown-item__icon" [style.color]="cat.color">
                     <span [innerHTML]="getIconoCategoria(cat.id)"></span>
                   </span>
                   <span class="dropdown-item__label">{{ cat.label }}</span>
                   <span class="dropdown-item__count">{{ cat.count }}</span>
-                  @if (categoriaSeleccionada() === cat.id) {
-                    <span class="dropdown-item__check">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <polyline points="20 6 9 17 4 12"/>
-                      </svg>
-                    </span>
-                  }
+                  <span class="dropdown-item__icon-check dropdown-item__check">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                  </span>
                 </button>
               }
             </div>
@@ -263,61 +316,69 @@
     </div>
   </div>
 
-  <!-- CONTENIDO -->
+  <!-- ============================================================ -->
+  <!-- ESTADO: CARGANDO -->
+  <!-- ============================================================ -->
   @if (cargando()) {
     <div class="estado-cargando">
       <div class="spinner"></div>
       <p>Cargando recursos...</p>
     </div>
-  } @else if (recursosFiltradosComputed().length === 0) {
+  }
+
+  <!-- ============================================================ -->
+  <!-- ESTADO: VACÍO -->
+  <!-- ============================================================ -->
+  @if (!cargando() && recursosMostrados().length === 0) {
     <div class="estado-vacio">
-      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-        <line x1="8" y1="7" x2="16" y2="7"/>
-        <line x1="8" y1="11" x2="16" y2="11"/>
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="11" cy="11" r="8"/>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
       </svg>
-      <p>No se encontraron recursos</p>
-      <span>Prueba con otros filtros o busca algo diferente</span>
+      <p>No hay resultados</p>
+      <span>Prueba con otros filtros o términos de búsqueda</span>
       <button type="button" class="btn-limpiar" (click)="limpiarFiltros()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="3 6 5 6 21 6"/>
-          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-        </svg>
         Limpiar filtros
       </button>
     </div>
-  } @else {
+  }
+
+  <!-- ============================================================ -->
+  <!-- LISTA DE RECURSOS -->
+  <!-- ============================================================ -->
+  @if (!cargando() && recursosMostrados().length > 0) {
     <div class="recursos-container" [class.vista-lista]="vista() === 'lista'">
       @for (recurso of recursosMostrados(); track recurso.id) {
-        <div class="recurso-card" (click)="abrirEnlace(recurso.url, recurso.titulo)">
+        <div class="recurso-card" [class.recurso-card--repo]="recurso.esRepositorio">
 
-          <!-- ✅ CAMBIO: esRecursoDeUsuario(recurso) en vez de recurso.esUsuario -->
+          <!-- Badge REPO -->
+          @if (recurso.esRepositorio) {
+            <span class="recurso-card__repo-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="10" height="10">
+                <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>
+              </svg>
+              REPO
+            </span>
+          }
+
+          <!-- Acciones de usuario -->
           @if (esRecursoDeUsuario(recurso)) {
             <div class="recurso-card__acciones-usuario">
-              <button type="button" class="btn-accion btn-historial"
-                      (click)="abrirHistorial(recurso, $event)"
-                      title="Historial"
-                      aria-label="Historial de cambios">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10"/>
-                  <polyline points="12 6 12 12 16 14"/>
-                </svg>
-              </button>
-              <button type="button" class="btn-accion btn-editar"
-                      (click)="abrirModalEditar(recurso, $event)"
-                      title="Editar"
-                      aria-label="Editar recurso">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <button type="button" class="btn-accion btn-editar" (click)="abrirModalEditar(recurso, $event)" title="Editar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
                   <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
                 </svg>
               </button>
-              <button type="button" class="btn-accion btn-eliminar"
-                      (click)="confirmarEliminar(recurso, $event)"
-                      title="Eliminar"
-                      aria-label="Eliminar recurso">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <button type="button" class="btn-accion btn-historial" (click)="abrirHistorial(recurso, $event)" title="Historial">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 3v5h5"/>
+                  <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/>
+                  <path d="M12 7v5l4 2"/>
+                </svg>
+              </button>
+              <button type="button" class="btn-accion btn-eliminar" (click)="confirmarEliminar(recurso, $event)" title="Eliminar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <polyline points="3 6 5 6 21 6"/>
                   <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
                 </svg>
@@ -325,136 +386,150 @@
             </div>
           }
 
-          <div class="recurso-card__icono"
-               [style.color]="getColorCategoria(recurso.categoria)"
-               [innerHTML]="getIconoCategoria(recurso.categoria)">
+          <!-- Icono -->
+          <div class="recurso-card__icono" [style.color]="getColorCategoria(recurso.categoria)">
+            <span [innerHTML]="getIconoCategoria(recurso.categoria)"></span>
           </div>
 
+          <!-- Info -->
           <div class="recurso-card__info">
             <div class="recurso-card__header">
               <h3>{{ recurso.titulo }}</h3>
-
-              <span class="recurso-card__dominio"
-                    [class.recurso-card__dominio--confiable]="esDominioConfiable(recurso.url)"
-                    [title]="recurso.url">
-                @if (esDominioConfiable(recurso.url)) {
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                    <polyline points="9 12 11 14 15 10"/>
-                  </svg>
-                } @else {
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10"/>
-                    <line x1="12" y1="8" x2="12" y2="12"/>
-                    <line x1="12" y1="16" x2="12.01" y2="16"/>
-                  </svg>
-                }
-                {{ getDominio(recurso.url) }}
-              </span>
-
-              <span class="recurso-card__categoria"
-                    [style.background]="getColorCategoria(recurso.categoria) + '20'"
-                    [style.color]="getColorCategoria(recurso.categoria)">
-                {{ formatearCategoria(recurso.categoria) }}
-              </span>
+              @if (recurso.esRepositorio) {
+                <span class="recurso-card__categoria recurso-card__categoria--repo">
+                  {{ recurso.repoLenguaje || 'GitHub' }}
+                </span>
+              } @else {
+                <span class="recurso-card__categoria">{{ formatearCategoria(recurso.categoria) }}</span>
+              }
             </div>
 
-            <p class="recurso-card__descripcion">{{ recurso.descripcion }}</p>
+            @if (recurso.descripcion) {
+              <p class="recurso-card__descripcion">{{ recurso.descripcion }}</p>
+            }
 
             <div class="recurso-card__meta">
+              @if (recurso.esRepositorio) {
+                <span class="meta-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>
+                  </svg>
+                  <span>{{ recurso.repoOwner }}/{{ recurso.repoName }}</span>
+                </span>
+              } @else if (recurso.plataforma) {
+                <span class="meta-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="2" y1="12" x2="22" y2="12"/>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                  </svg>
+                  <span>{{ recurso.plataforma }}</span>
+                </span>
+              }
+
               @if (recurso.autor) {
                 <span class="meta-item">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
                     <circle cx="12" cy="7" r="4"/>
                   </svg>
                   <span>{{ recurso.autor }}</span>
                 </span>
               }
-              @if (recurso.plataforma) {
+
+              @if (recurso.esUsuario && recurso.usuarioNombre) {
                 <span class="meta-item">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
-                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
                   </svg>
-                  <span>{{ recurso.plataforma }}</span>
+                  <span>{{ getNombreAutor(recurso) }}</span>
                 </span>
               }
-              @if (recurso.duracion) {
-                <span class="meta-item">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10"/>
-                    <polyline points="12 6 12 12 16 14"/>
-                  </svg>
-                  <span>{{ recurso.duracion }}</span>
-                </span>
-              }
-              @if (recurso.nivel) {
-                <span class="meta-item">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-                  </svg>
-                  <span>{{ formatearCategoria(recurso.nivel) }}</span>
-                </span>
+
+              <span class="meta-item recurso-card__dominio">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                </svg>
+                <span>{{ getDominio(recurso.url) }}</span>
+              </span>
+
+              <!-- Stats de repo -->
+              @if (recurso.esRepositorio) {
+                @if (recurso.repoEstrellas) {
+                  <span class="meta-item meta-item--stars">
+                    <svg viewBox="0 0 24 24" fill="currentColor" width="12" height="12">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                    </svg>
+                    <span>{{ formatearNumero(recurso.repoEstrellas) }}</span>
+                  </span>
+                }
+                @if (recurso.repoForks) {
+                  <span class="meta-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12">
+                      <circle cx="12" cy="18" r="3"/>
+                      <circle cx="6" cy="6" r="3"/>
+                      <circle cx="18" cy="6" r="3"/>
+                      <path d="M18 9v1a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9"/>
+                      <path d="M12 12v3"/>
+                    </svg>
+                    <span>{{ formatearNumero(recurso.repoForks) }}</span>
+                  </span>
+                }
               }
             </div>
-
-            @if (recurso.tags && recurso.tags.length > 0) {
-              <div class="recurso-card__tags">
-                @for (tag of recurso.tags.slice(0, 5); track $index) {
-                  <span class="tag">{{ tag }}</span>
-                }
-              </div>
-            }
           </div>
 
-          <button type="button" class="recurso-card__btn" (click)="$event.stopPropagation(); abrirEnlace(recurso.url, recurso.titulo)">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="5" y1="12" x2="19" y2="12"/>
-              <polyline points="12 5 19 12 12 19"/>
+          <!-- Botón abrir -->
+          <button type="button" class="recurso-card__btn" (click)="abrirEnlace(recurso.url, recurso.titulo); $event.stopPropagation()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+              <polyline points="15 3 21 3 21 9"/>
+              <line x1="10" y1="14" x2="21" y2="3"/>
             </svg>
-            <span>Abrir</span>
+            Abrir
           </button>
-        </div>
-      }
-
-      @if (recursosOcultos() > 0 || recursosExpandidos()) {
-        <div class="recursos-ver-mas-wrapper">
-          <button type="button" class="btn-ver-mas-recursos" (click)="toggleRecursos()">
-            @if (!recursosExpandidos()) {
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="6 9 12 15 18 9"/>
-              </svg>
-              <span>Ver mas recursos ({{ recursosOcultos() }})</span>
-            } @else {
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="18 15 12 9 6 15"/>
-              </svg>
-              <span>Ver menos</span>
-            }
-          </button>
-
-          @if (recursosExpandidos()) {
-            <button type="button" class="btn-volver-arriba" (click)="scrollToTop()" title="Volver arriba" aria-label="Volver arriba">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="12" y1="19" x2="12" y2="5"/>
-                <polyline points="5 12 12 5 19 12"/>
-              </svg>
-            </button>
-          }
         </div>
       }
     </div>
+
+    <!-- Ver más / volver arriba -->
+    <div class="recursos-ver-mas-wrapper">
+      @if (recursosOcultos() > 0 || recursosExpandidos()) {
+        <button type="button" class="btn-ver-mas-recursos" (click)="toggleRecursos()">
+          @if (recursosExpandidos()) {
+            Ver menos
+          } @else {
+            Ver más ({{ recursosOcultos() }})
+          }
+        </button>
+      }
+      <button type="button" class="btn-volver-arriba" (click)="scrollToTop()" title="Volver arriba">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="18 15 12 9 6 15"/>
+        </svg>
+      </button>
+    </div>
   }
 
-  <!-- MODAL AGREGAR/EDITAR -->
+  <!-- ============================================================ -->
+  <!-- AVISO DE LOGIN -->
+  <!-- ============================================================ -->
+  @if (mostrarAvisoLogin()) {
+    <kiert-aviso-login (cerrar)="cerrarAvisoLogin()" (irLogin)="irALogin()" />
+  }
+
+  <!-- ============================================================ -->
+  <!-- MODAL CREAR / EDITAR -->
+  <!-- ============================================================ -->
   @if (mostrarModal()) {
-    <div class="modal-overlay" (click)="$event.target === $event.currentTarget ? cerrarModal() : null">
+    <div class="modal-overlay" (click)="cerrarModal()">
       <div class="modal" (click)="$event.stopPropagation()">
         <div class="modal__header">
           <h2>{{ modoEdicion() ? 'Editar recurso' : 'Agregar recurso' }}</h2>
-          <button type="button" class="modal__close" (click)="cerrarModal()" aria-label="Cerrar">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <button type="button" class="modal__close" (click)="cerrarModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
               <line x1="18" y1="6" x2="6" y2="18"/>
               <line x1="6" y1="6" x2="18" y2="18"/>
             </svg>
@@ -463,71 +538,71 @@
 
         <div class="modal__body">
           @if (formError()) {
-            <div class="form-error" role="alert">{{ formError() }}</div>
+            <div class="form-error">{{ formError() }}</div>
           }
 
           <div class="form-group">
-            <label for="bib-titulo">Titulo *</label>
-            <input id="bib-titulo" type="text" [(ngModel)]="formTitulo" (ngModelChange)="marcarCambios()" placeholder="Ej: Curso de Angular Avanzado" maxlength="200" autocomplete="off" />
+            <label>Título *</label>
+            <input
+              type="text"
+              [value]="formTitulo()"
+              (input)="formTitulo.set($any($event.target).value); marcarCambios()"
+              placeholder="Ej: Curso de Angular, o facebook/react"
+              maxlength="200"
+            />
           </div>
 
           <div class="form-group">
-            <label for="bib-url">URL *</label>
-            <input id="bib-url" type="url" [(ngModel)]="formUrl" (ngModelChange)="marcarCambios()" placeholder="https://..." maxlength="2048" autocomplete="off" spellcheck="false" />
-            <small class="form-hint">Acepta cualquier enlace https://</small>
+            <label>URL *</label>
+            <input
+              type="url"
+              [value]="formUrl()"
+              (input)="onUrlChange($any($event.target).value)"
+              placeholder="https://..."
+              maxlength="2048"
+            />
+            <p class="text-muted">
+              Si pegas una URL de <strong>github.com/usuario/repo</strong> se detectará automáticamente como repositorio.
+            </p>
           </div>
 
           <div class="form-group">
-            <label for="bib-desc">Descripcion (opcional)</label>
-            <textarea id="bib-desc" [(ngModel)]="formDescripcion" (ngModelChange)="marcarCambios()" rows="3" placeholder="Breve descripcion..." maxlength="1000"></textarea>
+            <label>Descripción</label>
+            <textarea
+              [value]="formDescripcion()"
+              (input)="formDescripcion.set($any($event.target).value); marcarCambios()"
+              placeholder="Breve descripción del recurso"
+              maxlength="1000"
+              rows="3"></textarea>
           </div>
 
           <div class="form-row">
             <div class="form-group">
-              <label for="bib-cat">Categoria (opcional)</label>
-              <select id="bib-cat" [(ngModel)]="formCategoria" (ngModelChange)="marcarCambios()">
-                <option value="certificacion">Certificacion</option>
+              <label>Categoría</label>
+              <select
+                [value]="formCategoria()"
+                (change)="formCategoria.set($any($event.target).value); marcarCambios()">
                 <option value="curso">Curso</option>
+                <option value="certificacion">Certificación</option>
                 <option value="video">Video</option>
-                <option value="articulo">Articulo</option>
+                <option value="articulo">Artículo</option>
                 <option value="herramienta">Herramienta</option>
                 <option value="libro">Libro</option>
                 <option value="idiomas">Idiomas</option>
                 <option value="entretenimiento">Entretenimiento</option>
                 <option value="juego">Juego</option>
+                <option value="desarrollo">Desarrollo</option>
                 <option value="recurso">Recurso</option>
                 <option value="otro">Otro</option>
               </select>
             </div>
 
             <div class="form-group">
-              <label for="bib-subcat">Subcategoria (opcional)</label>
-              <input id="bib-subcat" type="text" [(ngModel)]="formSubcategoria" (ngModelChange)="marcarCambios()" placeholder="Ej: Frontend" maxlength="100" autocomplete="off" />
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="bib-autor">Autor / Instructor (opcional)</label>
-              <input id="bib-autor" type="text" [(ngModel)]="formAutor" (ngModelChange)="marcarCambios()" placeholder="Ej: John Doe" maxlength="100" autocomplete="off" />
-            </div>
-
-            <div class="form-group">
-              <label for="bib-plat">Plataforma (opcional)</label>
-              <input id="bib-plat" type="text" [(ngModel)]="formPlataforma" (ngModelChange)="marcarCambios()" placeholder="Ej: Udemy, Coursera" maxlength="100" autocomplete="off" />
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="bib-dur">Duracion (opcional)</label>
-              <input id="bib-dur" type="text" [(ngModel)]="formDuracion" (ngModelChange)="marcarCambios()" placeholder="Ej: 10h" maxlength="50" autocomplete="off" />
-            </div>
-
-            <div class="form-group">
-              <label for="bib-nivel">Nivel (opcional)</label>
-              <select id="bib-nivel" [(ngModel)]="formNivel" (ngModelChange)="marcarCambios()">
-                <option value="">-- Sin especificar --</option>
+              <label>Nivel</label>
+              <select
+                [value]="formNivel()"
+                (change)="formNivel.set($any($event.target).value); marcarCambios()">
+                <option value="">Sin especificar</option>
                 <option value="principiante">Principiante</option>
                 <option value="intermedio">Intermedio</option>
                 <option value="avanzado">Avanzado</option>
@@ -535,16 +610,142 @@
             </div>
           </div>
 
-          <div class="form-group">
-            <label for="bib-tags">Tags (opcional, separados por coma)</label>
-            <input id="bib-tags" type="text" [(ngModel)]="formTags" (ngModelChange)="marcarCambios()" placeholder="angular, typescript, frontend" maxlength="300" autocomplete="off" />
-            <small class="form-hint">Max 10 tags, 30 caracteres cada uno</small>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Subcategoría</label>
+              <input
+                type="text"
+                [value]="formSubcategoria()"
+                (input)="formSubcategoria.set($any($event.target).value); marcarCambios()"
+                placeholder="Ej: Frontend"
+                maxlength="100"
+              />
+            </div>
+            <div class="form-group">
+              <label>Autor</label>
+              <input
+                type="text"
+                [value]="formAutor()"
+                (input)="formAutor.set($any($event.target).value); marcarCambios()"
+                placeholder="Ej: Google"
+                maxlength="100"
+              />
+            </div>
           </div>
 
+          <div class="form-row">
+            <div class="form-group">
+              <label>Plataforma</label>
+              <input
+                type="text"
+                [value]="formPlataforma()"
+                (input)="formPlataforma.set($any($event.target).value); marcarCambios()"
+                placeholder="Ej: GitHub, YouTube"
+                maxlength="100"
+              />
+            </div>
+            <div class="form-group">
+              <label>Duración</label>
+              <input
+                type="text"
+                [value]="formDuracion()"
+                (input)="formDuracion.set($any($event.target).value); marcarCambios()"
+                placeholder="Ej: 20h"
+                maxlength="50"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Tags (separados por coma)</label>
+            <input
+              type="text"
+              [value]="formTags()"
+              (input)="formTags.set($any($event.target).value); marcarCambios()"
+              placeholder="Ej: angular, typescript, frontend"
+              maxlength="500"
+            />
+          </div>
+
+          <!-- Sección Repositorio -->
           <div class="form-group form-check">
-            <label for="bib-dest">
-              <input id="bib-dest" type="checkbox" [(ngModel)]="formDestacado" (ngModelChange)="marcarCambios()" />
-              <span>Marcar como destacado</span>
+            <label>
+              <input
+                type="checkbox"
+                [checked]="formEsRepositorio()"
+                (change)="formEsRepositorio.set($any($event.target).checked); marcarCambios()"
+              />
+              Es un repositorio de GitHub
+            </label>
+          </div>
+
+          @if (formEsRepositorio()) {
+            <div class="form-row">
+              <div class="form-group">
+                <label>Owner (usuario/org)</label>
+                <input
+                  type="text"
+                  [value]="formRepoOwner()"
+                  (input)="formRepoOwner.set($any($event.target).value); marcarCambios()"
+                  placeholder="Ej: facebook"
+                  maxlength="150"
+                />
+              </div>
+              <div class="form-group">
+                <label>Nombre del repo</label>
+                <input
+                  type="text"
+                  [value]="formRepoName()"
+                  (input)="formRepoName.set($any($event.target).value); marcarCambios()"
+                  placeholder="Ej: react"
+                  maxlength="150"
+                />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Lenguaje principal</label>
+                <input
+                  type="text"
+                  [value]="formRepoLenguaje()"
+                  (input)="formRepoLenguaje.set($any($event.target).value); marcarCambios()"
+                  placeholder="Ej: JavaScript"
+                  maxlength="50"
+                />
+              </div>
+              <div class="form-group">
+                <label>Estrellas</label>
+                <input
+                  type="number"
+                  [value]="formRepoEstrellas() ?? ''"
+                  (input)="formRepoEstrellas.set($any($event.target).value ? +$any($event.target).value : null); marcarCambios()"
+                  placeholder="0"
+                  min="0"
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Forks</label>
+              <input
+                type="number"
+                [value]="formRepoForks() ?? ''"
+                (input)="formRepoForks.set($any($event.target).value ? +$any($event.target).value : null); marcarCambios()"
+                placeholder="0"
+                min="0"
+              />
+            </div>
+          }
+
+          <div class="form-group form-check">
+            <label>
+              <input
+                type="checkbox"
+                [checked]="formDestacado()"
+                (change)="formDestacado.set($any($event.target).checked); marcarCambios()"
+              />
+              Marcar como destacado
             </label>
           </div>
         </div>
@@ -552,291 +753,145 @@
         <div class="modal__footer">
           <button type="button" class="btn-cancelar" (click)="cerrarModal()">Cancelar</button>
           <button type="button" class="btn-guardar" (click)="guardarRecurso()">
-            {{ modoEdicion() ? 'Guardar cambios' : 'Agregar recurso' }}
+            {{ modoEdicion() ? 'Guardar cambios' : 'Crear recurso' }}
           </button>
         </div>
       </div>
     </div>
   }
 
-  <!-- MODAL DE CAMBIOS SIN GUARDAR -->
+  <!-- ============================================================ -->
+  <!-- MODAL CONFIRMAR SALIR -->
+  <!-- ============================================================ -->
   @if (mostrarConfirmSalir()) {
     <div class="modal-overlay" (click)="cancelarSalir()">
-      <div class="modal modal--aviso" (click)="$event.stopPropagation()">
-        <div class="modal__header modal__header--warning">
-          <div class="aviso-icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-              <line x1="12" y1="9" x2="12" y2="13"/>
-              <line x1="12" y1="17" x2="12.01" y2="17"/>
-            </svg>
-          </div>
-          <h2>Cambios sin guardar</h2>
-        </div>
-
-        <div class="modal__body modal__body--aviso">
-          <p>Tienes cambios que no has guardado en este recurso.</p>
-          <p class="aviso-warning">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <circle cx="12" cy="12" r="10"/>
-              <line x1="12" y1="8" x2="12" y2="12"/>
-              <line x1="12" y1="16" x2="12.01" y2="16"/>
-            </svg>
-            <span>Si sales ahora, perderas la informacion que has escrito.</span>
-          </p>
-        </div>
-
-        <div class="modal__footer modal__footer--aviso">
-          <button type="button" class="btn-cancelar" (click)="cancelarSalir()">
-            Seguir editando
-          </button>
-          <button type="button" class="btn-continuar" (click)="confirmarSalirSinGuardar()">
-            Salir sin guardar
-          </button>
-        </div>
-      </div>
-    </div>
-  }
-
-  <!-- MODAL HISTORIAL GLOBAL -->
-  @if (mostrarModalHistorialGlobal()) {
-    <div class="modal-overlay" (click)="cerrarHistorialGlobal()">
-      <div class="modal modal--historial-global" (click)="$event.stopPropagation()">
+      <div class="modal modal--small" (click)="$event.stopPropagation()">
         <div class="modal__header">
-          <h2>Mi historial de cambios</h2>
-          <button type="button" class="modal__close" (click)="cerrarHistorialGlobal()" aria-label="Cerrar">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="18" y1="6" x2="6" y2="18"/>
-              <line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
-          </button>
+          <h2>¿Salir sin guardar?</h2>
         </div>
-
         <div class="modal__body">
-          @if (cargandoHistorialGlobal()) {
-            <div class="historial-loading">
-              <div class="spinner-mini"></div>
-              <span>Cargando historial...</span>
-            </div>
-          } @else if (historialGlobal().length === 0) {
-            <div class="historial-vacio">
-              <p>Aun no has creado, editado ni eliminado ningun recurso.</p>
-            </div>
-          } @else {
-            <p class="historial-subtitulo">
-              {{ historialGlobal().length }} accion(es) registradas. Las mas recientes aparecen primero.
-            </p>
-            <div class="historial-lista historial-lista--global">
-              @for (item of historialGlobal(); track item.id) {
-                <div class="historial-item historial-item--clickable"
-                     [class.historial-item--crear]="item.accion === 'CREAR'"
-                     [class.historial-item--editar]="item.accion === 'EDITAR'"
-                     [class.historial-item--eliminar]="item.accion === 'ELIMINAR'"
-                     (click)="irARecursoDesdeHistorial(item)">
-                  <div class="historial-item__header">
-                    <span class="historial-item__accion">{{ item.accion }}</span>
-                    <span class="historial-item__fecha">{{ formatearFechaHistorial(item.fechaAccion) }}</span>
-                  </div>
-                  <div class="historial-item__meta">
-                    @if (item.usuarioNombre) {
-                      <span>Por: <strong>{{ item.usuarioNombre }}</strong></span>
-                    }
-                    @if (item.ipUsuario) {
-                      <span>IP: {{ item.ipUsuario }}</span>
-                    }
-                  </div>
-                  @if (item.datosNuevos || item.datosAnteriores) {
-                    <div class="historial-item__detalle">
-                      <span class="historial-item__detalle-label">Recurso:</span>
-                      <span class="historial-item__detalle-texto">
-                        {{ formatearResumenHistorial(item) }}
-                      </span>
-                    </div>
-                  }
-
-                  @if (item.accion !== 'ELIMINAR' && item.recursoId) {
-                    <div class="historial-item__acciones">
-                      <button type="button"
-                              class="btn-historial-accion btn-historial-eliminar"
-                              (click)="eliminarDesdeHistorial(item, $event)"
-                              title="Eliminar recurso"
-                              aria-label="Eliminar recurso">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                          <polyline points="3 6 5 6 21 6"/>
-                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                        </svg>
-                        <span>Eliminar</span>
-                      </button>
-                    </div>
-                  }
-                </div>
-              }
-            </div>
-          }
+          <p>Tienes cambios sin guardar. Si sales, se perderán.</p>
         </div>
-
         <div class="modal__footer">
-          <button type="button" class="btn-cancelar" (click)="cerrarHistorialGlobal()">Cerrar</button>
+          <button type="button" class="btn-cancelar" (click)="cancelarSalir()">Cancelar</button>
+          <button type="button" class="btn-eliminar" (click)="confirmarSalirSinGuardar()">Salir sin guardar</button>
         </div>
       </div>
     </div>
   }
 
-  <!-- MODAL HISTORIAL POR RECURSO -->
-  @if (mostrarModalHistorial()) {
-    <div class="modal-overlay" (click)="cerrarHistorial()">
-      <div class="modal" (click)="$event.stopPropagation()">
-        <div class="modal__header">
-          <h2>Historial de cambios</h2>
-          <button type="button" class="modal__close" (click)="cerrarHistorial()" aria-label="Cerrar">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="18" y1="6" x2="6" y2="18"/>
-              <line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
-          </button>
-        </div>
-
-        <div class="modal__body">
-          @if (historialTitulo()) {
-            <p class="historial-recurso">
-              <strong>{{ historialTitulo() }}</strong>
-            </p>
-          }
-
-          @if (cargandoHistorial()) {
-            <div class="historial-loading">
-              <div class="spinner-mini"></div>
-              <span>Cargando historial...</span>
-            </div>
-          } @else if (historialRecurso().length === 0) {
-            <div class="historial-vacio">
-              <p>Este recurso aun no tiene historial registrado.</p>
-            </div>
-          } @else {
-            <div class="historial-lista">
-              @for (item of historialRecurso(); track item.id) {
-                <div class="historial-item" [class.historial-item--crear]="item.accion === 'CREAR'"
-                     [class.historial-item--editar]="item.accion === 'EDITAR'"
-                     [class.historial-item--eliminar]="item.accion === 'ELIMINAR'">
-                  <div class="historial-item__header">
-                    <span class="historial-item__accion">{{ item.accion }}</span>
-                    <span class="historial-item__fecha">{{ formatearFechaHistorial(item.fechaAccion) }}</span>
-                  </div>
-                  <div class="historial-item__meta">
-                    @if (item.usuarioNombre) {
-                      <span>Por: <strong>{{ item.usuarioNombre }}</strong></span>
-                    }
-                    @if (item.ipUsuario) {
-                      <span>IP: {{ item.ipUsuario }}</span>
-                    }
-                  </div>
-                </div>
-              }
-            </div>
-          }
-        </div>
-
-        <div class="modal__footer">
-          <button type="button" class="btn-cancelar" (click)="cerrarHistorial()">Cerrar</button>
-        </div>
-      </div>
-    </div>
-  }
-
-  <!-- CONFIRMAR ELIMINACION -->
+  <!-- ============================================================ -->
+  <!-- MODAL CONFIRMAR ELIMINAR -->
+  <!-- ============================================================ -->
   @if (recursoAEliminar()) {
     <div class="modal-overlay" (click)="cancelarEliminar()">
       <div class="modal modal--small" (click)="$event.stopPropagation()">
         <div class="modal__header">
-          <h2>Eliminar recurso</h2>
+          <h2>¿Eliminar recurso?</h2>
         </div>
         <div class="modal__body">
-          <p>Seguro que quieres eliminar <strong>{{ recursoAEliminar()?.titulo }}</strong>?</p>
-          <p class="text-muted">Esta accion no se puede deshacer.</p>
+          <p>¿Seguro que quieres eliminar <strong>"{{ recursoAEliminar()?.titulo }}"</strong>?</p>
+          <p class="text-muted">Esta acción no se puede deshacer.</p>
         </div>
         <div class="modal__footer">
-          <button type="button" class="btn-cancelar" (click)="cancelarEliminar()" [disabled]="eliminandoRecurso()">Cancelar</button>
-          <button type="button" class="btn-eliminar-confirm" (click)="eliminarRecurso()" [disabled]="eliminandoRecurso()">
-            @if (eliminandoRecurso()) {
-              <div class="spinner-mini"></div>
-              Eliminando...
-            } @else {
-              Eliminar
-            }
+          <button type="button" class="btn-cancelar" (click)="cancelarEliminar()" [disabled]="eliminandoRecurso()">
+            Cancelar
+          </button>
+          <button type="button" class="btn-eliminar" (click)="eliminarRecurso()" [disabled]="eliminandoRecurso()">
+            {{ eliminandoRecurso() ? 'Eliminando...' : 'Eliminar' }}
           </button>
         </div>
       </div>
     </div>
   }
 
-  <!-- MODAL AVISO ENLACE EXTERNO -->
-  @if (mostrarAvisoEnlace() && enlaceAAbrir()) {
-    <div class="modal-overlay" (click)="cerrarAvisoEnlace()">
-      <div class="modal modal--aviso" (click)="$event.stopPropagation()">
-
-        <div class="modal__header modal__header--warning">
-          <div class="aviso-icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-              <line x1="12" y1="9" x2="12" y2="13"/>
-              <line x1="12" y1="17" x2="12.01" y2="17"/>
-            </svg>
-          </div>
-          <h2>Aviso: enlace externo</h2>
-        </div>
-
-        <div class="modal__body modal__body--aviso">
-          <p>
-            Estas a punto de abrir un enlace que no pertenece a la lista de
-            sitios verificados:
-          </p>
-
-          <div class="aviso-url">
-            <div class="aviso-url__dominio">
-              {{ getDominio(enlaceAAbrir()!.url) }}
-            </div>
-            <div class="aviso-url__completa">
-              {{ enlaceAAbrir()!.url }}
-            </div>
-          </div>
-
-          <p class="aviso-warning">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <circle cx="12" cy="12" r="10"/>
-              <line x1="12" y1="8" x2="12" y2="12"/>
-              <line x1="12" y1="16" x2="12.01" y2="16"/>
-            </svg>
-            <span>
-              Asegurate de confiar en este sitio antes de continuar.
-              Podria contener malware o intentar robar tu informacion.
-            </span>
-          </p>
-
-          <p class="aviso-info">
-            <strong>{{ enlaceAAbrir()!.titulo }}</strong>
-          </p>
-        </div>
-
-        <div class="modal__footer modal__footer--aviso">
-          <button type="button" class="btn-cancelar" (click)="cerrarAvisoEnlace()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+  <!-- ============================================================ -->
+  <!-- MODAL HISTORIAL RECURSO -->
+  <!-- ============================================================ -->
+  @if (mostrarModalHistorial()) {
+    <div class="modal-overlay" (click)="cerrarHistorial()">
+      <div class="modal modal--historial-global" (click)="$event.stopPropagation()">
+        <div class="modal__header">
+          <h2>Historial: {{ historialTitulo() }}</h2>
+          <button type="button" class="modal__close" (click)="cerrarHistorial()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
               <line x1="18" y1="6" x2="6" y2="18"/>
               <line x1="6" y1="6" x2="18" y2="18"/>
             </svg>
-            Cancelar
-          </button>
-          <button type="button" class="btn-continuar" (click)="confirmarAbrirEnlace()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-              <polyline points="15 3 21 3 21 9"/>
-              <line x1="10" y1="14" x2="21" y2="3"/>
-            </svg>
-            Continuar de todos modos
           </button>
         </div>
-
+        <div class="modal__body">
+          @if (cargandoHistorial()) {
+            <div class="estado-cargando">
+              <div class="spinner"></div>
+              <p>Cargando historial...</p>
+            </div>
+          } @else if (historialRecurso().length === 0) {
+            <p class="text-muted">No hay historial registrado para este recurso.</p>
+          } @else {
+            <div class="historial-list">
+              @for (item of historialRecurso(); track item.id) {
+                <div class="historial-item">
+                  <div class="historial-item__header">
+                    <span class="historial-item__accion">{{ item.accion }}</span>
+                    <span class="historial-item__fecha">{{ formatearFechaHistorial(item.fechaAccion) }}</span>
+                  </div>
+                  <p class="historial-item__resumen">{{ formatearResumenHistorial(item) }}</p>
+                </div>
+              }
+            </div>
+          }
+        </div>
       </div>
     </div>
   }
- 
+
+  <!-- ============================================================ -->
+  <!-- MODAL HISTORIAL GLOBAL -->
+  <!-- ============================================================ -->
+  @if (mostrarModalHistorialGlobal()) {
+    <div class="modal-overlay" (click)="cerrarHistorialGlobal()">
+      <div class="modal modal--historial-global" (click)="$event.stopPropagation()">
+        <div class="modal__header">
+          <h2>Mi historial</h2>
+          <button type="button" class="modal__close" (click)="cerrarHistorialGlobal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal__body">
+          @if (cargandoHistorialGlobal()) {
+            <div class="estado-cargando">
+              <div class="spinner"></div>
+              <p>Cargando historial...</p>
+            </div>
+          } @else if (historialGlobal().length === 0) {
+            <p class="text-muted">Aún no has creado ni modificado recursos.</p>
+          } @else {
+            <div class="historial-list">
+              @for (item of historialGlobal(); track item.id) {
+                <div class="historial-item" (click)="irARecursoDesdeHistorial(item)">
+                  <div class="historial-item__header">
+                    <span class="historial-item__accion">{{ item.accion }}</span>
+                    <span class="historial-item__fecha">{{ formatearFechaHistorial(item.fechaAccion) }}</span>
+                  </div>
+                  <p class="historial-item__resumen">{{ formatearResumenHistorial(item) }}</p>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ============================================================ -->
+  <!-- ERROR TOAST -->
+  <!-- ============================================================ -->
+  @if (errorMsg()) {
+    <div class="error-toast">{{ errorMsg() }}</div>
+  }
+
 </div>
