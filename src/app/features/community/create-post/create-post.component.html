@@ -26,15 +26,16 @@
         formControlName="categoria"
         placeholder="Ej: Ciberseguridad, Programacion, Redes, IA"
         [class.is-invalid]="categoria.invalid && categoria.touched"
-        maxlength="50"
+        maxlength="20" 
         autocomplete="off"
         spellcheck="false"
         required
       >
       @if (categoria.invalid && categoria.touched) {
-        <span class="error-msg">La categoria es obligatoria (2-50 caracteres, solo letras, numeros, espacios y guiones)</span>
+        <span class="error-msg">La categoría es obligatoria (2-20 caracteres, solo letras, números, espacios y guiones)</span>
       }
-      <span class="field-hint">Escribe la categoria que mejor describa tu publicacion</span>
+      <span class="char-counter">{{ categoria.value?.length || 0 }}/20</span>
+      <span class="field-hint">Escribe una categoría corta (máx. 20 caracteres)</span>
     </div>
 
     <!-- Titulo -->
@@ -215,6 +216,7 @@
       <button type="button" class="btn-cancel" (click)="cancelar()" [disabled]="publicando()">
         Cancelar
       </button>
+      <!-- El botón se deshabilita si el formulario es inválido o si faltan campos -->
       <button type="submit" class="btn btn--primary" [disabled]="publicando() || form.invalid || comprimiendo()">
         @if (publicando()) {
           <span class="spinner-btn"></span> Publicando...

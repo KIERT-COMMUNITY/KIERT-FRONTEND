@@ -82,31 +82,31 @@ export class CreatePostComponent implements OnInit, OnDestroy {
   mostrarAvisoLogin = signal(false);
   esAnonimo = signal(false);
   comprimiendo = signal(false);
-  isDragging = false; // ✅ Variable para el Drag & Drop
+  isDragging = false;
 
   // SENSIBILIDAD
   esSensible = signal(false);
   motivoSensibilidad = signal<MotivoSensibilidad>('otro');
   readonly motivosSensibilidad = MOTIVOS_SENSIBILIDAD;
 
-  // ===== FORM =====
+  // ===== FORM (✅ LÍMITES AJUSTADOS A LA BASE DE DATOS) =====
   form = this.fb.group({
     categoria: ['', [
       Validators.required,
       Validators.minLength(2),
-      Validators.maxLength(50),
+      Validators.maxLength(20), // ✅ LÍMITE EXACTO DE LA BD
       Validators.pattern(/^[a-zA-Z0-9\s\-_]+$/),
     ]],
     titulo: ['', [
       Validators.required,
       Validators.minLength(6),
-      Validators.maxLength(120),
+      Validators.maxLength(120), // ✅ LÍMITE EXACTO DE LA BD
       plainTextValidator(120),
     ]],
     descripcion: ['', [
       Validators.required,
       Validators.minLength(20),
-      Validators.maxLength(5000),
+      Validators.maxLength(5000), // ✅ LÍMITE EXACTO DE LA BD
       plainTextValidator(5000),
     ]],
     link: ['', [linkValidator]],
@@ -300,18 +300,20 @@ export class CreatePostComponent implements OnInit, OnDestroy {
       return;
     }
 
+    // Validación final por si acaso
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      
       if (this.categoria.invalid) {
-        this.errorMsg.set('La categoria es obligatoria (2-50 caracteres, sin caracteres especiales)');
+        this.errorMsg.set('La categoría debe tener entre 2 y 20 caracteres (solo letras, números y guiones).');
       } else if (this.titulo.invalid) {
-        this.errorMsg.set('El titulo debe tener entre 6 y 120 caracteres, sin < >');
+        this.errorMsg.set('El título debe tener entre 6 y 120 caracteres, sin < >');
       } else if (this.descripcion.invalid) {
-        this.errorMsg.set('La descripcion debe tener entre 20 y 5000 caracteres, sin < >');
+        this.errorMsg.set('La descripción debe tener entre 20 y 5000 caracteres, sin < >');
       } else if (this.link.invalid) {
-        this.errorMsg.set('El enlace debe ser una URL http(s) valida');
+        this.errorMsg.set('El enlace debe ser una URL http(s) válida');
       } else {
-        this.errorMsg.set('Completa todos los campos obligatorios');
+        this.errorMsg.set('Completa todos los campos obligatorios correctamente');
       }
       this.safeTimeout(() => this.errorMsg.set(null), 4000);
       return;
@@ -325,25 +327,6 @@ export class CreatePostComponent implements OnInit, OnDestroy {
     const categoria = (datos.categoria || '').trim();
     const descripcion = (datos.descripcion || '').trim();
     const link = (datos.link || '').trim();
-
-    if (titulo.length < 6 || titulo.length > 120) {
-      this.errorMsg.set('El titulo debe tener entre 6 y 120 caracteres');
-      this.publicando.set(false);
-      this.safeTimeout(() => this.errorMsg.set(null), 4000);
-      return;
-    }
-    if (descripcion.length < 20 || descripcion.length > 5000) {
-      this.errorMsg.set('La descripcion debe tener entre 20 y 5000 caracteres');
-      this.publicando.set(false);
-      this.safeTimeout(() => this.errorMsg.set(null), 4000);
-      return;
-    }
-    if (link && !isSafeExternalUrl(link)) {
-      this.errorMsg.set('El enlace debe ser una URL http(s) valida');
-      this.publicando.set(false);
-      this.safeTimeout(() => this.errorMsg.set(null), 4000);
-      return;
-    }
 
     const formData = new FormData();
     formData.append('titulo', titulo);
