@@ -235,6 +235,20 @@
           }
         </button>
 
+        <!-- CONTACTOS (con badge) -->
+        <button class="sidebar-item" [class.sidebar-item--active]="seccionActiva() === 'contactos'" (click)="irASeccion('contactos')" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <span>Contactos</span>
+          @if (cantidadContactos() > 0) {
+            <span class="sidebar-badge">{{ cantidadContactos() }}</span>
+          }
+        </button>
+
         <button class="sidebar-item" [class.sidebar-item--active]="seccionActiva() === 'bloqueados'" (click)="irASeccion('bloqueados')" type="button">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
           <span>Bloqueados</span>
@@ -640,6 +654,130 @@
           <div class="inline-selector__footer">
             <button type="button" class="btn-edit" (click)="cargarSolicitudesPendientes()" [disabled]="cargandoSolicitudes()">
               @if (cargandoSolicitudes()) {
+                <span class="spinner-mini-btn"></span>
+              } @else {
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="23 4 23 10 17 10"/>
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                </svg>
+              }
+              Actualizar
+            </button>
+          </div>
+        }
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- CONTACTOS / AMIGOS -->
+      <!-- ============================================================ -->
+      <section class="settings-section" id="contactos">
+        <div class="section-header">
+          <div class="section-title">
+            <h2>Mis contactos</h2>
+            <p class="section-desc">
+              Tienes <strong>{{ cantidadContactos() }}</strong>
+              contacto{{ cantidadContactos() === 1 ? '' : 's' }} en Kiert
+            </p>
+          </div>
+          <button type="button" class="btn-select" (click)="toggleContactosSelector()">
+            {{ showContactosSelector() ? 'Cerrar' : 'Ver contactos' }}
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+        </div>
+
+        @if (showContactosSelector()) {
+
+          @if (contactos().length > 3) {
+            <div class="bloqueados-search">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input type="text" placeholder="Buscar en contactos..."
+                     [value]="busquedaContacto()"
+                     (input)="busquedaContacto.set($any($event.target).value)">
+              @if (busquedaContacto()) {
+                <button (click)="busquedaContacto.set('')">x</button>
+              }
+            </div>
+          }
+
+          @if (cargandoContactos()) {
+            <div class="bloqueados-loading">
+              <div class="spinner-result"></div>
+              <span>Cargando contactos...</span>
+            </div>
+          } @else if (contactos().length === 0) {
+            <div class="bloqueados-empty">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+              <p>Aun no tienes contactos</p>
+              <span>Cuando aceptes una solicitud, aparecera aqui</span>
+            </div>
+          } @else {
+            <div class="bloqueados-list">
+              @for (c of contactosFiltrados(); track c.id) {
+                <div class="bloqueado-item contacto-item">
+                  <div class="contacto-avatar">
+                    @if (c.fotoPerfilUrl) {
+                      <img [src]="c.fotoPerfilUrl" [alt]="c.nombreUsuario">
+                    } @else {
+                      <span class="contacto-initial">{{ c.nombreUsuario.charAt(0).toUpperCase() }}</span>
+                    }
+                    @if (c.enLinea) {
+                      <span class="contacto-online-dot"></span>
+                    }
+                  </div>
+                  <div class="bloqueado-info" (click)="irAPerfilContacto(c.id)" style="cursor:pointer;">
+                    <span class="bloqueado-name">&#64;{{ c.nombreUsuario }}</span>
+                    <span class="bloqueado-motivo">{{ c.bio || 'Sin bio' }}</span>
+                    <span class="bloqueado-fecha">
+                      {{ c.enLinea ? 'En linea' : 'Desconectado' }}
+                    </span>
+                  </div>
+                  <div class="contacto-actions">
+                    <button class="btn-chat-contacto"
+                            (click)="irAlChatContacto(c.id)"
+                            title="Enviar mensaje">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                      </svg>
+                      <span>Chat</span>
+                    </button>
+                    <button class="btn-rechazar-solicitud"
+                            (click)="eliminarContacto(c.id, c.nombreUsuario)"
+                            [disabled]="contactoProcesando() === c.id">
+                      @if (contactoProcesando() === c.id) {
+                        <span class="spinner-mini-btn"></span>
+                      } @else {
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <line x1="18" y1="6" x2="6" y2="18"/>
+                          <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                      }
+                      <span>Eliminar</span>
+                    </button>
+                  </div>
+                </div>
+              }
+
+              @if (contactosFiltrados().length === 0 && busquedaContacto()) {
+                <div class="bloqueados-empty-small">
+                  <p>Sin resultados para "{{ busquedaContacto() }}"</p>
+                </div>
+              }
+            </div>
+          }
+
+          <div class="inline-selector__footer">
+            <button type="button" class="btn-edit" (click)="cargarContactos()" [disabled]="cargandoContactos()">
+              @if (cargandoContactos()) {
                 <span class="spinner-mini-btn"></span>
               } @else {
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

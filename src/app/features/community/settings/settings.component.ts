@@ -14,6 +14,7 @@ import { UserService } from '../../../core/services/user.service';
 import { ChatService } from '../../../core/services/chat.service';
 import { BloqueoService, Bloqueo } from '../../../core/services/bloqueo.service';
 import { SolicitudService, SolicitudContacto } from '../../../core/services/solicitud.service';
+import { ContactosService, Contacto } from '../../../core/services/contactos.service';
 import { ImageSanitizerService } from '../../../core/services/image-sanitizer.service';
 import { PostsOcultosService } from '../../../core/services/posts-ocultos.service';
 import { User } from '../../../core/models/user.model';
@@ -24,7 +25,7 @@ import { KeyboardShortcutsService } from '../../../core/services/keyboard-shortc
 import { AvisoLoginComponent } from '../../../shared/components/aviso-login/aviso-login.component';
 import { PullToRefreshDirective } from '../../../shared/directives/pull-to-refresh.directive';
 
-type SeccionActiva = 'perfil' | 'solicitudes' | 'bloqueados' | 'accesibilidad' | 'cuenta';
+type SeccionActiva = 'perfil' | 'solicitudes' | 'contactos' | 'bloqueados' | 'accesibilidad' | 'cuenta';
 type EstadoRelacion = 'DESCONOCIDO' | 'CONTACTO' | 'SOLICITUD_ENVIADA' | 'SOLICITUD_RECIBIDA' | 'YO_MISMO';
 
 const MAX_CONSULTAS_RELACION = 5;
@@ -51,6 +52,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   private chatService = inject(ChatService);
   private bloqueoService = inject(BloqueoService);
   private solicitudService = inject(SolicitudService);
+  private contactosService = inject(ContactosService);
   private imageSanitizer = inject(ImageSanitizerService);
   private http = inject(HttpClient);
   private postsOcultos = inject(PostsOcultosService);
@@ -65,6 +67,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   private readonly chatHabilitado = environment.chatPrivadoEnabled ?? false;
 
+  // ============================================================
+  // USUARIO / ESTADO BASE
+  // ============================================================
   usuario = this.authService.usuario;
   cargando = signal(false);
   buscando = signal(false);
@@ -83,9 +88,21 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   seccionActiva = signal<SeccionActiva>('perfil');
 
+  // ============================================================
+  // BLOQUEADOS
+  // ============================================================
   bloqueados = signal<Bloqueo[]>([]);
   cargandoBloqueados = signal(false);
   busquedaBloqueado = signal('');
+
+  bloqueadosFiltrados = computed(() => {
+    const query = this.busquedaBloqueado().toLowerCase().trim();
+    if (!query) return this.bloqueados();
+    return this.bloqueados().filter(b =>
+      b.usuarioBloqueadoNombre?.toLowerCase().includes(query) ||
+      b.motivo?.toLowerCase().includes(query)
+    );
+  });
 
   // ============================================================
   // SOLICITUDES PENDIENTES
@@ -102,12 +119,33 @@ export class SettingsComponent implements OnInit, OnDestroy {
     const q = this.busquedaSolicitud().toLowerCase().trim();
     const lista = this.solicitudesPendientes();
     if (!q) return lista;
-    // ✅ Cambiado: el DTO ahora usa 'nombreUsuario' en vez de 'emisorNombre'
-    return lista.filter(s =>
-      s.nombreUsuario?.toLowerCase().includes(q)
+    return lista.filter(s => s.nombreUsuario?.toLowerCase().includes(q));
+  });
+
+  // ============================================================
+  // CONTACTOS / AMIGOS
+  // ============================================================
+  contactos = signal<Contacto[]>([]);
+  cargandoContactos = signal(false);
+  busquedaContacto = signal('');
+  showContactosSelector = signal(false);
+  contactoProcesando = signal<number | null>(null);
+
+  cantidadContactos = computed(() => this.contactos().length);
+
+  contactosFiltrados = computed(() => {
+    const q = this.busquedaContacto().toLowerCase().trim();
+    const lista = this.contactos();
+    if (!q) return lista;
+    return lista.filter(c =>
+      c.nombreUsuario?.toLowerCase().includes(q) ||
+      (c.bio ?? '').toLowerCase().includes(q)
     );
   });
 
+  // ============================================================
+  // POSTS OCULTOS / MODALES
+  // ============================================================
   mostrarAvisoLogin = signal(false);
   mensajeAvisoLogin = signal('Debes registrarte para acceder a los ajustes.');
 
@@ -130,19 +168,16 @@ export class SettingsComponent implements OnInit, OnDestroy {
     );
   });
 
+  // ============================================================
+  // PULL TO REFRESH
+  // ============================================================
   isRefreshing = signal(false);
   pullDistance = signal(0);
   pullOpacity = signal(0);
 
-  bloqueadosFiltrados = computed(() => {
-    const query = this.busquedaBloqueado().toLowerCase().trim();
-    if (!query) return this.bloqueados();
-    return this.bloqueados().filter(b =>
-      b.usuarioBloqueadoNombre?.toLowerCase().includes(query) ||
-      b.motivo?.toLowerCase().includes(query)
-    );
-  });
-
+  // ============================================================
+  // SELECTORES
+  // ============================================================
   showThemeSelector = signal(false);
   showFrameSelector = signal(false);
   showBackgroundSelector = signal(false);
@@ -196,6 +231,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
     return this.authService.estaLogueado();
   }
 
+  // ============================================================
+  // AVISO LOGIN
+  // ============================================================
   abrirAvisoLogin(mensaje: string): void {
     this.mensajeAvisoLogin.set(mensaje);
     this.mostrarAvisoLogin.set(true);
@@ -210,6 +248,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.mostrarAvisoLogin.set(false);
   }
 
+  // ============================================================
+  // CICLO DE VIDA
+  // ============================================================
   ngOnInit(): void {
     if (!this.estaLogueado) {
       this.abrirAvisoLogin('Debes registrarte para acceder a los ajustes de tu cuenta.');
@@ -222,6 +263,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.personalizacionStore.cargarFondos();
     this.cargarBloqueados();
     this.cargarSolicitudesPendientes();
+    this.cargarContactos();
 
     const current = this.personalizacionStore.personalizacion();
     if (current) {
@@ -285,7 +327,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   }
 
   // ============================================================
-  // SOLICITUDES PENDIENTES
+  // SOLICITUDES
   // ============================================================
   cargarSolicitudesPendientes(): void {
     if (!this.estaLogueado) return;
@@ -323,6 +365,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
         next: () => {
           this.solicitudProcesando.set(null);
           this.solicitudesPendientes.update(list => list.filter(s => s.id !== solicitudId));
+          this.cargarContactos();   // ✅ recarga contactos para reflejar el nuevo amigo
           this.exitoMsg.set('Solicitud aceptada. Ahora son contactos.');
           setTimeout(() => this.exitoMsg.set(null), 3000);
         },
@@ -362,6 +405,69 @@ export class SettingsComponent implements OnInit, OnDestroy {
     } catch {
       return fecha;
     }
+  }
+
+  // ============================================================
+  // CONTACTOS / AMIGOS
+  // ============================================================
+  cargarContactos(): void {
+    if (!this.estaLogueado) return;
+    this.cargandoContactos.set(true);
+
+    this.contactosService.listarContactos()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (data) => {
+          this.contactos.set(data || []);
+          this.cargandoContactos.set(false);
+        },
+        error: (err) => {
+          console.error('Error cargando contactos:', err);
+          this.cargandoContactos.set(false);
+        }
+      });
+  }
+
+  toggleContactosSelector(): void {
+    this.showContactosSelector.update(v => !v);
+    this.cerrarOtrosSelectores('contactos');
+    if (this.showContactosSelector() && this.contactos().length === 0) {
+      this.cargarContactos();
+    }
+  }
+
+  eliminarContacto(usuarioId: number, nombre: string): void {
+    if (!this.estaLogueado || this.contactoProcesando()) return;
+    if (!confirm(`Eliminar a @${nombre} de tus contactos?`)) return;
+
+    this.contactoProcesando.set(usuarioId);
+    this.contactosService.eliminarContacto(usuarioId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.contactoProcesando.set(null);
+          this.contactos.update(list => list.filter(c => c.id !== usuarioId));
+          this.exitoMsg.set(`@${nombre} eliminado de contactos`);
+          setTimeout(() => this.exitoMsg.set(null), 3000);
+        },
+        error: (err) => {
+          this.contactoProcesando.set(null);
+          this.errorMsg.set(err?.error?.error || 'Error al eliminar contacto');
+          setTimeout(() => this.errorMsg.set(null), 3000);
+        }
+      });
+  }
+
+  irAlChatContacto(usuarioId: number): void {
+    if (!this.estaLogueado) {
+      this.abrirAvisoLogin('Debes registrarte para chatear.');
+      return;
+    }
+    this.router.navigate(['/chat', usuarioId]);
+  }
+
+  irAPerfilContacto(usuarioId: number): void {
+    this.router.navigate(['/usuario', usuarioId]);
   }
 
   // ============================================================
@@ -408,6 +514,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
     setTimeout(() => this.exitoMsg.set(null), 3000);
   }
 
+  // ============================================================
+  // REFRESH
+  // ============================================================
   recargarTodo(): void {
     if (!this.estaLogueado) {
       this.finishRefresh();
@@ -422,6 +531,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.personalizacionStore.cargarFondos();
     this.cargarBloqueados();
     this.cargarSolicitudesPendientes();
+    this.cargarContactos();
 
     const user = this.authService.usuario();
     if (user) {
@@ -443,6 +553,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.pullOpacity.set(0);
   }
 
+  // ============================================================
+  // ELIMINAR CUENTA
+  // ============================================================
   abrirModalEliminar(): void {
     if (!this.estaLogueado) {
       this.abrirAvisoLogin('Debes registrarte para eliminar tu cuenta.');
@@ -481,6 +594,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
     });
   }
 
+  // ============================================================
+  // RELACIONES / BÚSQUEDA
+  // ============================================================
   getEstadoRelacion(usuarioId: number): EstadoRelacion {
     if (this.esMiPropioPerfil(usuarioId)) return 'YO_MISMO';
     return this.estadosRelacion().get(usuarioId) || 'DESCONOCIDO';
@@ -546,6 +662,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
     if (seccion === 'bloqueados') this.cargarBloqueados();
     if (seccion === 'solicitudes') this.cargarSolicitudesPendientes();
+    if (seccion === 'contactos') this.cargarContactos();
 
     setTimeout(() => {
       const element = document.getElementById(seccion);
@@ -553,6 +670,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
     }, 50);
   }
 
+  // ============================================================
+  // BLOQUEADOS
+  // ============================================================
   cargarBloqueados(): void {
     this.cargandoBloqueados.set(true);
     this.bloqueoService.listarBloqueados().subscribe({
@@ -593,7 +713,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   }
 
   // ============================================================
-  // APLICAR TEMA / MARCO / FONDO AL DOM GLOBAL
+  // PERSONALIZACIÓN GLOBAL
   // ============================================================
   aplicarTemaGlobal(themeId: string): void {
     const html = document.documentElement;
@@ -666,7 +786,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   }
 
   private cerrarOtrosSelectores(
-    excepto: 'theme' | 'frame' | 'background' | 'fontSize' | 'ocultos' | 'bloqueados' | 'solicitudes'
+    excepto: 'theme' | 'frame' | 'background' | 'fontSize' | 'ocultos' | 'bloqueados' | 'solicitudes' | 'contactos'
   ): void {
     if (excepto !== 'theme') this.showThemeSelector.set(false);
     if (excepto !== 'frame') this.showFrameSelector.set(false);
@@ -675,8 +795,12 @@ export class SettingsComponent implements OnInit, OnDestroy {
     if (excepto !== 'ocultos') this.showOcultosSelector.set(false);
     if (excepto !== 'bloqueados') this.showBloqueadosSelector.set(false);
     if (excepto !== 'solicitudes') this.showSolicitudesSelector.set(false);
+    if (excepto !== 'contactos') this.showContactosSelector.set(false);
   }
 
+  // ============================================================
+  // FUENTE / ACCESIBILIDAD
+  // ============================================================
   seleccionarTamanoFuente(valor: number): void {
     if (!this.estaLogueado) {
       this.abrirAvisoLogin('Debes registrarte para cambiar el tamano de texto.');
@@ -721,6 +845,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
     if (!isNaN(valor)) this.personalizacionStore.setEscalaFuente(valor);
   }
 
+  // ============================================================
+  // BÚSQUEDA DE USUARIOS
+  // ============================================================
   onBusquedaChange(): void {
     const query = this.busquedaUsuario().trim();
     this.busquedaSubject.next(query.startsWith('@') ? query.substring(1) : query);
@@ -822,7 +949,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   }
 
   // ============================================================
-  // PERSONALIZACION
+  // PERSONALIZACIÓN
   // ============================================================
   seleccionarTheme(themeId: string): void {
     if (!this.estaLogueado) {
@@ -1008,6 +1135,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
     return nombre?.charAt(0)?.toUpperCase() || '?';
   }
 
+  // ============================================================
+  // NAVEGACIÓN
+  // ============================================================
   irChat(): void {
     if (!this.estaLogueado) {
       this.abrirAvisoLogin('Debes registrarte para entrar al chat.');

@@ -52,7 +52,6 @@ $font-display: 'JetBrains Mono', monospace;
       border: 1px solid rgba(45, 212, 191, 0.4);
       color: $primary;
       flex-shrink: 0;
-
       svg { width: 22px; height: 22px; }
     }
 
@@ -66,7 +65,6 @@ $font-display: 'JetBrains Mono', monospace;
         font-family: $font-display;
         text-transform: uppercase;
       }
-
       .settings-sub {
         color: var(--tema-text-muted);
         margin: 0.1rem 0 0;
@@ -97,14 +95,8 @@ $font-display: 'JetBrains Mono', monospace;
       white-space: nowrap;
       font-family: $font-display;
       text-transform: uppercase;
-
       svg { width: 14px; height: 14px; stroke: currentColor; flex-shrink: 0; }
-
-      &:hover:not(:disabled) {
-        border-color: $primary;
-        color: $primary;
-      }
-
+      &:hover:not(:disabled) { border-color: $primary; color: $primary; }
       &:disabled { opacity: 0.4; cursor: not-allowed; }
     }
   }
@@ -129,12 +121,10 @@ $font-display: 'JetBrains Mono', monospace;
     background: var(--tema-card-bg);
     border: 1px solid var(--tema-border);
     border-radius: $radius;
-
-    &:focus-within {
-      border-color: $primary;
-    }
+    &:focus-within { border-color: $primary; }
 
     .search-icon { position: absolute; left: 10px; opacity: 0.4; pointer-events: none; stroke: var(--tema-text); }
+
     .search-input {
       background: transparent;
       border: none;
@@ -144,7 +134,6 @@ $font-display: 'JetBrains Mono', monospace;
       width: 100%;
       outline: none;
       font-family: $font-display;
-
       &::placeholder { color: var(--tema-text-muted); opacity: 0.7; }
       &:disabled { opacity: 0.5; cursor: not-allowed; }
     }
@@ -156,7 +145,6 @@ $font-display: 'JetBrains Mono', monospace;
     display: flex;
     align-items: center;
     justify-content: center;
-
     .spinner-mini { width: 15px; height: 15px; border: 2px solid var(--tema-border); border-top-color: $primary; border-radius: 50%; animation: spin 0.8s linear infinite; }
   }
 }
@@ -171,7 +159,6 @@ $font-display: 'JetBrains Mono', monospace;
   grid-template-columns: 220px 1fr;
   gap: 1.5rem;
   align-items: start;
-
   @media (max-width: 900px) { grid-template-columns: 1fr; gap: 1rem; }
 }
 
@@ -201,7 +188,6 @@ $font-display: 'JetBrains Mono', monospace;
     display: flex;
     flex-direction: column;
     gap: 0.2rem;
-
     @media (max-width: 900px) { flex-direction: row; gap: 0.4rem; justify-content: flex-start; width: 100%; flex-wrap: nowrap; }
   }
 
@@ -228,10 +214,7 @@ $font-display: 'JetBrains Mono', monospace;
 
     svg { flex-shrink: 0; stroke: currentColor; width: 16px; height: 16px; }
 
-    &:hover {
-      opacity: 1;
-      background: rgba(45, 212, 191, 0.05);
-    }
+    &:hover { opacity: 1; background: rgba(45, 212, 191, 0.05); }
 
     &--active {
       opacity: 1;
@@ -264,9 +247,7 @@ $font-display: 'JetBrains Mono', monospace;
       justify-content: center;
       width: auto;
       flex-shrink: 0;
-
       &--active { border-bottom-color: $primary; border-left: none; }
-
       .sidebar-badge { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; font-size: 0.55rem; }
     }
   }
@@ -275,7 +256,6 @@ $font-display: 'JetBrains Mono', monospace;
     margin-top: auto;
     padding-top: 0.6rem;
     border-top: 1px solid var(--tema-border);
-
     @media (max-width: 900px) { display: none; }
 
     .btn-apply-sidebar {
@@ -294,11 +274,9 @@ $font-display: 'JetBrains Mono', monospace;
       cursor: pointer;
       font-family: $font-display;
       text-transform: uppercase;
-
       svg { stroke: currentColor; width: 14px; height: 14px; }
       &:hover:not(:disabled) { background: transparent; color: $primary; }
       &:disabled { opacity: 0.6; cursor: not-allowed; }
-
       .spinner-btn { width: 14px; height: 14px; border: 2px solid rgba(0,0,0,0.15); border-top-color: #0d1117; border-radius: 50%; animation: spin 0.8s linear infinite; }
     }
   }
@@ -365,7 +343,6 @@ $font-display: 'JetBrains Mono', monospace;
   margin-top: 1.2rem;
   padding-top: 1.2rem;
   border-top: 1px solid var(--tema-border);
-
   &:first-of-type { border-top: none; padding-top: 0; margin-top: 0.5rem; }
 
   .inline-selector__header {
@@ -375,7 +352,6 @@ $font-display: 'JetBrains Mono', monospace;
     flex-wrap: wrap;
     gap: 0.6rem;
     margin-bottom: 0.8rem;
-
     h3 { font-size: 0.9rem; font-weight: 700; margin: 0; color: var(--tema-text); font-family: $font-display; text-transform: uppercase; }
     .section-desc { font-size: 0.7rem; color: var(--tema-text-muted); margin: 0.15rem 0 0; }
   }
@@ -387,13 +363,7 @@ $font-display: 'JetBrains Mono', monospace;
   margin-top: 0.8rem;
   padding-top: 0.8rem;
   border-top: 1px dashed var(--tema-border);
-
-  .btn-select,
-  .btn-edit {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
+  .btn-select, .btn-edit { display: inline-flex; align-items: center; gap: 0.4rem; }
 }
 
 // ============================================================
@@ -420,7 +390,6 @@ $font-display: 'JetBrains Mono', monospace;
   cursor: pointer;
   font-family: $font-display;
   color: var(--tema-text);
-
   &:hover { border-color: $primary; }
   &--active { border-color: $primary; background: rgba($primary, 0.1); }
 
@@ -488,9 +457,7 @@ $font-display: 'JetBrains Mono', monospace;
   margin-bottom: 1rem;
   font-size: 0.8rem;
   font-family: $font-display;
-
   button { background: none; border: none; font-size: 1rem; cursor: pointer; color: inherit; opacity: 0.6; padding: 0 0.4rem; }
-
   &-error { background: rgba(248, 81, 73, 0.1); border: 1px solid rgba(248, 81, 73, 0.4); color: #f85149; }
   &-success { background: rgba(46, 160, 67, 0.1); border: 1px solid rgba(46, 160, 67, 0.4); color: #2ea043; }
 }
@@ -530,7 +497,6 @@ $font-display: 'JetBrains Mono', monospace;
       align-items: center;
       justify-content: center;
       opacity: 0;
-
       .spinner-small { width: 28px; height: 28px; border: 3px solid rgba(255,255,255,0.1); border-top-color: $primary; border-radius: 50%; animation: spin 0.8s linear infinite; }
     }
 
@@ -561,7 +527,6 @@ $font-display: 'JetBrains Mono', monospace;
     max-height: 520px;
     overflow-y: auto;
     color: var(--tema-text);
-
     &.error { border-color: rgba(248, 81, 73, 0.4); }
 
     .result-header {
@@ -574,7 +539,6 @@ $font-display: 'JetBrains Mono', monospace;
       background: var(--tema-card-bg);
       padding: 0.3rem 0;
       z-index: 10;
-
       h3 { font-size: 0.8rem; font-weight: 700; margin: 0; color: var(--tema-text-muted); font-family: $font-display; text-transform: uppercase; }
       .result-close { background: none; border: none; color: var(--tema-text); opacity: 0.5; cursor: pointer; font-size: 16px; padding: 4px; }
     }
@@ -587,7 +551,6 @@ $font-display: 'JetBrains Mono', monospace;
       padding: 2rem 0;
       color: var(--tema-text-muted);
       font-family: $font-display;
-
       .spinner-result { width: 20px; height: 20px; border: 3px solid var(--tema-border); border-top-color: $primary; border-radius: 50%; animation: spin 0.8s linear infinite; }
     }
 
@@ -602,7 +565,6 @@ $font-display: 'JetBrains Mono', monospace;
       border-radius: $radius;
       background: rgba(128,128,128,0.05);
       border: 1px solid var(--tema-border);
-
       &.highlight { background: rgba(45, 212, 191, 0.1); border-color: $primary; }
 
       .result-avatar {
@@ -617,7 +579,6 @@ $font-display: 'JetBrains Mono', monospace;
         align-items: center;
         justify-content: center;
         cursor: pointer;
-
         img { width: 100%; height: 100%; object-fit: cover; }
         .result-initial { font-size: 0.9rem; font-weight: 800; color: $primary; font-family: $font-display; }
       }
@@ -626,7 +587,6 @@ $font-display: 'JetBrains Mono', monospace;
         flex: 1;
         min-width: 0;
         cursor: pointer;
-
         .result-name { font-size: 0.85rem; font-weight: 700; color: $primary; margin-bottom: 1px; font-family: $font-display; }
         .result-email { font-size: 0.65rem; color: var(--tema-text-muted); font-family: $font-display; }
         .result-bio { font-size: 0.7rem; color: var(--tema-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -637,7 +597,6 @@ $font-display: 'JetBrains Mono', monospace;
         gap: 0.35rem;
         flex-shrink: 0;
         flex-wrap: wrap;
-
         .result-btn {
           padding: 0.3rem 0.7rem;
           border: 1px solid transparent;
@@ -648,7 +607,6 @@ $font-display: 'JetBrains Mono', monospace;
           white-space: nowrap;
           font-family: $font-display;
           text-transform: uppercase;
-
           &.view-profile { background: transparent; color: $primary; border-color: $primary; &:hover { background: rgba($primary, 0.1); } }
           &.send-message { background: transparent; color: var(--tema-text); border-color: var(--tema-border); &:hover { border-color: $primary; color: $primary; } }
           &.add-friend { background: $primary; color: #0d1117; border-color: $primary; &:hover:not(:disabled) { background: transparent; color: $primary; } &:disabled { opacity: 0.5; cursor: not-allowed; } }
@@ -676,7 +634,6 @@ $font-display: 'JetBrains Mono', monospace;
   white-space: nowrap;
   flex-shrink: 0;
   font-family: $font-display;
-
   svg { flex-shrink: 0; width: 10px; height: 10px; }
   &--contacto { background: rgba(46,160,67,0.1); color: #2ea043; border: 1px solid rgba(46,160,67,0.4); }
   &--pendiente { background: rgba(249,202,36,0.1); color: #f9ca24; border: 1px solid rgba(249,202,36,0.4); }
@@ -696,7 +653,6 @@ $font-display: 'JetBrains Mono', monospace;
     display: flex;
     flex-direction: column;
     gap: 0.3rem;
-
     label { font-size: 0.7rem; color: var(--tema-text-muted); font-weight: 700; font-family: $font-display; text-transform: uppercase; }
     input, textarea {
       padding: 0.5rem 0.75rem;
@@ -707,7 +663,6 @@ $font-display: 'JetBrains Mono', monospace;
       font-size: 0.85rem;
       font-family: $font-display;
       outline: none;
-
       &::placeholder { color: var(--tema-text-muted); opacity: 0.6; }
       &:focus { border-color: $primary; }
     }
@@ -718,7 +673,6 @@ $font-display: 'JetBrains Mono', monospace;
     display: flex;
     justify-content: flex-end;
     margin-top: 0.3rem;
-
     .btn-save {
       padding: 0.5rem 1.2rem;
       background: $primary;
@@ -730,7 +684,6 @@ $font-display: 'JetBrains Mono', monospace;
       cursor: pointer;
       font-family: $font-display;
       text-transform: uppercase;
-
       &:hover:not(:disabled) { background: transparent; color: $primary; }
       &:disabled { opacity: 0.5; cursor: not-allowed; }
     }
@@ -759,18 +712,16 @@ $font-display: 'JetBrains Mono', monospace;
     gap: 0.5rem;
     font-family: $font-display;
     text-transform: uppercase;
-
     svg { stroke: currentColor; width: 16px; height: 16px; }
     &:hover:not(:disabled) { background: transparent; color: $primary; }
     &:disabled { opacity: 0.5; cursor: not-allowed; }
     .spinner-btn { width: 16px; height: 16px; border: 2px solid rgba(0,0,0,0.15); border-top-color: #0d1117; border-radius: 50%; animation: spin 0.8s linear infinite; }
   }
-
   .apply-hint { font-size: 0.65rem; color: var(--tema-text-muted); margin-top: 0.5rem; text-align: center; font-family: $font-display; }
 }
 
 // ============================================================
-// BLOQUEADOS
+// BLOQUEADOS / SOLICITUDES / CONTACTOS (base compartida)
 // ============================================================
 .bloqueados-search {
   display: flex;
@@ -781,7 +732,6 @@ $font-display: 'JetBrains Mono', monospace;
   border-radius: $radius;
   padding: 0.4rem 0.75rem;
   margin-bottom: 1rem;
-
   svg { opacity: 0.5; flex-shrink: 0; stroke: var(--tema-text); width: 16px; height: 16px; }
   input {
     flex: 1;
@@ -818,7 +768,6 @@ $font-display: 'JetBrains Mono', monospace;
   text-align: center;
   color: var(--tema-text-muted);
   font-family: $font-display;
-
   svg { opacity: 0.4; margin-bottom: 0.7rem; stroke: currentColor; width: 40px; height: 40px; }
   p { font-size: 0.85rem; font-weight: 600; margin: 0 0 0.2rem; }
   span { font-size: 0.7rem; opacity: 0.8; }
@@ -827,14 +776,15 @@ $font-display: 'JetBrains Mono', monospace;
 .bloqueados-empty-small { text-align: center; padding: 1.5rem; color: var(--tema-text-muted); font-size: 0.8rem; font-family: $font-display; }
 .bloqueados-list { display: flex; flex-direction: column; gap: 0.5rem; }
 
+// Item base (bloqueado / solicitud / contacto)
 .bloqueado-item {
   display: flex;
   align-items: center;
   gap: 0.9rem;
   padding: 0.75rem 1rem;
+  border-radius: $radius;
   background: rgba(248,81,73,0.05);
   border: 1px solid rgba(248,81,73,0.3);
-  border-radius: $radius;
 
   .bloqueado-avatar {
     width: 36px;
@@ -881,97 +831,120 @@ $font-display: 'JetBrains Mono', monospace;
     svg { stroke: currentColor; flex-shrink: 0; width: 12px; height: 12px; }
     &:hover { background: rgba($primary, 0.1); }
   }
-}
 
-// ============================================================
-// SOLICITUDES DE CONTACTO
-// ============================================================
-.solicitud-item {
-  background: rgba(45, 212, 191, 0.05);
-  border-color: rgba(45, 212, 191, 0.3);
+  // Variante: solicitud de contacto
+  &.solicitud-item {
+    background: rgba(45, 212, 191, 0.05);
+    border-color: rgba(45, 212, 191, 0.3);
 
-  .solicitud-avatar {
-    width: 36px;
-    height: 36px;
-    border-radius: $radius;
-    background: rgba(45, 212, 191, 0.1);
-    border: 1px solid rgba(45, 212, 191, 0.4);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    overflow: hidden;
+    .solicitud-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: $radius;
+      background: rgba(45, 212, 191, 0.1);
+      border: 1px solid rgba(45, 212, 191, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      img { width: 100%; height: 100%; object-fit: cover; }
+      .solicitud-initial { font-size: 0.9rem; font-weight: 800; color: $primary; font-family: $font-display; }
+    }
 
-    img { width: 100%; height: 100%; object-fit: cover; }
-
-    .solicitud-initial {
-      font-size: 0.9rem;
-      font-weight: 800;
-      color: $primary;
-      font-family: $font-display;
+    .solicitud-actions {
+      display: flex;
+      gap: 0.4rem;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.35rem 0.7rem;
+        border-radius: $radius;
+        font-size: 0.65rem;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        font-family: $font-display;
+        text-transform: uppercase;
+        transition: all 0.15s ease;
+        &:disabled { opacity: 0.5; cursor: not-allowed; }
+        svg { flex-shrink: 0; width: 12px; height: 12px; }
+      }
+      .btn-aceptar-solicitud {
+        background: $primary;
+        color: #0d1117;
+        border: 1px solid $primary;
+        &:hover:not(:disabled) { background: transparent; color: $primary; }
+        .spinner-mini-btn { width: 12px; height: 12px; border: 2px solid rgba(0,0,0,0.15); border-top-color: #0d1117; border-radius: 50%; animation: spin 0.8s linear infinite; }
+      }
+      .btn-rechazar-solicitud {
+        background: transparent;
+        color: #f85149;
+        border: 1px solid rgba(248, 81, 73, 0.4);
+        &:hover:not(:disabled) { background: rgba(248, 81, 73, 0.1); border-color: #f85149; }
+      }
     }
   }
 
-  .solicitud-actions {
-    display: flex;
-    gap: 0.4rem;
-    flex-shrink: 0;
-    flex-wrap: wrap;
+  // Variante: contacto / amigo
+  &.contacto-item {
+    background: rgba(45, 212, 191, 0.04);
+    border-color: rgba(45, 212, 191, 0.25);
 
-    button {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.3rem;
-      padding: 0.35rem 0.7rem;
+    .contacto-avatar {
+      width: 40px;
+      height: 40px;
       border-radius: $radius;
-      font-size: 0.65rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      font-family: $font-display;
-      text-transform: uppercase;
-      transition: all 0.15s ease;
-
-      &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-      }
-
-      svg {
-        flex-shrink: 0;
-        width: 12px;
-        height: 12px;
-      }
-    }
-
-    .btn-aceptar-solicitud {
-      background: $primary;
-      color: #0d1117;
-      border: 1px solid $primary;
-
-      &:hover:not(:disabled) {
-        background: transparent;
-        color: $primary;
-      }
-
-      .spinner-mini-btn {
-        width: 12px;
-        height: 12px;
-        border: 2px solid rgba(0,0,0,0.15);
-        border-top-color: #0d1117;
+      background: rgba(45, 212, 191, 0.1);
+      border: 1px solid rgba(45, 212, 191, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      img { width: 100%; height: 100%; object-fit: cover; border-radius: $radius; }
+      .contacto-initial { font-size: 0.95rem; font-weight: 800; color: $primary; font-family: $font-display; }
+      .contacto-online-dot {
+        position: absolute;
+        bottom: -2px;
+        right: -2px;
+        width: 10px;
+        height: 10px;
         border-radius: 50%;
-        animation: spin 0.8s linear infinite;
+        background: #2ea043;
+        border: 2px solid var(--tema-card-bg);
+        box-shadow: 0 0 6px rgba(46, 160, 67, 0.8);
       }
     }
 
-    .btn-rechazar-solicitud {
-      background: transparent;
-      color: #f85149;
-      border: 1px solid rgba(248, 81, 73, 0.4);
-
-      &:hover:not(:disabled) {
-        background: rgba(248, 81, 73, 0.1);
-        border-color: #f85149;
+    .contacto-actions {
+      display: flex;
+      gap: 0.4rem;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.35rem 0.7rem;
+        border-radius: $radius;
+        font-size: 0.65rem;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        font-family: $font-display;
+        text-transform: uppercase;
+        &:disabled { opacity: 0.5; cursor: not-allowed; }
+        svg { flex-shrink: 0; width: 12px; height: 12px; }
+      }
+      .btn-chat-contacto {
+        background: $primary;
+        color: #0d1117;
+        border: 1px solid $primary;
+        &:hover:not(:disabled) { background: transparent; color: $primary; }
       }
     }
   }
@@ -995,7 +968,6 @@ $font-display: 'JetBrains Mono', monospace;
   border-radius: $radius;
   padding: 1rem 1.25rem;
   margin-bottom: 1.5rem;
-
   &__label { display: block; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--tema-accent); font-weight: 700; margin-bottom: 0.5rem; font-family: $font-display; }
   &__texto { margin: 0; color: var(--tema-text); line-height: 1.6; strong { color: var(--tema-accent); } }
 }
@@ -1015,9 +987,7 @@ $font-display: 'JetBrains Mono', monospace;
   cursor: pointer;
   color: var(--tema-text-muted);
   font-family: $font-display;
-
   &:hover { border-color: $primary; }
-
   &--active {
     border-color: var(--tema-accent);
     background: rgba(45,212,191,0.1);
@@ -1025,7 +995,6 @@ $font-display: 'JetBrains Mono', monospace;
     .fuente-preset-btn__icono { color: var(--tema-accent); }
     .fuente-preset-btn__label { color: var(--tema-accent); font-weight: 700; }
   }
-
   &__icono { font-weight: 800; font-family: $font-display; line-height: 1; color: inherit; }
   &__label { font-size: 0.65rem; font-weight: 600; text-align: center; line-height: 1.2; text-transform: uppercase; }
 }
@@ -1043,7 +1012,6 @@ $font-display: 'JetBrains Mono', monospace;
   border-radius: $radius;
   outline: none;
   cursor: pointer;
-
   &::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--tema-accent); border: 2px solid #0d1117; cursor: pointer; }
   &::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--tema-accent); border: 2px solid #0d1117; cursor: pointer; }
 }
@@ -1071,7 +1039,6 @@ $font-display: 'JetBrains Mono', monospace;
   font-family: $font-display;
   border: 1px solid transparent;
   text-transform: uppercase;
-
   &:disabled { opacity: 0.4; cursor: not-allowed; }
   &--secondary { background: transparent; border-color: var(--tema-border); color: var(--tema-text-muted); &:hover { border-color: var(--tema-text); color: var(--tema-text); } }
   &--primary { background: var(--tema-accent); color: #0d1117; border-color: var(--tema-accent); &:hover { background: transparent; color: var(--tema-accent); } }
@@ -1083,18 +1050,15 @@ $font-display: 'JetBrains Mono', monospace;
   background: rgba(128,128,128,0.03);
   border: 1px solid var(--tema-border);
   border-radius: $radius;
-
   &__row {
     display: flex;
     align-items: center;
     gap: 0.5rem;
     margin-bottom: 0.5rem;
-
     label { font-size: 0.75rem; color: var(--tema-text-muted); font-weight: 600; font-family: $font-display; }
     input[type="number"] { width: 70px; padding: 0.35rem 0.5rem; background: rgba(0,0,0,0.2); border: 1px solid var(--tema-border); border-radius: $radius; color: var(--tema-text); font-family: $font-display; font-size: 0.8rem; outline: none; text-align: center; &:focus { border-color: $primary; } }
     span { color: var(--tema-text-muted); font-size: 0.8rem; }
   }
-
   &__hint { margin: 0; font-size: 0.65rem; color: var(--tema-text-muted); line-height: 1.4; font-family: $font-display; }
 }
 
@@ -1113,7 +1077,6 @@ $font-display: 'JetBrains Mono', monospace;
   border: 1px solid rgba(248,81,73,0.4);
   border-radius: $radius;
   background: rgba(248,81,73,0.05);
-
   &__title {
     display: flex;
     align-items: center;
@@ -1121,9 +1084,7 @@ $font-display: 'JetBrains Mono', monospace;
     margin-bottom: 0.8rem;
     h3 { color: #f85149; margin: 0; font-size: 1rem; font-family: $font-display; text-transform: uppercase; }
   }
-
   p { font-size: 0.8rem; color: var(--tema-text-muted); margin-bottom: 1.2rem; font-family: $font-display; }
-
   .btn-eliminar-cuenta {
     display: inline-flex;
     align-items: center;
@@ -1138,7 +1099,6 @@ $font-display: 'JetBrains Mono', monospace;
     font-family: $font-display;
     text-transform: uppercase;
     font-size: 0.75rem;
-
     &:hover:not(:disabled) { background: transparent; color: #f85149; }
     &:disabled { opacity: 0.5; cursor: not-allowed; }
   }
@@ -1178,7 +1138,6 @@ $font-display: 'JetBrains Mono', monospace;
     margin-bottom: 1.5rem;
     font-family: $font-display;
     outline: none;
-
     &:focus { border-color: $danger; }
     &::placeholder { text-transform: none; letter-spacing: normal; font-weight: 400; color: var(--tema-text-muted); }
   }
@@ -1187,7 +1146,6 @@ $font-display: 'JetBrains Mono', monospace;
     display: flex;
     gap: 0.75rem;
     justify-content: center;
-
     button { padding: 0.6rem 1.2rem; border-radius: $radius; font-weight: 700; font-size: 0.8rem; cursor: pointer; border: 1px solid transparent; font-family: $font-display; text-transform: uppercase; }
     .btn-cancel { background: transparent; border-color: var(--tema-border); color: var(--tema-text-muted); &:hover { border-color: var(--tema-text); color: var(--tema-text); } }
     .btn-confirm-delete { background: #f85149; color: white; border-color: #f85149; &:hover:not(:disabled) { background: transparent; color: #f85149; } &:disabled { opacity: 0.4; cursor: not-allowed; } }
@@ -1258,27 +1216,15 @@ $font-display: 'JetBrains Mono', monospace;
     align-items: center;
     justify-content: center;
     color: #2dd4bf;
-
-    svg {
-      width: 100%;
-      height: 100%;
-      stroke: currentColor;
-      &.spinning { animation: spin 0.8s linear infinite; }
-    }
+    svg { width: 100%; height: 100%; stroke: currentColor; &.spinning { animation: spin 0.8s linear infinite; } }
   }
-
   span { font-size: 0.75rem; color: var(--tema-text-muted, #8b98a5); font-weight: 600; white-space: nowrap; font-family: $font-display; }
 }
 
 // ============================================================
 // POSTS OCULTOS
 // ============================================================
-.posts-ocultos-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  margin-top: 0.8rem;
-}
+.posts-ocultos-list { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.8rem; }
 
 .post-oculto-item {
   display: flex;
@@ -1288,10 +1234,7 @@ $font-display: 'JetBrains Mono', monospace;
   background: rgba(128,128,128,0.03);
   border: 1px solid var(--tema-border);
   border-radius: $radius;
-
-  &:hover {
-    border-color: rgba($primary, 0.5);
-  }
+  &:hover { border-color: rgba($primary, 0.5); }
 
   .post-oculto-icon {
     width: 36px;
@@ -1304,7 +1247,6 @@ $font-display: 'JetBrains Mono', monospace;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-
     svg { stroke: currentColor; width: 16px; height: 16px; }
   }
 
@@ -1314,25 +1256,8 @@ $font-display: 'JetBrains Mono', monospace;
     display: flex;
     flex-direction: column;
     gap: 2px;
-
-    .post-oculto-titulo {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--tema-text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      font-family: $font-display;
-    }
-
-    .post-oculto-meta {
-      font-size: 0.7rem;
-      color: var(--tema-text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      font-family: $font-display;
-    }
+    .post-oculto-titulo { font-size: 0.85rem; font-weight: 700; color: var(--tema-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: $font-display; }
+    .post-oculto-meta { font-size: 0.7rem; color: var(--tema-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: $font-display; }
   }
 
   .btn-desbloquear-item {
@@ -1351,26 +1276,16 @@ $font-display: 'JetBrains Mono', monospace;
     flex-shrink: 0;
     font-family: $font-display;
     text-transform: uppercase;
-
     svg { stroke: currentColor; flex-shrink: 0; width: 12px; height: 12px; }
-
-    &:hover {
-      background: rgba($primary, 0.1);
-    }
+    &:hover { background: rgba($primary, 0.1); }
   }
 }
 
 @media (max-width: 480px) {
   .post-oculto-item {
     flex-wrap: wrap;
-
     .post-oculto-info { width: calc(100% - 52px); }
-
-    .btn-desbloquear-item {
-      width: 100%;
-      justify-content: center;
-      margin-top: 0.3rem;
-    }
+    .btn-desbloquear-item { width: 100%; justify-content: center; margin-top: 0.3rem; }
   }
 }
 
@@ -1389,20 +1304,17 @@ $font-display: 'JetBrains Mono', monospace;
     flex-direction: column;
     align-items: stretch;
     padding: 0.9rem 1rem;
-
     .header-left {
       justify-content: center;
       text-align: left;
       .header-icon { width: 40px; height: 40px; }
       .header-text h1 { font-size: 1.2rem; }
     }
-
     .nav-buttons {
       width: 100%;
       flex-wrap: wrap;
       gap: 0.4rem;
       justify-content: center;
-
       .search-wrapper { min-width: 100%; max-width: 100%; order: -1; }
       .nav-btn { flex: 1; justify-content: center; font-size: 0.65rem; padding: 0.4rem 0.3rem; min-width: 60px; svg { width: 12px; height: 12px; } }
     }
@@ -1418,11 +1330,9 @@ $font-display: 'JetBrains Mono', monospace;
     flex-wrap: wrap;
     .bloqueado-info { width: calc(100% - 52px); }
     .btn-desbloquear-item { width: 100%; justify-content: center; margin-top: 0.3rem; }
-  }
 
-  .solicitud-item {
-    flex-wrap: wrap;
-    .solicitud-actions {
+    &.solicitud-item .solicitud-actions,
+    &.contacto-item .contacto-actions {
       width: 100%;
       justify-content: flex-start;
       margin-top: 0.3rem;
@@ -1447,8 +1357,9 @@ $font-display: 'JetBrains Mono', monospace;
 
   .settings-section { padding: 1rem 0.9rem 1.2rem; }
 
-  .solicitud-item {
-    .solicitud-actions {
+  .bloqueado-item {
+    &.solicitud-item .solicitud-actions,
+    &.contacto-item .contacto-actions {
       flex-direction: column;
       button { width: 100%; justify-content: center; }
     }
