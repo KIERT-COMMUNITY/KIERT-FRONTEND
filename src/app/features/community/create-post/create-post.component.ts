@@ -83,7 +83,7 @@ export class CreatePostComponent implements OnInit, OnDestroy {
   esAnonimo = signal(false);
   comprimiendo = signal(false);
 
-  //  SENSIBILIDAD
+  // SENSIBILIDAD
   esSensible = signal(false);
   motivoSensibilidad = signal<MotivoSensibilidad>('otro');
   readonly motivosSensibilidad = MOTIVOS_SENSIBILIDAD;
@@ -139,13 +139,11 @@ export class CreatePostComponent implements OnInit, OnDestroy {
   get link() { return this.form.controls.link; }
 
   // ===== SENSIBILIDAD =====
-  /** Cambia el flag. Si se desactiva, resetea el motivo a "otro". */
   toggleSensible(valor: boolean): void {
     this.esSensible.set(valor);
     if (!valor) this.motivoSensibilidad.set('otro');
   }
 
-  /** Cambia el motivo seleccionado. */
   cambiarMotivoSensibilidad(valor: string): void {
     const motivo = valor as MotivoSensibilidad;
     if (MOTIVOS_SENSIBILIDAD.some(m => m.valor === motivo)) {
@@ -165,7 +163,6 @@ export class CreatePostComponent implements OnInit, OnDestroy {
     const input = evento.target as HTMLInputElement | null;
     if (!input) return;
 
-    // FIX: Evitar doble procesamiento si el usuario hace doble clic en el selector de archivos
     if (this.comprimiendo()) return;
 
     if (!this.estaLogueado()) {
@@ -265,8 +262,7 @@ export class CreatePostComponent implements OnInit, OnDestroy {
 
   // ===== PUBLICAR =====
   publicar(): void {
-    //  FIX: GUARDA DE SEGURIDAD CONTRA DOBLE CLIC (Early Return)
-    // Si ya se está publicando, ignoramos el clic inmediatamente.
+    // ✅ FIX: GUARDA DE SEGURIDAD CONTRA DOBLE CLIC
     if (this.publicando()) {
       return;
     }
@@ -300,7 +296,6 @@ export class CreatePostComponent implements OnInit, OnDestroy {
       return;
     }
 
-    //  Bloqueamos el botón inmediatamente
     this.publicando.set(true);
     this.errorMsg.set(null);
 
@@ -338,7 +333,6 @@ export class CreatePostComponent implements OnInit, OnDestroy {
     formData.append('descripcion', descripcion);
     formData.append('esAnonimo', String(this.esAnonimo()));
 
-    // SENSIBILIDAD
     const sensible = this.esSensible();
     formData.append('esSensible', String(sensible));
     if (sensible) {
@@ -351,7 +345,11 @@ export class CreatePostComponent implements OnInit, OnDestroy {
       formData.append('archivos', archivo);
     });
 
-    this.postService.crear(formData)
+    // ✅ FIX: Generar una llave única para esta petición
+    const idempotencyKey = crypto.randomUUID();
+
+    // ✅ FIX: Enviar la llave al servicio
+    this.postService.crear(formData, idempotencyKey)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (nuevoPost) => {
@@ -373,6 +371,14 @@ export class CreatePostComponent implements OnInit, OnDestroy {
         error: (error) => {
           if (isDevMode()) console.error('Error al publicar:', error);
 
+          // ✅ FIX: Manejar el error 409 (Conflict) del backend
+          if (error.status === 409) {
+            this.errorMsg.set('Tu publicación ya está siendo procesada. Por favor, espera.');
+            this.publicando.set(false);
+            this.safeTimeout(() => this.errorMsg.set(null), 5000);
+            return;
+          }
+
           let mensaje = 'No se pudo publicar. Intenta nuevamente.';
           if (error?.error) {
             if (typeof error.error === 'string') {
@@ -388,7 +394,7 @@ export class CreatePostComponent implements OnInit, OnDestroy {
           if (mensaje.length > 300) mensaje = mensaje.slice(0, 300) + '...';
 
           this.errorMsg.set(mensaje);
-          this.publicando.set(false); // ✅ Desbloqueamos en caso de error para que pueda reintentar
+          this.publicando.set(false);
           this.safeTimeout(() => this.errorMsg.set(null), 5000);
         },
       });

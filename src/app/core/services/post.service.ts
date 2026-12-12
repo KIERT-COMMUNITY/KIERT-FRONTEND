@@ -1,5 +1,6 @@
+// src/app/core/services/post.service.ts
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Post, Comentario, Subtitulo } from '../models/post.model';
@@ -21,7 +22,7 @@ export class PostService {
   // ============================================================
   // CREAR POST - Envía FormData con categoría y sensibilidad
   // ============================================================
-  crear(formData: FormData): Observable<Post> {
+  crear(formData: FormData, idempotencyKey?: string): Observable<Post> {
     // 1) Fallback categoría
     const categoria = formData.get('categoria');
     if (!categoria || typeof categoria !== 'string' || categoria.trim() === '') {
@@ -62,7 +63,13 @@ export class PostService {
       });
     }
 
-    return this.http.post<Post>(this.baseUrl, formData);
+    // ✅ FIX: Construir los headers e incluir la llave de idempotencia si existe
+    let headers = new HttpHeaders();
+    if (idempotencyKey) {
+      headers = headers.set('X-Idempotency-Key', idempotencyKey);
+    }
+
+    return this.http.post<Post>(this.baseUrl, formData, { headers });
   }
 
   eliminar(id: number): Observable<void> {
