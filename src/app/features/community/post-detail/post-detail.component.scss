@@ -210,20 +210,17 @@ $accent-safe: var(--tema-accent, #2dd4bf);
     background: $bg-body-safe;
     border: 1px solid $border-safe;
 
-    // SIN aspect-ratio fijo y SIN object-fit: cover
-    // → la imagen conserva su proporción natural
     display: flex;
     align-items: center;
     justify-content: center;
     min-height: 80px;
-    max-height: 80vh;
+    // ✅ SE ELIMINÓ max-height: 80vh; para que la imagen fluya
 
     img {
       display: block;
       width: 100%;
-      height: auto;
-      max-height: 80vh;
-      object-fit: contain; // imagen completa, sin recortes
+      height: auto; // ✅ Mantiene la proporción
+      object-fit: contain; // ✅ Imagen completa, sin recortes
       background: $bg-body-safe;
     }
 
@@ -251,9 +248,10 @@ $accent-safe: var(--tema-accent, #2dd4bf);
       opacity: 1;
     }
 
-    // En galería múltiple limitamos la altura de las miniaturas
+    // En galería múltiple, limitamos la altura solo si hay varias
+    // para que no se haga infinita. Puedes ajustar el valor.
     .galeria-multiple & img {
-      max-height: 40vh;
+      max-height: 50vh; 
     }
   }
 
@@ -997,12 +995,6 @@ $accent-safe: var(--tema-accent, #2dd4bf);
         grid-column: auto;
       }
     }
-
-    &__imagen {
-      max-height: 70vh;
-
-      img { max-height: 70vh; }
-    }
   }
   .comentarios { padding: 1rem; }
 }
@@ -1017,12 +1009,6 @@ $accent-safe: var(--tema-accent, #2dd4bf);
     &__desc { font-size: 0.85rem; }
     &__header { flex-direction: column; align-items: flex-start; }
     &__header-right { width: 100%; justify-content: space-between; margin-top: 8px; }
-
-    &__imagen {
-      max-height: 60vh;
-
-      img { max-height: 60vh; }
-    }
   }
 
   .comentarios {
