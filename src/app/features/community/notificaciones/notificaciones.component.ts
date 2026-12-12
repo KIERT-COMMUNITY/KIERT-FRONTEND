@@ -33,12 +33,9 @@ export class NotificacionesComponent implements OnInit, AfterViewInit, OnDestroy
   private document = inject(DOCUMENT);
   private renderer = inject(Renderer2);
 
-  /** Contenedor del panel, backdrop, modal y toast. Se mueve al <body>. */
   @ViewChild('overlayRoot', { static: true }) overlayRoot!: ElementRef<HTMLElement>;
 
-  /** true = renderiza SOLO el panel (sin botón). Controlado por el navbar. */
   @Input() modoPanel = false;
-  /** Se emite al cerrar el panel para que el navbar sincronice su estado. */
   @Output() cerrar = new EventEmitter<void>();
 
   notificaciones = signal<Notificacion[]>([]);
@@ -113,10 +110,6 @@ export class NotificacionesComponent implements OnInit, AfterViewInit, OnDestroy
     }
   }
 
-  /**
-   * Mueve el panel al <body> para que ningún estilo del navbar/sidebar
-   * (transform, overflow, z-index...) lo atrape o bloquee los clics.
-   */
   ngAfterViewInit(): void {
     if (!this.modoPanel) {
       this.renderer.appendChild(this.document.body, this.overlayRoot.nativeElement);
@@ -131,7 +124,6 @@ export class NotificacionesComponent implements OnInit, AfterViewInit, OnDestroy
     if (this.mensajeTimerId !== null) { clearTimeout(this.mensajeTimerId); this.mensajeTimerId = null; }
     if (this.navegacionTimerId !== null) { clearTimeout(this.navegacionTimerId); this.navegacionTimerId = null; }
 
-    // Quitar el overlay que movimos al body
     this.overlayRoot?.nativeElement.remove();
   }
 
@@ -149,16 +141,12 @@ export class NotificacionesComponent implements OnInit, AfterViewInit, OnDestroy
   @HostListener('document:click', ['$event'])
   onClickFuera(event: MouseEvent): void {
     if (!this.mostrando() || this.modoPanel) return;
-    const target = event.target as Node;
 
-    // Clics dentro del botón del navbar o del overlay (panel/modal/toast): ignorar
-    if (
-      this.elementRef.nativeElement.contains(target) ||
-      this.overlayRoot.nativeElement.contains(target) &&
-        (target as HTMLElement).closest?.('.dropdown-notificaciones, .confirmacion-overlay, .mensaje-flotante')
-    ) {
-      return;
-    }
+    const target = event.target as Node | null;
+    if (!target) return;
+
+    if (this.elementRef.nativeElement.contains(target)) return;
+    if (this.overlayRoot.nativeElement.contains(target)) return;
 
     this.cerrarMenu();
   }
@@ -217,21 +205,19 @@ export class NotificacionesComponent implements OnInit, AfterViewInit, OnDestroy
     }
   }
 
-  /** Cierra el panel. En modoPanel solo avisa al navbar (él controla la visibilidad). */
   cerrarMenu(): void {
     if (this.modoPanel) {
       this.cerrar.emit();
       return;
     }
-    if (!this.mostrando()) return;
     this.mostrando.set(false);
     this.cerrar.emit();
   }
 
-  /** Clic en la X: siempre cierra. */
   onCerrarClick(event: Event): void {
     event.preventDefault();
     event.stopPropagation();
+    event.stopImmediatePropagation();
     this.cerrarMenu();
   }
 

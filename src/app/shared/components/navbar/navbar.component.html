@@ -261,12 +261,14 @@
 }
 
 <!-- ✅ PANEL DE NOTIFICACIONES FLOTANTE (fuera del header, no se recorta) -->
+<!-- ✅ PANEL DE NOTIFICACIONES FLOTANTE (fuera del header, no se recorta) -->
 @if (panelNotificacionesAbierto()) {
   <div class="notificaciones-panel-backdrop" (click)="cerrarPanelNotificaciones()"></div>
   <div class="notificaciones-panel-flotante" (click)="$event.stopPropagation()">
     <kiert-notificaciones
       [modoPanel]="true"
-      (cerrarPanel)="cerrarPanelNotificaciones()"
+      (cerrar)="cerrarPanelNotificaciones()"
     ></kiert-notificaciones>
   </div>
+
 }

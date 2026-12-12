@@ -44,7 +44,6 @@ export class NavbarComponent implements OnInit, OnDestroy {
   readonly menuContraido = signal(false);
   readonly mensajesNoLeidos = signal(0);
 
-  // ✅ Estado del panel de notificaciones flotante
   readonly panelNotificacionesAbierto = signal(false);
   readonly notificacionesNoLeidas = signal(0);
 
@@ -52,8 +51,6 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.restaurarEstadoMenu();
-
-    // Refresco de contadores
     this.cargarContadorNotificaciones();
 
     if (this.chatPrivadoHabilitado) {
@@ -90,12 +87,15 @@ export class NavbarComponent implements OnInit, OnDestroy {
   @HostListener('document:click', ['$event'])
   onDocumentClick(ev: MouseEvent): void {
     if (!this.panelNotificacionesAbierto()) return;
-    const t = ev.target as HTMLElement;
-    // Si el clic está dentro del panel o del botón, no cerrar
-    if (
-      t.closest('.notificaciones-panel-flotante') ||
-      t.closest('.btn-notificaciones-trigger')
-    ) return;
+
+    const target = ev.target as HTMLElement | null;
+    if (!target) return;
+
+    const dentroDelPanel = !!target.closest('.notificaciones-panel-flotante');
+    const dentroDelBoton = !!target.closest('.btn-notificaciones-trigger');
+
+    if (dentroDelPanel || dentroDelBoton) return;
+
     this.cerrarPanelNotificaciones();
   }
 
