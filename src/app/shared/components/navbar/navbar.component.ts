@@ -206,6 +206,35 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.router.navigate(['/login']);
   }
 
+  /**
+   * Maneja el clic en el logo KIERT.
+   * Si ya estamos en la página de inicio, fuerza la recarga del componente
+   * de forma segura (sin recargar el navegador para no perder la sesión).
+   */
+  irAlInicio(event: Event): void {
+    event.preventDefault(); // Evita el comportamiento por defecto del enlace
+    this.cerrarMenu();      // Cierra el menú móvil si está abierto
+
+    const rutaActual = this.router.url;
+    
+    // Si ya estamos en inicio (o la raíz)
+    if (rutaActual === '/comunidad' || rutaActual === '/' || rutaActual.startsWith('/comunidad?')) {
+      
+      // 1. Navegamos a una ruta "dummy" (que no existe) en la misma app 
+      // para destruir el componente actual sin salir de Angular.
+      this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
+        
+        // 2. Volvemos a cargar /comunidad. Al hacerlo, Angular 
+        // recreará el componente y hará las peticiones de datos de nuevo.
+        this.router.navigate(['/comunidad']);
+      });
+
+    } else {
+      // Si estamos en otra página, navegamos normal al inicio
+      this.router.navigate(['/comunidad']);
+    }
+  }
+
   private restaurarEstadoMenu(): void {
     const guardado = this.storage.getLocal('kiert-menu-contraido') === 'true';
     this.menuContraido.set(guardado);

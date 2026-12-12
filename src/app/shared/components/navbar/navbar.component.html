@@ -5,7 +5,8 @@
   [class.menu-contraido]="menuContraido()"
 >
   <div class="navbar-mobile-header">
-    <a routerLink="/comunidad" class="navbar-brand" aria-label="Ir a Comunidad" (click)="cerrarMenu()">
+    <!-- ✅ MODIFICADO: Se quitó routerLink y se añadió (click)="irAlInicio($event)" -->
+    <a class="navbar-brand" aria-label="Ir a Comunidad" (click)="irAlInicio($event)" style="cursor: pointer;">
       <span class="brand-prompt">&gt;_</span>
       <span class="brand-name">kiert</span>
     </a>
@@ -26,7 +27,8 @@
 
   <div class="navbar-container">
     <div class="sidebar-header">
-      <a routerLink="/comunidad" class="navbar-brand sidebar-brand" aria-label="Ir a Comunidad" title="KIERT">
+      <!-- ✅ MODIFICADO: Se quitó routerLink y se añadió (click)="irAlInicio($event)" -->
+      <a class="navbar-brand sidebar-brand" aria-label="Ir a Comunidad" title="KIERT" (click)="irAlInicio($event)" style="cursor: pointer;">
         <span class="brand-prompt">&gt;_</span>
         <span class="brand-name">kiert</span>
       </a>
@@ -190,7 +192,6 @@
             <span class="menu-label">Chat Global</span>
           </button>
 
-          <!-- ✅ NOTIFICACIONES: item nativo + badge + estado activo -->
           <button
             type="button"
             class="menu-item menu-button btn-notificaciones-trigger"
@@ -260,8 +261,7 @@
   <button type="button" class="navbar-overlay" aria-label="Cerrar menu" (click)="cerrarMenu()"></button>
 }
 
-<!-- ✅ PANEL DE NOTIFICACIONES FLOTANTE (fuera del header, no se recorta) -->
-<!-- ✅ PANEL DE NOTIFICACIONES FLOTANTE (fuera del header, no se recorta) -->
+<!-- PANEL DE NOTIFICACIONES FLOTANTE -->
 @if (panelNotificacionesAbierto()) {
   <div class="notificaciones-panel-backdrop" (click)="cerrarPanelNotificaciones()"></div>
   <div class="notificaciones-panel-flotante" (click)="$event.stopPropagation()">
@@ -270,5 +270,4 @@
       (cerrar)="cerrarPanelNotificaciones()"
     ></kiert-notificaciones>
   </div>
-
 }
