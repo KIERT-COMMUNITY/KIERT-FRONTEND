@@ -937,14 +937,28 @@ $font-display: 'JetBrains Mono', monospace;
         white-space: nowrap;
         font-family: $font-display;
         text-transform: uppercase;
+        transition: all 0.15s ease;
         &:disabled { opacity: 0.5; cursor: not-allowed; }
         svg { flex-shrink: 0; width: 12px; height: 12px; }
       }
+      
+      // ✅ NUEVO: Botón de Chat (Verde primario)
       .btn-chat-contacto {
         background: $primary;
         color: #0d1117;
         border: 1px solid $primary;
         &:hover:not(:disabled) { background: transparent; color: $primary; }
+      }
+
+      // ✅ NUEVO: Botón de Eliminar (Rojo por defecto y muy visible)
+      .btn-eliminar-contacto {
+        background: $danger; // Rojo por defecto
+        color: white;
+        border: 1px solid $danger;
+        &:hover:not(:disabled) {
+          background: transparent;
+          color: $danger;
+        }
       }
     }
   }

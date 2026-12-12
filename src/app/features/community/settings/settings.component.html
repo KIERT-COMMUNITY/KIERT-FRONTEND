@@ -764,7 +764,8 @@
                       </button>
                     }
 
-                    <button class="btn-rechazar-solicitud"
+                    <!-- ✅ CORREGIDO: Usamos la clase .btn-eliminar-contacto para que se vea rojo -->
+                    <button class="btn-eliminar-contacto"
                             (click)="eliminarContacto(c.id, c.nombreUsuario)"
                             [disabled]="contactoProcesando() === c.id">
                       @if (contactoProcesando() === c.id) {
