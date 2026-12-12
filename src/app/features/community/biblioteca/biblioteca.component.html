@@ -140,7 +140,6 @@
   <!-- ============================================================ -->
   <div class="biblioteca-filtros">
 
-    <!-- Tabs: Todos / Recursos / Repositorios -->
     <div class="filtros-tipo-tabs">
       <button
         type="button"
@@ -183,7 +182,6 @@
       </button>
     </div>
 
-    <!-- Búsqueda y acciones go-->
     <div class="filtros-busqueda">
       <div class="buscador">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -245,7 +243,6 @@
       </div>
     </div>
 
-    <!-- Dropdown categoría -->
     <div class="filtros-categorias">
       <label>Categoría:</label>
       <div class="dropdown-categoria" [class.dropdown-categoria--open]="dropdownCategoriaAbierto()">
@@ -351,7 +348,6 @@
       @for (recurso of recursosMostrados(); track recurso.id) {
         <div class="recurso-card" [class.recurso-card--repo]="recurso.esRepositorio">
 
-          <!-- Badge REPO -->
           @if (recurso.esRepositorio) {
             <span class="recurso-card__repo-badge">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="10" height="10">
@@ -361,7 +357,6 @@
             </span>
           }
 
-          <!-- Acciones de usuario -->
           @if (esRecursoDeUsuario(recurso)) {
             <div class="recurso-card__acciones-usuario">
               <button type="button" class="btn-accion btn-editar" (click)="abrirModalEditar(recurso, $event)" title="Editar">
@@ -386,12 +381,10 @@
             </div>
           }
 
-          <!-- Icono -->
           <div class="recurso-card__icono" [style.color]="getColorCategoria(recurso.categoria)">
             <span [innerHTML]="getIconoCategoria(recurso.categoria)"></span>
           </div>
 
-          <!-- Info -->
           <div class="recurso-card__info">
             <div class="recurso-card__header">
               <h3>{{ recurso.titulo }}</h3>
@@ -455,7 +448,6 @@
                 <span>{{ getDominio(recurso.url) }}</span>
               </span>
 
-              <!-- Stats de repo -->
               @if (recurso.esRepositorio) {
                 @if (recurso.repoEstrellas) {
                   <span class="meta-item meta-item--stars">
@@ -481,7 +473,6 @@
             </div>
           </div>
 
-          <!-- Botón abrir -->
           <button type="button" class="recurso-card__btn" (click)="abrirEnlace(recurso.url, recurso.titulo); $event.stopPropagation()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
@@ -494,7 +485,6 @@
       }
     </div>
 
-    <!-- Ver más / volver arriba -->
     <div class="recursos-ver-mas-wrapper">
       @if (recursosOcultos() > 0 || recursosExpandidos()) {
         <button type="button" class="btn-ver-mas-recursos" (click)="toggleRecursos()">
@@ -528,7 +518,7 @@
       <div class="modal" (click)="$event.stopPropagation()">
         <div class="modal__header">
           <h2>{{ modoEdicion() ? 'Editar recurso' : 'Agregar recurso' }}</h2>
-          <button type="button" class="modal__close" (click)="cerrarModal()">
+          <button type="button" class="modal__close" (click)="cerrarModal()" [disabled]="guardandoRecurso()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
               <line x1="18" y1="6" x2="6" y2="18"/>
               <line x1="6" y1="6" x2="18" y2="18"/>
@@ -549,6 +539,7 @@
               (input)="formTitulo.set($any($event.target).value); marcarCambios()"
               placeholder="Ej: Curso de Angular, o facebook/react"
               maxlength="200"
+              [disabled]="guardandoRecurso()"
             />
           </div>
 
@@ -560,6 +551,7 @@
               (input)="onUrlChange($any($event.target).value)"
               placeholder="https://..."
               maxlength="2048"
+              [disabled]="guardandoRecurso()"
             />
             <p class="text-muted">
               Si pegas una URL de <strong>github.com/usuario/repo</strong> se detectará automáticamente como repositorio.
@@ -573,7 +565,8 @@
               (input)="formDescripcion.set($any($event.target).value); marcarCambios()"
               placeholder="Breve descripción del recurso"
               maxlength="1000"
-              rows="3"></textarea>
+              rows="3"
+              [disabled]="guardandoRecurso()"></textarea>
           </div>
 
           <div class="form-row">
@@ -581,7 +574,8 @@
               <label>Categoría</label>
               <select
                 [value]="formCategoria()"
-                (change)="formCategoria.set($any($event.target).value); marcarCambios()">
+                (change)="formCategoria.set($any($event.target).value); marcarCambios()"
+                [disabled]="guardandoRecurso()">
                 <option value="curso">Curso</option>
                 <option value="certificacion">Certificación</option>
                 <option value="video">Video</option>
@@ -601,7 +595,8 @@
               <label>Nivel</label>
               <select
                 [value]="formNivel()"
-                (change)="formNivel.set($any($event.target).value); marcarCambios()">
+                (change)="formNivel.set($any($event.target).value); marcarCambios()"
+                [disabled]="guardandoRecurso()">
                 <option value="">Sin especificar</option>
                 <option value="principiante">Principiante</option>
                 <option value="intermedio">Intermedio</option>
@@ -619,6 +614,7 @@
                 (input)="formSubcategoria.set($any($event.target).value); marcarCambios()"
                 placeholder="Ej: Frontend"
                 maxlength="100"
+                [disabled]="guardandoRecurso()"
               />
             </div>
             <div class="form-group">
@@ -629,6 +625,7 @@
                 (input)="formAutor.set($any($event.target).value); marcarCambios()"
                 placeholder="Ej: Google"
                 maxlength="100"
+                [disabled]="guardandoRecurso()"
               />
             </div>
           </div>
@@ -642,6 +639,7 @@
                 (input)="formPlataforma.set($any($event.target).value); marcarCambios()"
                 placeholder="Ej: GitHub, YouTube"
                 maxlength="100"
+                [disabled]="guardandoRecurso()"
               />
             </div>
             <div class="form-group">
@@ -652,6 +650,7 @@
                 (input)="formDuracion.set($any($event.target).value); marcarCambios()"
                 placeholder="Ej: 20h"
                 maxlength="50"
+                [disabled]="guardandoRecurso()"
               />
             </div>
           </div>
@@ -664,16 +663,17 @@
               (input)="formTags.set($any($event.target).value); marcarCambios()"
               placeholder="Ej: angular, typescript, frontend"
               maxlength="500"
+              [disabled]="guardandoRecurso()"
             />
           </div>
 
-          <!-- Sección Repositorio -->
           <div class="form-group form-check">
             <label>
               <input
                 type="checkbox"
                 [checked]="formEsRepositorio()"
                 (change)="formEsRepositorio.set($any($event.target).checked); marcarCambios()"
+                [disabled]="guardandoRecurso()"
               />
               Es un repositorio de GitHub
             </label>
@@ -689,6 +689,7 @@
                   (input)="formRepoOwner.set($any($event.target).value); marcarCambios()"
                   placeholder="Ej: facebook"
                   maxlength="150"
+                  [disabled]="guardandoRecurso()"
                 />
               </div>
               <div class="form-group">
@@ -699,6 +700,7 @@
                   (input)="formRepoName.set($any($event.target).value); marcarCambios()"
                   placeholder="Ej: react"
                   maxlength="150"
+                  [disabled]="guardandoRecurso()"
                 />
               </div>
             </div>
@@ -712,6 +714,7 @@
                   (input)="formRepoLenguaje.set($any($event.target).value); marcarCambios()"
                   placeholder="Ej: JavaScript"
                   maxlength="50"
+                  [disabled]="guardandoRecurso()"
                 />
               </div>
               <div class="form-group">
@@ -722,6 +725,7 @@
                   (input)="formRepoEstrellas.set($any($event.target).value ? +$any($event.target).value : null); marcarCambios()"
                   placeholder="0"
                   min="0"
+                  [disabled]="guardandoRecurso()"
                 />
               </div>
             </div>
@@ -734,6 +738,7 @@
                 (input)="formRepoForks.set($any($event.target).value ? +$any($event.target).value : null); marcarCambios()"
                 placeholder="0"
                 min="0"
+                [disabled]="guardandoRecurso()"
               />
             </div>
           }
@@ -744,6 +749,7 @@
                 type="checkbox"
                 [checked]="formDestacado()"
                 (change)="formDestacado.set($any($event.target).checked); marcarCambios()"
+                [disabled]="guardandoRecurso()"
               />
               Marcar como destacado
             </label>
@@ -751,9 +757,15 @@
         </div>
 
         <div class="modal__footer">
-          <button type="button" class="btn-cancelar" (click)="cerrarModal()">Cancelar</button>
-          <button type="button" class="btn-guardar" (click)="guardarRecurso()">
-            {{ modoEdicion() ? 'Guardar cambios' : 'Crear recurso' }}
+          <button type="button" class="btn-cancelar" (click)="cerrarModal()" [disabled]="guardandoRecurso()">
+            Cancelar
+          </button>
+          <button type="button" class="btn-guardar" (click)="guardarRecurso()" [disabled]="guardandoRecurso()">
+            @if (guardandoRecurso()) {
+              Guardando...
+            } @else {
+              {{ modoEdicion() ? 'Guardar cambios' : 'Crear recurso' }}
+            }
           </button>
         </div>
       </div>

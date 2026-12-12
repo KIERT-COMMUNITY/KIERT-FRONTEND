@@ -69,7 +69,7 @@ export class PostDetailComponent implements OnInit, OnDestroy {
 
   mostrarMenuOcultar = signal(false);
   revelarSensible = signal(false);
-private readonly SENSIBLE_KEY = 'kiert.revelarSensible';
+  private readonly SENSIBLE_KEY = 'kiert.revelarSensible';
 
   mostrarConfirmEliminarComentario = signal(false);
   comentarioAEliminar = signal<number | null>(null);
@@ -96,7 +96,6 @@ private readonly SENSIBLE_KEY = 'kiert.revelarSensible';
   idiomaSeleccionado = signal<{ [adjuntoId: number]: string }>({});
   subiendoSubtitulo = signal<number | null>(null);
 
-  // ✅ FIX #1: claves de reacciones coherentes con el backend (sin 's' final)
   reacciones = signal({
     likes: 0, loves: 0, haha: 0, wow: 0, sad: 0, angry: 0
   });
@@ -173,53 +172,51 @@ private readonly SENSIBLE_KEY = 'kiert.revelarSensible';
     this.cerrarMenuOcultar();
     this.router.navigate(['/comunidad']);
   }
+
   // ============================================================
-// SENSIBILIDAD
-// ============================================================
+  // SENSIBILIDAD
+  // ============================================================
 
-/** Etiqueta legible del motivo de sensibilidad. */
-getEtiquetaMotivo(): string {
-  const motivo = this.post()?.motivoSensibilidad ?? 'otro';
-  switch (motivo) {
-    case 'nsfw':      return 'Contenido adulto (NSFW)';
-    case 'violencia': return 'Violencia';
-    case 'spoiler':   return 'Spoiler';
-    case 'sangre':    return 'Sangre / gore';
-    default:          return 'Contenido sensible';
+  getEtiquetaMotivo(): string {
+    const motivo = this.post()?.motivoSensibilidad ?? 'otro';
+    switch (motivo) {
+      case 'nsfw':      return 'Contenido adulto (NSFW)';
+      case 'violencia': return 'Violencia';
+      case 'spoiler':   return 'Spoiler';
+      case 'sangre':    return 'Sangre / gore';
+      default:          return 'Contenido sensible';
+    }
   }
-}
 
-/** Usuario pulsa "Ver contenido": revela el post. */
-revelarPostSensible(): void {
-  this.revelarSensible.set(true);
-  const postId = Number(this.id());
-  if (postId) this.marcarRevelado(postId);
-}
+  revelarPostSensible(): void {
+    this.revelarSensible.set(true);
+    const postId = Number(this.id());
+    if (postId) this.marcarRevelado(postId);
+  }
 
-/** Usuario pulsa "No ver": oculta el post y vuelve al feed. */
-ocultarPostSensible(): void {
-  const postId = Number(this.id());
-  if (postId) this.postsOcultos.ocultar(postId, 'sensible');
-  this.router.navigate(['/comunidad']);
-}
+  ocultarPostSensible(): void {
+    const postId = Number(this.id());
+    if (postId) this.postsOcultos.ocultar(postId, 'sensible');
+    this.router.navigate(['/comunidad']);
+  }
 
-private yaRevelado(postId: number): boolean {
-  try {
-    const raw = sessionStorage.getItem(this.SENSIBLE_KEY);
-    if (!raw) return false;
-    const map = JSON.parse(raw) as Record<string, boolean>;
-    return !!map[postId];
-  } catch { return false; }
-}
+  private yaRevelado(postId: number): boolean {
+    try {
+      const raw = sessionStorage.getItem(this.SENSIBLE_KEY);
+      if (!raw) return false;
+      const map = JSON.parse(raw) as Record<string, boolean>;
+      return !!map[postId];
+    } catch { return false; }
+  }
 
-private marcarRevelado(postId: number): void {
-  try {
-    const raw = sessionStorage.getItem(this.SENSIBLE_KEY);
-    const map = raw ? JSON.parse(raw) as Record<string, boolean> : {};
-    map[postId] = true;
-    sessionStorage.setItem(this.SENSIBLE_KEY, JSON.stringify(map));
-  } catch { /* noop */ }
-}
+  private marcarRevelado(postId: number): void {
+    try {
+      const raw = sessionStorage.getItem(this.SENSIBLE_KEY);
+      const map = raw ? JSON.parse(raw) as Record<string, boolean> : {};
+      map[postId] = true;
+      sessionStorage.setItem(this.SENSIBLE_KEY, JSON.stringify(map));
+    } catch { /* noop */ }
+  }
 
   abrirAviso(mensaje: string): void {
     this.mensajeAvisoLogin.set(mensaje);
@@ -274,12 +271,11 @@ private marcarRevelado(postId: number): void {
   getFotoComentario(url: string | null | undefined): string | null { return safeUrl(url); }
   getFotoRespuesta(url: string | null | undefined): string | null { return safeUrl(url); }
 
-cargarPost(postId: number): void {
-  this.cargando.set(true);
-  //  Si ya lo reveló en esta sesión, no volver a preguntar
-  this.revelarSensible.set(this.yaRevelado(postId));
+  cargarPost(postId: number): void {
+    this.cargando.set(true);
+    this.revelarSensible.set(this.yaRevelado(postId));
 
-  this.postService.obtenerPorId(postId)
+    this.postService.obtenerPorId(postId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (data) => {
@@ -311,13 +307,11 @@ cargarPost(postId: number): void {
     this.idiomaSeleccionado.set(idiomas);
   }
 
-  // ✅ FIX #2: normalización robusta de la respuesta + sincroniza totalComentarios
   cargarComentarios(postId: number): void {
     this.comentarioService.listarPorPost(postId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (data: any) => {
-          // Acepta: array directo, { content: [] }, { data: [] }, { comentarios: [] }
           const lista: Comentario[] = Array.isArray(data)
             ? data
             : data?.content ?? data?.data ?? data?.comentarios ?? [];
@@ -334,12 +328,10 @@ cargarPost(postId: number): void {
 
           this.comentarios.set(comentariosConUI);
 
-          // Sincroniza el contador del post con la realidad del backend
           const total = data?.totalElements ?? data?.total ?? lista.length;
           this.post.update(p => p ? { ...p, totalComentarios: total } : p);
         },
         error: (err) => {
-          // ✅ FIX: NO silenciar más el error
           if (isDevMode()) console.error('[cargarComentarios] ERROR:', err);
           this.errorMsg.set('No se pudieron cargar los comentarios');
           this.safeTimeout(() => this.errorMsg.set(null), 4000);
@@ -352,7 +344,6 @@ cargarPost(postId: number): void {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (data: any) => {
-          // ✅ FIX #3: normaliza claves (por si el backend usa 'hahas', 'wows', ...)
           this.reacciones.set({
             likes: data?.likes ?? data?.like ?? 0,
             loves: data?.loves ?? data?.love ?? 0,
@@ -391,7 +382,6 @@ cargarPost(postId: number): void {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (data: any) => {
-          // ✅ FIX #3: normaliza también aquí
           this.reacciones.set({
             likes: data?.likes ?? data?.like ?? 0,
             loves: data?.loves ?? data?.love ?? 0,
@@ -485,6 +475,10 @@ cargarPost(postId: number): void {
   }
 
   enviarComentario(): void {
+    // 🔒 GUARD: bloquea reentrada si ya hay un envío en curso.
+    // Evita que clicks múltiples (o Enter + click) generen N comentarios.
+    if (this.enviandoComentario()) return;
+
     if (!this.authService.isAuthenticated()) {
       this.abrirAviso('Debes registrarte para comentar.');
       return;
@@ -548,6 +542,10 @@ cargarPost(postId: number): void {
   }
 
   enviarRespuesta(comentarioId: number): void {
+    // 🔒 GUARD: si ya hay una respuesta en vuelo, no permitir otra.
+    // (el form de respuesta es compartido, no por comentario)
+    if (this.enviandoRespuesta() !== null) return;
+
     if (!this.authService.isAuthenticated()) {
       this.abrirAviso('Debes registrarte para responder.');
       return;
@@ -631,7 +629,6 @@ cargarPost(postId: number): void {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (data: any) => {
-          // ✅ FIX: normaliza respuesta paginada también
           const lista: any[] = Array.isArray(data)
             ? data
             : data?.content ?? data?.data ?? data?.respuestas ?? [];

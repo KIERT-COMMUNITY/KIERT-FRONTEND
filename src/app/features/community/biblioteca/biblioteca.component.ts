@@ -44,10 +44,6 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
   recursos = signal<RecursoBiblioteca[]>([]);
   categoriaSeleccionada = signal<string>('todas');
   busqueda = signal<string>('');
-
-  // ============================================================
-  // FILTRO TIPO: TODOS / RECURSOS / REPOSITORIOS
-  // ============================================================
   tipoVista = signal<TipoVista>('todos');
 
   cargando = signal(true);
@@ -114,7 +110,6 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
 
   totalCategorias = computed(() => this.categoriasDisponibles().length);
 
-  // Contadores para las tabs
   totalRecursos = computed(() => this.recursos().length);
   totalDeUsuarios = computed(() => this.recursos().filter(r => r.esUsuario).length);
   totalRepositorios = computed(() =>
@@ -125,7 +120,7 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
   );
 
   // ============================================================
-  // DESTACADOS — filtrados también por tipoVista
+  // DESTACADOS
   // ============================================================
   destacadosMostrados = computed(() => {
     let todos = this.recursos().filter(r => r.destacado);
@@ -153,7 +148,7 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
   }
 
   // ============================================================
-  // RECURSOS FILTRADOS (incluye filtro de tipo)
+  // RECURSOS FILTRADOS
   // ============================================================
   recursosExpandidos = signal(false);
   recursosPorPagina = 8;
@@ -164,19 +159,16 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
     const categoria = this.categoriaSeleccionada();
     const query = this.busqueda().toLowerCase().trim();
 
-    // Filtro por tipo
     if (tipo === 'repositorios') {
       resultado = resultado.filter(r => r.esRepositorio === true);
     } else if (tipo === 'recursos') {
       resultado = resultado.filter(r => r.esRepositorio !== true);
     }
 
-    // Filtro por categoría
     if (categoria !== 'todas') {
       resultado = resultado.filter(r => safeClassToken(r.categoria, 'otro') === categoria);
     }
 
-    // Filtro por búsqueda
     if (query) {
       resultado = resultado.filter(r =>
         r.titulo?.toLowerCase().includes(query) ||
@@ -209,19 +201,22 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
     this.recursosExpandidos.update(v => !v);
   }
 
-  // ============================================================
-  // CAMBIAR TIPO DE VISTA
-  // ============================================================
   cambiarTipoVista(tipo: TipoVista): void {
     this.tipoVista.set(tipo);
     this.recursosExpandidos.set(false);
     this.destacadosExpandidos.set(false);
   }
 
+  // ============================================================
+  // MODAL CREAR / EDITAR
+  // ============================================================
   mostrarModal = signal(false);
   modoEdicion = signal(false);
   recursoEditandoId = signal<number | null>(null);
   hayCambiosSinGuardar = signal(false);
+
+  // NUEVO: signal para bloquear doble submit
+  guardandoRecurso = signal(false);
 
   formTitulo = signal('');
   formDescripcion = signal('');
@@ -236,7 +231,6 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
   formDestacado = signal(false);
   formError = signal<string | null>(null);
 
-  // Campos de repositorio en el formulario
   formEsRepositorio = signal(false);
   formRepoOwner = signal('');
   formRepoName = signal('');
@@ -430,7 +424,7 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
   }
 
   // ============================================================
-  // DETECTAR GITHUB EN URL (auto-rellenar campos del repo)
+  // DETECTAR GITHUB EN URL
   // ============================================================
   detectarRepositorioEnUrl(url: string): void {
     if (!url) {
@@ -450,13 +444,12 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
         this.formRepoOwner.set(partes[0]);
         this.formRepoName.set(partes[1].replace(/\.git$/, ''));
         if (!this.formPlataforma()) this.formPlataforma.set('GitHub');
-        // Sugerir título si está vacío
         if (!this.formTitulo()) {
           this.formTitulo.set(`${partes[0]}/${partes[1].replace(/\.git$/, '')}`);
         }
       }
     } catch {
-      // URL inválida, no hacer nada
+      // URL invalida, no hacer nada
     }
   }
 
@@ -508,7 +501,6 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
     this.formTags.set((recurso.tags || []).join(', '));
     this.formDestacado.set(!!recurso.destacado);
 
-    // Repositorio
     this.formEsRepositorio.set(!!recurso.esRepositorio);
     this.formRepoOwner.set(recurso.repoOwner || '');
     this.formRepoName.set(recurso.repoName || '');
@@ -525,6 +517,9 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
   }
 
   cerrarModal(): void {
+    // No cerrar mientras se guarda
+    if (this.guardandoRecurso()) return;
+
     if (this.hayCambiosSinGuardar()) {
       this.mostrarConfirmSalir.set(true);
       return;
@@ -571,6 +566,9 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
   // GUARDAR
   // ============================================================
   guardarRecurso(): void {
+    // GUARD: evita doble submit
+    if (this.guardandoRecurso()) return;
+
     if (!this.estaLogueado) {
       this.mostrarAvisoLogin.set(true);
       return;
@@ -622,18 +620,22 @@ export class BibliotecaComponent implements OnInit, OnDestroy {
   }
 
   private ejecutarGuardado(datos: any): void {
+    this.guardandoRecurso.set(true);
+
     const op$ = (this.modoEdicion() && this.recursoEditandoId() !== null)
       ? this.bibliotecaService.actualizarRecursoUsuario(this.recursoEditandoId()!, datos)
       : this.bibliotecaService.agregarRecursoUsuario(datos);
 
     op$.pipe(takeUntil(this.destroy$)).subscribe({
       next: () => {
+        this.guardandoRecurso.set(false);
         this.hayCambiosSinGuardar.set(false);
         this.mostrarModal.set(false);
         this.limpiarFormulario();
         this.cargarRecursos();
       },
       error: (err) => {
+        this.guardandoRecurso.set(false);
         console.error('Error al guardar - status:', err.status);
 
         if (err.status === 403) {
