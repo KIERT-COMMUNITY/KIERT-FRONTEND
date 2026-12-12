@@ -82,6 +82,7 @@ export class CreatePostComponent implements OnInit, OnDestroy {
   mostrarAvisoLogin = signal(false);
   esAnonimo = signal(false);
   comprimiendo = signal(false);
+  isDragging = false; // ✅ Variable para el Drag & Drop
 
   // SENSIBILIDAD
   esSensible = signal(false);
@@ -159,27 +160,54 @@ export class CreatePostComponent implements OnInit, OnDestroy {
     return 'Documento';
   }
 
+  // ✅ DRAG & DROP HANDLERS
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDragging = true;
+  }
+
+  onDragLeave(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDragging = false;
+  }
+
+  onDrop(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDragging = false;
+
+    if (event.dataTransfer?.files && event.dataTransfer.files.length > 0) {
+      const archivos = Array.from(event.dataTransfer.files);
+      this.procesarArchivosInput(archivos);
+    }
+  }
+
+  // Manejador del input tradicional
   async onArchivosSeleccionados(evento: Event): Promise<void> {
     const input = evento.target as HTMLInputElement | null;
-    if (!input) return;
+    if (!input || !input.files) return;
+    
+    const archivos = Array.from(input.files);
+    await this.procesarArchivosInput(archivos);
+    input.value = ''; // Limpiar input
+  }
 
+  // ✅ LÓGICA COMPARTIDA PARA PROCESAR ARCHIVOS
+  private async procesarArchivosInput(archivos: File[]): Promise<void> {
     if (this.comprimiendo()) return;
 
     if (!this.estaLogueado()) {
       this.mostrarAvisoLogin.set(true);
-      input.value = '';
       return;
     }
 
-    if (!input.files) { input.value = ''; return; }
-
-    const archivos = Array.from(input.files);
     const actuales = this.archivosSeleccionados();
 
     if (actuales.length + archivos.length > this.MAX_ARCHIVOS) {
       this.errorMsg.set(`Maximo ${this.MAX_ARCHIVOS} archivos por publicacion`);
       this.safeTimeout(() => this.errorMsg.set(null), 4000);
-      input.value = '';
       return;
     }
 
@@ -213,7 +241,6 @@ export class CreatePostComponent implements OnInit, OnDestroy {
     if (totalBytes > this.MAX_TOTAL_BYTES) {
       this.errorMsg.set('El total de archivos supera el limite de 100MB');
       this.safeTimeout(() => this.errorMsg.set(null), 4000);
-      input.value = '';
       return;
     }
 
@@ -235,8 +262,6 @@ export class CreatePostComponent implements OnInit, OnDestroy {
         this.comprimiendo.set(false);
       }
     }
-
-    input.value = '';
   }
 
   private async procesarArchivos(archivos: File[]): Promise<File[]> {
@@ -262,10 +287,7 @@ export class CreatePostComponent implements OnInit, OnDestroy {
 
   // ===== PUBLICAR =====
   publicar(): void {
-    // ✅ FIX: GUARDA DE SEGURIDAD CONTRA DOBLE CLIC
-    if (this.publicando()) {
-      return;
-    }
+    if (this.publicando()) return;
 
     if (!this.estaLogueado()) {
       this.mostrarAvisoLogin.set(true);
@@ -280,7 +302,6 @@ export class CreatePostComponent implements OnInit, OnDestroy {
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-
       if (this.categoria.invalid) {
         this.errorMsg.set('La categoria es obligatoria (2-50 caracteres, sin caracteres especiales)');
       } else if (this.titulo.invalid) {
@@ -324,9 +345,6 @@ export class CreatePostComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // ============================================================
-    // FORMDATA
-    // ============================================================
     const formData = new FormData();
     formData.append('titulo', titulo);
     formData.append('categoria', categoria);
@@ -345,10 +363,8 @@ export class CreatePostComponent implements OnInit, OnDestroy {
       formData.append('archivos', archivo);
     });
 
-    // ✅ FIX: Generar una llave única para esta petición
     const idempotencyKey = crypto.randomUUID();
 
-    // ✅ FIX: Enviar la llave al servicio
     this.postService.crear(formData, idempotencyKey)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
@@ -371,7 +387,6 @@ export class CreatePostComponent implements OnInit, OnDestroy {
         error: (error) => {
           if (isDevMode()) console.error('Error al publicar:', error);
 
-          // ✅ FIX: Manejar el error 409 (Conflict) del backend
           if (error.status === 409) {
             this.errorMsg.set('Tu publicación ya está siendo procesada. Por favor, espera.');
             this.publicando.set(false);

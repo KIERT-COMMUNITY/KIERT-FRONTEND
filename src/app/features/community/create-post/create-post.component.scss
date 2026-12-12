@@ -218,8 +218,28 @@ $font-display: 'JetBrains Mono', monospace;
 }
 
 // ============================================================
-// INPUT DE ARCHIVOS
+// INPUT DE ARCHIVOS Y ZONA DE DRAG & DROP
 // ============================================================
+.drop-zone {
+  border: 2px dashed rgba(128, 128, 128, 0.3);
+  border-radius: $radius-sm;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  transition: all 0.2s ease;
+  background: rgba(128, 128, 128, 0.03);
+
+  &.drag-active {
+    border-color: $primary;
+    background: rgba(45, 212, 191, 0.1);
+    box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.2);
+
+    .file-input {
+      border-color: $primary;
+      color: $primary;
+    }
+  }
+}
+
 .file-input {
   display: inline-flex;
   align-items: center;
@@ -233,7 +253,6 @@ $font-display: 'JetBrains Mono', monospace;
   font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
-  align-self: flex-start;
   font-family: $font-display;
   text-transform: uppercase;
 
@@ -461,6 +480,16 @@ $font-display: 'JetBrains Mono', monospace;
     .archivos-lista li {
       background: rgba(0, 0, 0, 0.03);
       border-color: rgba(0, 0, 0, 0.08);
+    }
+
+    .drop-zone {
+      background: rgba(0, 0, 0, 0.02);
+      border-color: rgba(0, 0, 0, 0.1);
+      
+      &.drag-active {
+        background: rgba(45, 212, 191, 0.1);
+        border-color: $primary;
+      }
     }
 
     .file-input {
