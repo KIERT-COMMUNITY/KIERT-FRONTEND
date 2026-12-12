@@ -270,14 +270,14 @@ $accent-safe: var(--tema-accent, #2dd4bf);
 }
 
 // ============================================================
-// MEDIA
+// MEDIA (AQUÍ ESTÁ LA CORRECCIÓN)
 // ============================================================
 .post-card__media {
   position: relative;
   margin: 10px 0;
   border-radius: $radius-sm;
   overflow: hidden;
-  background: rgba(0, 0, 0, 0.3);
+  background: transparent; // ✅ Sin fondo para que no se vea el cuadrado blanco
   border: 1px solid $border-safe;
 }
 
@@ -292,9 +292,11 @@ $accent-safe: var(--tema-accent, #2dd4bf);
 
 .post-card__image {
   width: 100%;
-  max-height: 400px;
-  object-fit: cover;
+  height: auto;          // ✅ La altura se adapta a la proporción
+  max-height: 400px;     // ✅ Límite para que no sea infinita
+  object-fit: contain;   // ✅ Muestra la imagen completa sin recortar
   display: block;
+  background: transparent;
 }
 
 .post-card__video {
@@ -309,9 +311,11 @@ $accent-safe: var(--tema-accent, #2dd4bf);
 
 .post-card__gif {
   width: 100%;
+  height: auto;
   max-height: 400px;
-  object-fit: cover;
+  object-fit: contain;   // ✅ Igual para los GIFs
   display: block;
+  background: transparent;
 }
 
 // ============================================================
