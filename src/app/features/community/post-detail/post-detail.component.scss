@@ -1188,3 +1188,150 @@ $accent-safe: var(--tema-accent, #2dd4bf);
 @media (max-width: 768px) {
   .post-detail-wrapper kiert-aviso-login { margin-bottom: 12px; }
 }
+// ============================================================
+// MODAL CONFIRMAR ELIMINAR
+// ============================================================
+.modal-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+  backdrop-filter: blur(2px);
+}
+
+.modal-confirm {
+  background: $bg-card-safe;
+  border: 1px solid $danger;
+  border-radius: $radius;
+  padding: 1.75rem 1.5rem;
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  color: $text-safe;
+  font-family: $font-display;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    margin-bottom: 1rem;
+    border-radius: $radius;
+    background: rgba($danger, 0.1);
+    border: 1px solid $danger;
+    color: $danger;
+
+    svg { stroke: currentColor; }
+  }
+
+  &__title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: $text-safe;
+    margin: 0 0 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  &__text {
+    font-size: 0.8rem;
+    color: $text-muted-safe;
+    margin: 0 0 1.25rem;
+    line-height: 1.5;
+  }
+
+  &__error {
+    background: rgba($danger, 0.1);
+    border: 1px solid $danger;
+    color: $danger;
+    padding: 0.5rem 0.75rem;
+    border-radius: $radius;
+    font-size: 0.75rem;
+    margin-bottom: 1rem;
+    text-align: left;
+    line-height: 1.4;
+  }
+
+  &__actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  &__btn {
+    flex: 1 1 140px;
+    max-width: 180px;
+    padding: 0.6rem 1rem;
+    border-radius: $radius;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid transparent;
+    font-family: $font-display;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 38px;
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    &--ghost {
+      background: transparent;
+      border-color: $border-safe;
+      color: $text-safe;
+
+      &:hover:not(:disabled) {
+        background: rgba($text-safe, 0.05);
+        border-color: $text-muted-safe;
+      }
+    }
+
+    &--danger {
+      background: $danger;
+      color: #fff;
+      border-color: $danger;
+
+      &:hover:not(:disabled) {
+        background: transparent;
+        color: $danger;
+      }
+    }
+
+    .spinner-small {
+      width: 12px;
+      height: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      display: inline-block;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-confirm {
+    padding: 1.25rem 1rem;
+
+    &__actions {
+      flex-direction: column;
+    }
+
+    &__btn {
+      max-width: none;
+      width: 100%;
+    }
+  }
+}

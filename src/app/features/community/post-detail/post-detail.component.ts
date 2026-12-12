@@ -55,7 +55,6 @@ export class PostDetailComponent implements OnInit, OnDestroy {
     return Number(this.id());
   }
 
-  // ===== CICLO DE VIDA =====
   private readonly destroy$ = new Subject<void>();
   private timeouts = new Set<ReturnType<typeof setTimeout>>();
 
@@ -76,6 +75,8 @@ export class PostDetailComponent implements OnInit, OnDestroy {
   mostrarConfirmEliminarRespuesta = signal(false);
   respuestaAEliminar = signal<{ comentarioId: number; respuestaId: number } | null>(null);
   eliminandoComentario = signal(false);
+  // NUEVO: error específico dentro del modal de eliminación
+  errorEliminacion = signal<string | null>(null);
 
   mostrarAvisoLogin = signal(false);
   mensajeAvisoLogin = signal<string>('Debes registrarte para interactuar con esta publicacion.');
@@ -173,10 +174,6 @@ export class PostDetailComponent implements OnInit, OnDestroy {
     this.router.navigate(['/comunidad']);
   }
 
-  // ============================================================
-  // SENSIBILIDAD
-  // ============================================================
-
   getEtiquetaMotivo(): string {
     const motivo = this.post()?.motivoSensibilidad ?? 'otro';
     switch (motivo) {
@@ -257,11 +254,12 @@ export class PostDetailComponent implements OnInit, OnDestroy {
     return safeClassToken(this.post()?.autor?.marcoId, 'none');
   }
 
+  // FIX: comparación de IDs con Number() para evitar fallos string vs number
   esAutor(autor: Autor | null | undefined): boolean {
-    if (!autor || !autor.id) return false;
+    if (!autor || autor.id === null || autor.id === undefined) return false;
     const usuario = this.authService.usuario();
     if (!usuario?.id) return false;
-    return usuario.id === autor.id;
+    return Number(usuario.id) === Number(autor.id);
   }
 
   getFotoAutor(url: string | null | undefined): string | null { return safeUrl(url); }
@@ -475,8 +473,6 @@ export class PostDetailComponent implements OnInit, OnDestroy {
   }
 
   enviarComentario(): void {
-    // 🔒 GUARD: bloquea reentrada si ya hay un envío en curso.
-    // Evita que clicks múltiples (o Enter + click) generen N comentarios.
     if (this.enviandoComentario()) return;
 
     if (!this.authService.isAuthenticated()) {
@@ -542,8 +538,6 @@ export class PostDetailComponent implements OnInit, OnDestroy {
   }
 
   enviarRespuesta(comentarioId: number): void {
-    // 🔒 GUARD: si ya hay una respuesta en vuelo, no permitir otra.
-    // (el form de respuesta es compartido, no por comentario)
     if (this.enviandoRespuesta() !== null) return;
 
     if (!this.authService.isAuthenticated()) {
@@ -658,12 +652,30 @@ export class PostDetailComponent implements OnInit, OnDestroy {
       });
   }
 
+  // ============================================================
+  // ELIMINAR COMENTARIO (flujo corregido)
+  // ============================================================
+
   abrirConfirmEliminarComentario(comentarioId: number): void {
     if (!this.authService.isAuthenticated()) {
       this.abrirAviso('Debes registrarte para eliminar comentarios.');
       return;
     }
+    // Verificar localmente que sea el autor antes de abrir el modal
+    const comentario = this.comentarios().find(c => c.id === comentarioId);
+    if (!comentario) {
+      this.errorMsg.set('El comentario ya no existe');
+      this.safeTimeout(() => this.errorMsg.set(null), 3000);
+      return;
+    }
+    if (!this.esAutor(comentario.autor)) {
+      this.errorMsg.set('Solo puedes eliminar tus propios comentarios');
+      this.safeTimeout(() => this.errorMsg.set(null), 3000);
+      return;
+    }
+
     this.comentarioAEliminar.set(comentarioId);
+    this.errorEliminacion.set(null);
     this.mostrarConfirmEliminarComentario.set(true);
   }
 
@@ -671,39 +683,87 @@ export class PostDetailComponent implements OnInit, OnDestroy {
     if (this.eliminandoComentario()) return;
     this.mostrarConfirmEliminarComentario.set(false);
     this.comentarioAEliminar.set(null);
+    this.errorEliminacion.set(null);
   }
 
   confirmarEliminarComentario(): void {
+    // Guard de reentrada: evita doble click en "Eliminar"
+    if (this.eliminandoComentario()) return;
+
     const comentarioId = this.comentarioAEliminar();
     if (!comentarioId) return;
 
     this.eliminandoComentario.set(true);
+    this.errorEliminacion.set(null);
+
     this.comentarioService.eliminar(comentarioId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {
+          // Eliminar de la lista local
           this.comentarios.update(lista => lista.filter(c => c.id !== comentarioId));
+          // Decrementar contador del post
           this.post.update(p => p ? { ...p, totalComentarios: Math.max(0, (p.totalComentarios || 0) - 1) } : p);
+          // Cerrar modal y limpiar
           this.eliminandoComentario.set(false);
           this.mostrarConfirmEliminarComentario.set(false);
           this.comentarioAEliminar.set(null);
+          this.errorEliminacion.set(null);
         },
-        error: () => {
+        error: (err) => {
           this.eliminandoComentario.set(false);
-          this.mostrarConfirmEliminarComentario.set(false);
-          this.comentarioAEliminar.set(null);
-          this.errorMsg.set('Error al eliminar comentario');
-          this.safeTimeout(() => this.errorMsg.set(null), 3000);
+
+          if (err.status === 404) {
+            // Ya no existe en el backend: quitarlo igual de la lista local
+            this.comentarios.update(lista => lista.filter(c => c.id !== comentarioId));
+            this.post.update(p => p ? { ...p, totalComentarios: Math.max(0, (p.totalComentarios || 0) - 1) } : p);
+            this.mostrarConfirmEliminarComentario.set(false);
+            this.comentarioAEliminar.set(null);
+            this.errorMsg.set('El comentario ya habia sido eliminado');
+            this.safeTimeout(() => this.errorMsg.set(null), 3000);
+            return;
+          }
+
+          if (err.status === 403) {
+            this.errorEliminacion.set('No tienes permiso para eliminar este comentario');
+            return;
+          }
+
+          // Error genérico (500, red, etc.)
+          const mensaje = err?.error?.error
+            || err?.error?.mensaje
+            || err?.error?.message
+            || 'No se pudo eliminar el comentario. Intenta de nuevo.';
+          this.errorEliminacion.set(String(mensaje));
         }
       });
   }
+
+  // ============================================================
+  // ELIMINAR RESPUESTA (flujo corregido)
+  // ============================================================
 
   abrirConfirmEliminarRespuesta(comentarioId: number, respuestaId: number): void {
     if (!this.authService.isAuthenticated()) {
       this.abrirAviso('Debes registrarte para eliminar respuestas.');
       return;
     }
+    // Verificar localmente que sea el autor
+    const comentario = this.comentarios().find(c => c.id === comentarioId);
+    const respuesta = comentario?.respuestas?.find(r => r.id === respuestaId);
+    if (!respuesta) {
+      this.errorMsg.set('La respuesta ya no existe');
+      this.safeTimeout(() => this.errorMsg.set(null), 3000);
+      return;
+    }
+    if (!this.esAutor(respuesta.autor)) {
+      this.errorMsg.set('Solo puedes eliminar tus propias respuestas');
+      this.safeTimeout(() => this.errorMsg.set(null), 3000);
+      return;
+    }
+
     this.respuestaAEliminar.set({ comentarioId, respuestaId });
+    this.errorEliminacion.set(null);
     this.mostrarConfirmEliminarRespuesta.set(true);
   }
 
@@ -711,13 +771,18 @@ export class PostDetailComponent implements OnInit, OnDestroy {
     if (this.eliminandoComentario()) return;
     this.mostrarConfirmEliminarRespuesta.set(false);
     this.respuestaAEliminar.set(null);
+    this.errorEliminacion.set(null);
   }
 
   confirmarEliminarRespuesta(): void {
+    if (this.eliminandoComentario()) return;
+
     const objetivo = this.respuestaAEliminar();
     if (!objetivo) return;
 
     this.eliminandoComentario.set(true);
+    this.errorEliminacion.set(null);
+
     this.comentarioService.eliminarRespuesta(objetivo.respuestaId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
@@ -737,16 +802,49 @@ export class PostDetailComponent implements OnInit, OnDestroy {
           this.eliminandoComentario.set(false);
           this.mostrarConfirmEliminarRespuesta.set(false);
           this.respuestaAEliminar.set(null);
+          this.errorEliminacion.set(null);
         },
-        error: () => {
+        error: (err) => {
           this.eliminandoComentario.set(false);
-          this.mostrarConfirmEliminarRespuesta.set(false);
-          this.respuestaAEliminar.set(null);
-          this.errorMsg.set('Error al eliminar respuesta');
-          this.safeTimeout(() => this.errorMsg.set(null), 3000);
+
+          if (err.status === 404) {
+            // Ya no existe: quitarlo igual de la lista
+            this.comentarios.update(lista =>
+              lista.map(c => {
+                if (c.id === objetivo.comentarioId && c.respuestas) {
+                  return {
+                    ...c,
+                    respuestas: c.respuestas.filter(r => r.id !== objetivo.respuestaId),
+                    totalRespuestas: Math.max(0, (c.totalRespuestas || 0) - 1)
+                  };
+                }
+                return c;
+              })
+            );
+            this.mostrarConfirmEliminarRespuesta.set(false);
+            this.respuestaAEliminar.set(null);
+            this.errorMsg.set('La respuesta ya habia sido eliminada');
+            this.safeTimeout(() => this.errorMsg.set(null), 3000);
+            return;
+          }
+
+          if (err.status === 403) {
+            this.errorEliminacion.set('No tienes permiso para eliminar esta respuesta');
+            return;
+          }
+
+          const mensaje = err?.error?.error
+            || err?.error?.mensaje
+            || err?.error?.message
+            || 'No se pudo eliminar la respuesta. Intenta de nuevo.';
+          this.errorEliminacion.set(String(mensaje));
         }
       });
   }
+
+  // ============================================================
+  // RESTO DE MÉTODOS (reportes, compartir, adjuntos, etc.)
+  // ============================================================
 
   reportarPost(): void {
     if (!this.authService.isAuthenticated()) {
