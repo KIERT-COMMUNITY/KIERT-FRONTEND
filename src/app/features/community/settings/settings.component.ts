@@ -65,7 +65,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
   private usuarioSeleccionandoTema = false;
 
-  private readonly chatHabilitado = environment.chatPrivadoEnabled ?? false;
+  // ✅ Hacemos pública esta variable para usarla en el HTML
+  public readonly chatHabilitado = environment.chatPrivadoEnabled ?? false;
 
   // ============================================================
   // USUARIO / ESTADO BASE
@@ -463,6 +464,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
       this.abrirAvisoLogin('Debes registrarte para chatear.');
       return;
     }
+
+    // ✅ Verificamos si el chat privado está habilitado antes de navegar
+    if (!this.chatHabilitado) {
+      alert('El chat privado aún no está disponible. Estamos trabajando en ello.');
+      return;
+    }
+
     this.router.navigate(['/chat', usuarioId]);
   }
 
@@ -913,6 +921,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
       this.abrirAvisoLogin('Debes registrarte para enviar mensajes.');
       return;
     }
+    
+    // ✅ Verificamos si el chat privado está habilitado antes de navegar
+    if (!this.chatHabilitado) {
+      alert('El chat privado aún no está disponible. Estamos trabajando en ello.');
+      return;
+    }
+
     if (usuarioId) this.router.navigate(['/chat', usuarioId]);
   }
 
@@ -1141,6 +1156,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
   irChat(): void {
     if (!this.estaLogueado) {
       this.abrirAvisoLogin('Debes registrarte para entrar al chat.');
+      return;
+    }
+    // ✅ Verificamos si el chat privado está habilitado antes de navegar
+    if (!this.chatHabilitado) {
+      alert('El chat privado aún no está disponible. Estamos trabajando en ello.');
       return;
     }
     this.router.navigate(['/chat']);

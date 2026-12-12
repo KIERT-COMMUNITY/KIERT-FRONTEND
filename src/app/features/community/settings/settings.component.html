@@ -79,12 +79,16 @@
         </button>
       </div>
 
-      <button class="nav-btn" (click)="irChat()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
-        </svg>
-        <span>Chat</span>
-      </button>
+      <!-- ✅ OCULTAMOS EL BOTÓN DE CHAT GLOBAL SI NO ESTÁ HABILITADO -->
+      @if (chatHabilitado) {
+        <button class="nav-btn" (click)="irChat()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+          </svg>
+          <span>Chat</span>
+        </button>
+      }
+
       <button class="nav-btn" (click)="irPerfil()">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
@@ -168,10 +172,15 @@
                       Contacto
                     </span>
                     <button class="result-btn view-profile" (click)="verPerfilUsuario(user.id)">Ver perfil</button>
-                    <button class="result-btn send-message" (click)="enviarMensaje(user.id)">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                      Mensaje
-                    </button>
+                    
+                    <!-- ✅ OCULTAMOS EL BOTÓN DE MENSAJE SI NO ESTÁ HABILITADO -->
+                    @if (chatHabilitado) {
+                      <button class="result-btn send-message" (click)="enviarMensaje(user.id)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        Mensaje
+                      </button>
+                    }
+
                   } @else if (yaEnvieSolicitud(user.id)) {
                     <span class="result-badge result-badge--pendiente">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
@@ -742,14 +751,19 @@
                     </span>
                   </div>
                   <div class="contacto-actions">
-                    <button class="btn-chat-contacto"
-                            (click)="irAlChatContacto(c.id)"
-                            title="Enviar mensaje">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-                      </svg>
-                      <span>Chat</span>
-                    </button>
+                    
+                    <!-- ✅ OCULTAMOS EL BOTÓN DE CHAT SI NO ESTÁ HABILITADO -->
+                    @if (chatHabilitado) {
+                      <button class="btn-chat-contacto"
+                              (click)="irAlChatContacto(c.id)"
+                              title="Enviar mensaje">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        </svg>
+                        <span>Chat</span>
+                      </button>
+                    }
+
                     <button class="btn-rechazar-solicitud"
                             (click)="eliminarContacto(c.id, c.nombreUsuario)"
                             [disabled]="contactoProcesando() === c.id">
