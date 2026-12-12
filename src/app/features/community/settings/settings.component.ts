@@ -88,7 +88,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   busquedaBloqueado = signal('');
 
   // ============================================================
-  // SOLICITUDES PENDIENTES (NUEVO)
+  // SOLICITUDES PENDIENTES
   // ============================================================
   solicitudesPendientes = signal<SolicitudContacto[]>([]);
   solicitudesEnviadas = signal<SolicitudContacto[]>([]);
@@ -102,8 +102,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
     const q = this.busquedaSolicitud().toLowerCase().trim();
     const lista = this.solicitudesPendientes();
     if (!q) return lista;
+    // ✅ Cambiado: el DTO ahora usa 'nombreUsuario' en vez de 'emisorNombre'
     return lista.filter(s =>
-      s.emisorNombre?.toLowerCase().includes(q)
+      s.nombreUsuario?.toLowerCase().includes(q)
     );
   });
 
@@ -297,7 +298,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
           this.solicitudesPendientes.set(data || []);
           this.cargandoSolicitudes.set(false);
         },
-        error: () => {
+        error: (err) => {
+          console.error('Error cargando solicitudes:', err);
           this.cargandoSolicitudes.set(false);
         }
       });

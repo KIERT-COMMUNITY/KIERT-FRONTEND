@@ -538,7 +538,7 @@
       </section>
 
       <!-- ============================================================ -->
-      <!-- SOLICITUDES DE CONTACTO (NUEVO) -->
+      <!-- SOLICITUDES DE CONTACTO -->
       <!-- ============================================================ -->
       <section class="settings-section" id="solicitudes">
         <div class="section-header">
@@ -592,14 +592,14 @@
               @for (s of solicitudesFiltradas(); track s.id) {
                 <div class="bloqueado-item solicitud-item">
                   <div class="solicitud-avatar">
-                    @if (s.emisorFotoPerfilUrl) {
-                      <img [src]="s.emisorFotoPerfilUrl" [alt]="s.emisorNombre">
+                    @if (s.fotoPerfilUrl) {
+                      <img [src]="s.fotoPerfilUrl" [alt]="s.nombreUsuario">
                     } @else {
-                      <span class="solicitud-initial">{{ s.emisorNombre.charAt(0).toUpperCase() }}</span>
+                      <span class="solicitud-initial">{{ s.nombreUsuario.charAt(0).toUpperCase() }}</span>
                     }
                   </div>
                   <div class="bloqueado-info">
-                    <span class="bloqueado-name">&#64;{{ s.emisorNombre }}</span>
+                    <span class="bloqueado-name">&#64;{{ s.nombreUsuario }}</span>
                     <span class="bloqueado-motivo">Quiere agregarte como contacto</span>
                     <span class="bloqueado-fecha">Recibida {{ formatearFechaSolicitud(s.fechaSolicitud) }}</span>
                   </div>
