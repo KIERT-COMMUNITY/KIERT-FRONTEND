@@ -83,7 +83,7 @@ export class CreatePostComponent implements OnInit, OnDestroy {
   esAnonimo = signal(false);
   comprimiendo = signal(false);
 
-  // ✅ SENSIBILIDAD
+  //  SENSIBILIDAD
   esSensible = signal(false);
   motivoSensibilidad = signal<MotivoSensibilidad>('otro');
   readonly motivosSensibilidad = MOTIVOS_SENSIBILIDAD;
@@ -164,6 +164,9 @@ export class CreatePostComponent implements OnInit, OnDestroy {
   async onArchivosSeleccionados(evento: Event): Promise<void> {
     const input = evento.target as HTMLInputElement | null;
     if (!input) return;
+
+    // FIX: Evitar doble procesamiento si el usuario hace doble clic en el selector de archivos
+    if (this.comprimiendo()) return;
 
     if (!this.estaLogueado()) {
       this.mostrarAvisoLogin.set(true);
@@ -262,6 +265,12 @@ export class CreatePostComponent implements OnInit, OnDestroy {
 
   // ===== PUBLICAR =====
   publicar(): void {
+    //  FIX: GUARDA DE SEGURIDAD CONTRA DOBLE CLIC (Early Return)
+    // Si ya se está publicando, ignoramos el clic inmediatamente.
+    if (this.publicando()) {
+      return;
+    }
+
     if (!this.estaLogueado()) {
       this.mostrarAvisoLogin.set(true);
       return;
@@ -291,6 +300,7 @@ export class CreatePostComponent implements OnInit, OnDestroy {
       return;
     }
 
+    //  Bloqueamos el botón inmediatamente
     this.publicando.set(true);
     this.errorMsg.set(null);
 
@@ -328,7 +338,7 @@ export class CreatePostComponent implements OnInit, OnDestroy {
     formData.append('descripcion', descripcion);
     formData.append('esAnonimo', String(this.esAnonimo()));
 
-    // ✅ SENSIBILIDAD
+    // SENSIBILIDAD
     const sensible = this.esSensible();
     formData.append('esSensible', String(sensible));
     if (sensible) {
@@ -378,7 +388,7 @@ export class CreatePostComponent implements OnInit, OnDestroy {
           if (mensaje.length > 300) mensaje = mensaje.slice(0, 300) + '...';
 
           this.errorMsg.set(mensaje);
-          this.publicando.set(false);
+          this.publicando.set(false); // ✅ Desbloqueamos en caso de error para que pueda reintentar
           this.safeTimeout(() => this.errorMsg.set(null), 5000);
         },
       });
