@@ -321,6 +321,7 @@ $font-display: 'JetBrains Mono', monospace;
 
   .section-title {
     h2 { font-size: 1rem; font-weight: 800; margin: 0; color: var(--tema-text); letter-spacing: 0.5px; font-family: $font-display; text-transform: uppercase; }
+    h3 { font-size: 0.9rem; font-weight: 700; margin: 0; color: var(--tema-text); font-family: $font-display; text-transform: uppercase; }
     .section-desc { font-size: 0.75rem; color: var(--tema-text-muted); margin: 0.15rem 0 0; font-family: $font-display; }
   }
 
@@ -380,9 +381,6 @@ $font-display: 'JetBrains Mono', monospace;
   }
 }
 
-// ============================================================
-// FOOTER DE INLINE-SELECTOR (acciones al pie del desplegable)
-// ============================================================
 .inline-selector__footer {
   display: flex;
   justify-content: flex-end;
@@ -663,6 +661,29 @@ $font-display: 'JetBrains Mono', monospace;
 .spinner-mini-btn { display: inline-block; width: 12px; height: 12px; border: 2px solid rgba(0,0,0,0.15); border-top-color: #0d1117; border-radius: 50%; animation: spin 0.8s linear infinite; }
 
 // ============================================================
+// BADGES DE ESTADO
+// ============================================================
+.result-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: $radius;
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-family: $font-display;
+
+  svg { flex-shrink: 0; width: 10px; height: 10px; }
+  &--contacto { background: rgba(46,160,67,0.1); color: #2ea043; border: 1px solid rgba(46,160,67,0.4); }
+  &--pendiente { background: rgba(249,202,36,0.1); color: #f9ca24; border: 1px solid rgba(249,202,36,0.4); }
+  &--yo { background: rgba(45,212,191,0.1); color: #2dd4bf; border: 1px solid rgba(45,212,191,0.4); }
+}
+
+// ============================================================
 // FORMULARIO
 // ============================================================
 .edit-form {
@@ -863,6 +884,100 @@ $font-display: 'JetBrains Mono', monospace;
 }
 
 // ============================================================
+// SOLICITUDES DE CONTACTO
+// ============================================================
+.solicitud-item {
+  background: rgba(45, 212, 191, 0.05);
+  border-color: rgba(45, 212, 191, 0.3);
+
+  .solicitud-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: $radius;
+    background: rgba(45, 212, 191, 0.1);
+    border: 1px solid rgba(45, 212, 191, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+
+    img { width: 100%; height: 100%; object-fit: cover; }
+
+    .solicitud-initial {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: $primary;
+      font-family: $font-display;
+    }
+  }
+
+  .solicitud-actions {
+    display: flex;
+    gap: 0.4rem;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.35rem 0.7rem;
+      border-radius: $radius;
+      font-size: 0.65rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: $font-display;
+      text-transform: uppercase;
+      transition: all 0.15s ease;
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      svg {
+        flex-shrink: 0;
+        width: 12px;
+        height: 12px;
+      }
+    }
+
+    .btn-aceptar-solicitud {
+      background: $primary;
+      color: #0d1117;
+      border: 1px solid $primary;
+
+      &:hover:not(:disabled) {
+        background: transparent;
+        color: $primary;
+      }
+
+      .spinner-mini-btn {
+        width: 12px;
+        height: 12px;
+        border: 2px solid rgba(0,0,0,0.15);
+        border-top-color: #0d1117;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+    }
+
+    .btn-rechazar-solicitud {
+      background: transparent;
+      color: #f85149;
+      border: 1px solid rgba(248, 81, 73, 0.4);
+
+      &:hover:not(:disabled) {
+        background: rgba(248, 81, 73, 0.1);
+        border-color: #f85149;
+      }
+    }
+  }
+}
+
+// ============================================================
 // TAMANO DE TEXTO
 // ============================================================
 .fuente-indicator {
@@ -987,29 +1102,6 @@ $font-display: 'JetBrains Mono', monospace;
   .fuente-presets { grid-template-columns: repeat(3, 1fr); }
   .fuente-preset-btn { padding: 0.6rem 0.3rem; &__label { font-size: 0.55rem; } }
   .fuente-actions { flex-direction: column; .fuente-btn { width: 100%; justify-content: center; } }
-}
-
-// ============================================================
-// BADGES DE ESTADO
-// ============================================================
-.result-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 8px;
-  border-radius: $radius;
-  font-size: 0.6rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  white-space: nowrap;
-  flex-shrink: 0;
-  font-family: $font-display;
-
-  svg { flex-shrink: 0; width: 10px; height: 10px; }
-  &--contacto { background: rgba(46,160,67,0.1); color: #2ea043; border: 1px solid rgba(46,160,67,0.4); }
-  &--pendiente { background: rgba(249,202,36,0.1); color: #f9ca24; border: 1px solid rgba(249,202,36,0.4); }
-  &--yo { background: rgba(45,212,191,0.1); color: #2dd4bf; border: 1px solid rgba(45,212,191,0.4); }
 }
 
 // ============================================================
@@ -1327,6 +1419,16 @@ $font-display: 'JetBrains Mono', monospace;
     .bloqueado-info { width: calc(100% - 52px); }
     .btn-desbloquear-item { width: 100%; justify-content: center; margin-top: 0.3rem; }
   }
+
+  .solicitud-item {
+    flex-wrap: wrap;
+    .solicitud-actions {
+      width: 100%;
+      justify-content: flex-start;
+      margin-top: 0.3rem;
+      order: 3;
+    }
+  }
 }
 
 @media (max-width: 480px) {
@@ -1344,6 +1446,13 @@ $font-display: 'JetBrains Mono', monospace;
   }
 
   .settings-section { padding: 1rem 0.9rem 1.2rem; }
+
+  .solicitud-item {
+    .solicitud-actions {
+      flex-direction: column;
+      button { width: 100%; justify-content: center; }
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

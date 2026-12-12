@@ -13,6 +13,7 @@ import { PersonalizacionStore } from '../../../core/services/personalizacion-sto
 import { UserService } from '../../../core/services/user.service';
 import { ChatService } from '../../../core/services/chat.service';
 import { BloqueoService, Bloqueo } from '../../../core/services/bloqueo.service';
+import { SolicitudService, SolicitudContacto } from '../../../core/services/solicitud.service';
 import { ImageSanitizerService } from '../../../core/services/image-sanitizer.service';
 import { PostsOcultosService } from '../../../core/services/posts-ocultos.service';
 import { User } from '../../../core/models/user.model';
@@ -23,12 +24,10 @@ import { KeyboardShortcutsService } from '../../../core/services/keyboard-shortc
 import { AvisoLoginComponent } from '../../../shared/components/aviso-login/aviso-login.component';
 import { PullToRefreshDirective } from '../../../shared/directives/pull-to-refresh.directive';
 
-type SeccionActiva = 'perfil' | 'bloqueados' | 'accesibilidad' | 'cuenta';
+type SeccionActiva = 'perfil' | 'solicitudes' | 'bloqueados' | 'accesibilidad' | 'cuenta';
 type EstadoRelacion = 'DESCONOCIDO' | 'CONTACTO' | 'SOLICITUD_ENVIADA' | 'SOLICITUD_RECIBIDA' | 'YO_MISMO';
 
-/** Maximo de usuarios a los que se consulta la relacion (evita rafagas de peticiones) */
 const MAX_CONSULTAS_RELACION = 5;
-/** Minimo de caracteres para buscar */
 const MIN_CARACTERES_BUSQUEDA = 2;
 
 @Component({
@@ -51,6 +50,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   private userService = inject(UserService);
   private chatService = inject(ChatService);
   private bloqueoService = inject(BloqueoService);
+  private solicitudService = inject(SolicitudService);
   private imageSanitizer = inject(ImageSanitizerService);
   private http = inject(HttpClient);
   private postsOcultos = inject(PostsOcultosService);
@@ -63,7 +63,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
   private usuarioSeleccionandoTema = false;
 
-  /** Si el chat privado esta deshabilitado, no se consulta /contactos (evita 401/403) */
   private readonly chatHabilitado = environment.chatPrivadoEnabled ?? false;
 
   usuario = this.authService.usuario;
@@ -88,6 +87,26 @@ export class SettingsComponent implements OnInit, OnDestroy {
   cargandoBloqueados = signal(false);
   busquedaBloqueado = signal('');
 
+  // ============================================================
+  // SOLICITUDES PENDIENTES (NUEVO)
+  // ============================================================
+  solicitudesPendientes = signal<SolicitudContacto[]>([]);
+  solicitudesEnviadas = signal<SolicitudContacto[]>([]);
+  cargandoSolicitudes = signal(false);
+  solicitudProcesando = signal<number | null>(null);
+  busquedaSolicitud = signal('');
+
+  cantidadSolicitudesPendientes = computed(() => this.solicitudesPendientes().length);
+
+  solicitudesFiltradas = computed(() => {
+    const q = this.busquedaSolicitud().toLowerCase().trim();
+    const lista = this.solicitudesPendientes();
+    if (!q) return lista;
+    return lista.filter(s =>
+      s.emisorNombre?.toLowerCase().includes(q)
+    );
+  });
+
   mostrarAvisoLogin = signal(false);
   mensajeAvisoLogin = signal('Debes registrarte para acceder a los ajustes.');
 
@@ -96,9 +115,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   mostrarModalOcultos = signal(false);
 
-  // ============================================================
-  // POSTS OCULTOS - listado y desbloqueo individual
-  // ============================================================
   cantidadOcultos = computed(() => this.postsOcultos.total());
   postsOcultosLista = computed(() => this.postsOcultos.lista());
 
@@ -126,15 +142,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
     );
   });
 
-  // ============================================================
-  // TOGGLES DE SELECTORES Y SECCIONES DESPLEGABLES
-  // ============================================================
   showThemeSelector = signal(false);
   showFrameSelector = signal(false);
   showBackgroundSelector = signal(false);
   showFontSizeSelector = signal(false);
   showOcultosSelector = signal(false);
   showBloqueadosSelector = signal(false);
+  showSolicitudesSelector = signal(false);
 
   private busquedaSubject = new Subject<string>();
 
@@ -206,6 +220,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.personalizacionStore.cargarMarcos();
     this.personalizacionStore.cargarFondos();
     this.cargarBloqueados();
+    this.cargarSolicitudesPendientes();
 
     const current = this.personalizacionStore.personalizacion();
     if (current) {
@@ -269,6 +284,85 @@ export class SettingsComponent implements OnInit, OnDestroy {
   }
 
   // ============================================================
+  // SOLICITUDES PENDIENTES
+  // ============================================================
+  cargarSolicitudesPendientes(): void {
+    if (!this.estaLogueado) return;
+    this.cargandoSolicitudes.set(true);
+
+    this.solicitudService.listarPendientesRecibidas()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (data) => {
+          this.solicitudesPendientes.set(data || []);
+          this.cargandoSolicitudes.set(false);
+        },
+        error: () => {
+          this.cargandoSolicitudes.set(false);
+        }
+      });
+  }
+
+  toggleSolicitudesSelector(): void {
+    this.showSolicitudesSelector.update(v => !v);
+    this.cerrarOtrosSelectores('solicitudes');
+    if (this.showSolicitudesSelector() && this.solicitudesPendientes().length === 0) {
+      this.cargarSolicitudesPendientes();
+    }
+  }
+
+  aceptarSolicitud(solicitudId: number): void {
+    if (!this.estaLogueado || this.solicitudProcesando()) return;
+    this.solicitudProcesando.set(solicitudId);
+
+    this.solicitudService.aceptar(solicitudId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.solicitudProcesando.set(null);
+          this.solicitudesPendientes.update(list => list.filter(s => s.id !== solicitudId));
+          this.exitoMsg.set('Solicitud aceptada. Ahora son contactos.');
+          setTimeout(() => this.exitoMsg.set(null), 3000);
+        },
+        error: (err) => {
+          this.solicitudProcesando.set(null);
+          this.errorMsg.set(err?.error?.error || err?.error?.mensaje || 'Error al aceptar la solicitud');
+          setTimeout(() => this.errorMsg.set(null), 3000);
+        }
+      });
+  }
+
+  rechazarSolicitud(solicitudId: number): void {
+    if (!this.estaLogueado || this.solicitudProcesando()) return;
+    this.solicitudProcesando.set(solicitudId);
+
+    this.solicitudService.rechazar(solicitudId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.solicitudProcesando.set(null);
+          this.solicitudesPendientes.update(list => list.filter(s => s.id !== solicitudId));
+          this.exitoMsg.set('Solicitud rechazada.');
+          setTimeout(() => this.exitoMsg.set(null), 3000);
+        },
+        error: (err) => {
+          this.solicitudProcesando.set(null);
+          this.errorMsg.set(err?.error?.error || err?.error?.mensaje || 'Error al rechazar la solicitud');
+          setTimeout(() => this.errorMsg.set(null), 3000);
+        }
+      });
+  }
+
+  formatearFechaSolicitud(fecha: string): string {
+    try {
+      const d = new Date(fecha);
+      return d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
+    } catch {
+      return fecha;
+    }
+  }
+
+  // ============================================================
   // POSTS OCULTOS
   // ============================================================
   desbloquearPost(postId: number, titulo?: string): void {
@@ -276,9 +370,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
       this.abrirAvisoLogin('Debes registrarte para gestionar posts ocultos.');
       return;
     }
-
     this.postsOcultos.mostrar(postId);
-
     this.exitoMsg.set(`Post "${titulo || 'sin titulo'}" restaurado en tu feed`);
     setTimeout(() => this.exitoMsg.set(null), 3000);
   }
@@ -314,9 +406,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
     setTimeout(() => this.exitoMsg.set(null), 3000);
   }
 
-  // ============================================================
-  // RESTO DE METODOS
-  // ============================================================
   recargarTodo(): void {
     if (!this.estaLogueado) {
       this.finishRefresh();
@@ -330,6 +419,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.personalizacionStore.cargarMarcos();
     this.personalizacionStore.cargarFondos();
     this.cargarBloqueados();
+    this.cargarSolicitudesPendientes();
 
     const user = this.authService.usuario();
     if (user) {
@@ -452,9 +542,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
   irASeccion(seccion: SeccionActiva): void {
     this.seccionActiva.set(seccion);
 
-    if (seccion === 'bloqueados') {
-      this.cargarBloqueados();
-    }
+    if (seccion === 'bloqueados') this.cargarBloqueados();
+    if (seccion === 'solicitudes') this.cargarSolicitudesPendientes();
 
     setTimeout(() => {
       const element = document.getElementById(seccion);
@@ -574,13 +663,16 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.cerrarOtrosSelectores('bloqueados');
   }
 
-  private cerrarOtrosSelectores(excepto: 'theme' | 'frame' | 'background' | 'fontSize' | 'ocultos' | 'bloqueados'): void {
+  private cerrarOtrosSelectores(
+    excepto: 'theme' | 'frame' | 'background' | 'fontSize' | 'ocultos' | 'bloqueados' | 'solicitudes'
+  ): void {
     if (excepto !== 'theme') this.showThemeSelector.set(false);
     if (excepto !== 'frame') this.showFrameSelector.set(false);
     if (excepto !== 'background') this.showBackgroundSelector.set(false);
     if (excepto !== 'fontSize') this.showFontSizeSelector.set(false);
     if (excepto !== 'ocultos') this.showOcultosSelector.set(false);
     if (excepto !== 'bloqueados') this.showBloqueadosSelector.set(false);
+    if (excepto !== 'solicitudes') this.showSolicitudesSelector.set(false);
   }
 
   seleccionarTamanoFuente(valor: number): void {
