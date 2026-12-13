@@ -47,6 +47,9 @@ export class FeedComponent implements OnInit, OnDestroy {
   tieneIntereses = signal(false);
   verificandoIntereses = signal(true);
 
+  // ===== MENÚ DESPLEGABLE =====
+  menuAbierto = signal(false);
+
   // ===== CONFIRM RESTAURAR OCULTOS =====
   mostrarConfirmRestaurar = signal(false);
 
@@ -153,6 +156,29 @@ export class FeedComponent implements OnInit, OnDestroy {
     this.pullOpacity.set(0);
   }
 
+  // ===== MENÚ =====
+  toggleMenu(): void {
+    this.menuAbierto.update(v => !v);
+  }
+
+  cerrarMenu(): void {
+    this.menuAbierto.set(false);
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.menuAbierto()) return;
+    const target = event.target as HTMLElement;
+    if (!target.closest('.feed-menu')) {
+      this.cerrarMenu();
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.menuAbierto()) this.cerrarMenu();
+  }
+
   // ===== NAVEGACIÓN =====
   irALogin(): void {
     this.mostrarAvisoLogin.set(false);
@@ -193,8 +219,6 @@ export class FeedComponent implements OnInit, OnDestroy {
   private cargarPostsInterno(callbackFinal?: () => void): void {
     // Logueado → feed por intereses (PageResponse → content[])
     // Invitado  → feed normal (Post[])
-    // Ambos normalizados a Observable<Post[]>
-
     const peticion$: Observable<Post[]> = this.estaLogueado
       ? this.postService.feed(0, 50).pipe(
           map((page) => page.content ?? [])

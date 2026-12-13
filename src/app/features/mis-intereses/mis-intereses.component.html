@@ -34,17 +34,68 @@
       }
     </div>
 
-    <!-- Input añadir -->
+    <!-- Input + botón añadir (con dropdown de sugerencias) -->
     <div class="mis-intereses__input-row">
-      <input
-        type="text"
-        class="mis-intereses__input"
-        placeholder="Escribe una categoría (ej: app)"
-        [value]="nuevoInteres()"
-        (input)="nuevoInteres.set($any($event.target).value)"
-        (keydown.enter)="agregar(); $event.preventDefault()"
-        maxlength="50"
-        aria-label="Añadir interés">
+      <div class="mis-intereses__input-wrap" #inputWrap>
+        <input
+          type="text"
+          class="mis-intereses__input"
+          placeholder="Escribe una categoría o selecciona de la lista"
+          [value]="nuevoInteres()"
+          (input)="nuevoInteres.set($any($event.target).value)"
+          (focus)="abrirDropdown()"
+          (keydown.enter)="agregar(); $event.preventDefault()"
+          maxlength="50"
+          aria-label="Añadir interés">
+
+        <!-- Botón para abrir/cerrar dropdown -->
+        <button
+          type="button"
+          class="mis-intereses__dropdown-toggle"
+          [class.active]="dropdownAbierto()"
+          (click)="toggleDropdown()"
+          aria-label="Ver sugerencias"
+          title="Ver sugerencias">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+
+        <!-- Dropdown de sugerencias -->
+        @if (dropdownAbierto()) {
+          <div class="mis-intereses__dropdown" role="listbox">
+            <div class="mis-intereses__dropdown-header">
+              <span>Sugerencias</span>
+              @if (sugerenciasFiltradas().length > 0) {
+                <span class="mis-intereses__dropdown-count">
+                  {{ sugerenciasFiltradas().length }}
+                </span>
+              }
+            </div>
+
+            <div class="mis-intereses__dropdown-list">
+              @for (s of sugerenciasFiltradas(); track s) {
+                <button
+                  type="button"
+                  class="mis-intereses__dropdown-item"
+                  (click)="agregar(s)"
+                  role="option">
+                  <span class="mis-intereses__dropdown-item-text">{{ s }}</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                  </svg>
+                </button>
+              } @empty {
+                <p class="mis-intereses__dropdown-empty">
+                  No hay sugerencias aún. Escribe una y pulsa "Añadir".
+                </p>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
       <button
         type="button"
         class="mis-intereses__btn-add"
@@ -52,23 +103,6 @@
         Añadir
       </button>
     </div>
-
-    <!-- Sugerencias -->
-    @if (sugerenciasFiltradas().length > 0) {
-      <div class="mis-intereses__sugerencias">
-        <p class="mis-intereses__sugerencias-title">Sugerencias:</p>
-        <div class="mis-intereses__sugerencias-chips">
-          @for (s of sugerenciasFiltradas(); track s) {
-            <button
-              type="button"
-              class="chip chip--sugerencia"
-              (click)="agregar(s)">
-              + {{ s }}
-            </button>
-          }
-        </div>
-      </div>
-    }
 
     <!-- Feedback -->
     @if (error()) {

@@ -1,4 +1,6 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  Component, OnInit, OnDestroy, computed, inject, signal, HostListener
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -11,7 +13,7 @@ import { InteresService } from '../../core/services/interes.service';
   templateUrl: './mis-intereses.component.html',
   styleUrl: './mis-intereses.component.scss'
 })
-export class MisInteresesComponent implements OnInit {
+export class MisInteresesComponent implements OnInit, OnDestroy {
   private interesService = inject(InteresService);
   private router = inject(Router);
 
@@ -24,13 +26,16 @@ export class MisInteresesComponent implements OnInit {
   nuevoInteres = signal('');
   sugerencias = signal<string[]>([]);
 
+  // Dropdown de sugerencias
+  dropdownAbierto = signal(false);
+
   sugerenciasFiltradas = computed(() => {
     const q = this.nuevoInteres().trim().toLowerCase();
     const yaTiene = new Set(this.chips());
     return this.sugerencias()
       .filter(s => !yaTiene.has(s))
       .filter(s => !q || s.includes(q))
-      .slice(0, 10);
+      .slice(0, 50);
   });
 
   ngOnInit(): void {
@@ -50,6 +55,40 @@ export class MisInteresesComponent implements OnInit {
     });
   }
 
+  ngOnDestroy(): void {
+    // Nada especial
+  }
+
+  // ===== DROPDOWN =====
+  toggleDropdown(): void {
+    this.dropdownAbierto.update(v => !v);
+  }
+
+  abrirDropdown(): void {
+    if (this.sugerencias().length > 0) {
+      this.dropdownAbierto.set(true);
+    }
+  }
+
+  cerrarDropdown(): void {
+    this.dropdownAbierto.set(false);
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.dropdownAbierto()) return;
+    const target = event.target as HTMLElement;
+    if (!target.closest('.mis-intereses__input-wrap')) {
+      this.cerrarDropdown();
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.dropdownAbierto()) this.cerrarDropdown();
+  }
+
+  // ===== AGREGAR / QUITAR =====
   agregar(raw?: string): void {
     const valor = (raw ?? this.nuevoInteres()).trim();
     if (!valor) return;
@@ -71,12 +110,14 @@ export class MisInteresesComponent implements OnInit {
     this.chips.update(c => [...c, slug]);
     this.nuevoInteres.set('');
     this.error.set(null);
+    this.cerrarDropdown();
   }
 
   quitar(slug: string): void {
     this.chips.update(c => c.filter(x => x !== slug));
   }
 
+  // ===== GUARDAR =====
   guardar(): void {
     this.guardando.set(true);
     this.error.set(null);
