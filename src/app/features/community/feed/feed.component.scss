@@ -14,7 +14,7 @@ $danger: #f85149;
 $radius: 2px; // Bordes rectos estilo terminal
 
 // ============================================================
-// PULL TO REFRESH (Indicador de recarga)
+// PULL TO REFRESH
 // ============================================================
 .pull-to-refresh {
   display: flex;
@@ -185,6 +185,9 @@ $radius: 2px; // Bordes rectos estilo terminal
       height: 14px;
     }
 
+    // ============================================================
+    // BOTÓN PUBLICAR (cyan)
+    // ============================================================
     &--primary {
       background: $primary;
       color: #0d1117;
@@ -202,6 +205,9 @@ $radius: 2px; // Bordes rectos estilo terminal
       }
     }
 
+    // ============================================================
+    // BOTÓN SECUNDARIO (gris → cyan al hover)
+    // ============================================================
     &--secondary {
       background: transparent;
       color: $text-secondary;
@@ -214,60 +220,6 @@ $radius: 2px; // Bordes rectos estilo terminal
       &:hover {
         border-color: $primary;
         color: $primary;
-      }
-    }
-
-    // ==========================================================
-    // BOTÓN "INTERESES" (rojo al hover, animación de pulso)
-    // ==========================================================
-    &--intereses {
-      background: transparent;
-      color: $text-secondary;
-      border: 1px solid $border;
-      position: relative;
-      overflow: hidden;
-
-      svg {
-        stroke: currentColor;
-        transition: transform 0.4s ease;
-      }
-
-      // Brillo radial que aparece al hover
-      &::before {
-        content: '';
-        position: absolute;
-        inset: -50%;
-        background: radial-gradient(circle at center, rgba($danger, 0.35), transparent 60%);
-        opacity: 0;
-        transition: opacity 0.3s ease;
-        pointer-events: none;
-        z-index: 0;
-      }
-
-      // Contenido por encima del brillo
-      span, svg {
-        position: relative;
-        z-index: 1;
-      }
-
-      &:hover {
-        color: $danger;
-        border-color: $danger;
-        box-shadow: 0 0 12px rgba($danger, 0.35);
-
-        &::before {
-          opacity: 1;
-        }
-
-        // La tuerca gira al hacer hover
-        svg {
-          transform: rotate(180deg);
-          stroke: $danger;
-        }
-      }
-
-      &:active {
-        transform: scale(0.97);
       }
     }
   }
@@ -403,6 +355,140 @@ $radius: 2px; // Bordes rectos estilo terminal
 }
 
 // ============================================================
+// MENÚ DESPLEGABLE (⋯) — CON ESTILO ROJO EN HOVER
+// ============================================================
+.feed-menu {
+  position: relative;
+  flex-shrink: 0;
+
+  // Botón ⋯
+  .btn--menu {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+    background: transparent;
+    color: $text-secondary;
+    border: 1px solid $border;
+    border-radius: $radius;
+    transition: all 0.2s ease;
+    cursor: pointer;
+
+    svg {
+      transition: transform 0.2s ease;
+      stroke: currentColor;
+    }
+
+    &:hover {
+      border-color: $primary;
+      color: $primary;
+    }
+
+    &.active {
+      background: rgba($primary, 0.1);
+      border-color: $primary;
+      color: $primary;
+
+      svg {
+        transform: rotate(90deg);
+      }
+    }
+  }
+
+  // Dropdown
+  &__dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 200px;
+    background: var(--tema-card-bg, #1b232c);
+    border: 1px solid $border;
+    border-radius: $radius;
+    box-shadow:
+      0 8px 24px rgba(0, 0, 0, 0.5),
+      0 2px 8px rgba(0, 0, 0, 0.3);
+    z-index: 100;
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    animation: menu-fade 0.15s ease;
+    transform-origin: top right;
+  }
+
+  // Items del menú — CON HOVER ROJO (como Settings)
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: $radius;
+    color: $text-primary;
+    font-size: 0.8rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+
+    svg {
+      flex-shrink: 0;
+      width: 16px;
+      height: 16px;
+      stroke: $text-secondary;
+      transition: stroke 0.15s ease;
+    }
+
+    span {
+      flex: 1;
+    }
+
+    &:hover {
+      background: rgba($danger, 0.1);
+      border-color: rgba($danger, 0.4);
+      color: $danger;
+
+      svg {
+        stroke: $danger;
+      }
+    }
+
+    &:active {
+      transform: scale(0.98);
+    }
+
+    // Variante especial: "Intereses" con brillo rojo
+    &--danger {
+      &:hover {
+        background: rgba($danger, 0.15);
+        border-color: $danger;
+        color: $danger;
+        box-shadow: 0 0 8px rgba($danger, 0.3);
+
+        svg {
+          stroke: $danger;
+        }
+      }
+    }
+  }
+}
+
+@keyframes menu-fade {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+// ============================================================
 // RESPONSIVE
 // ============================================================
 @media (max-width: 768px) {
@@ -459,6 +545,21 @@ $radius: 2px; // Bordes rectos estilo terminal
   .feed-estado {
     padding: 24px 12px;
     min-height: 120px;
+  }
+
+  .feed-menu {
+    width: 100%;
+
+    .btn--menu {
+      width: 100%;
+      height: 40px;
+    }
+
+    &__dropdown {
+      right: 0;
+      left: 0;
+      min-width: 100%;
+    }
   }
 }
 

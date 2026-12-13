@@ -19,31 +19,19 @@ export class PostService {
   }
 
   // ============================================================
-  // FEED POR INTERESES (NUEVO)
+  // FEED POR INTERESES (CORREGIDO: devuelve Post[])
   // ============================================================
   /**
    * Feed ordenado por afinidad a los intereses del usuario logueado.
    * GET /publicaciones/feed?page=0&size=20
-   * Devuelve un PageResponse con content[] + metadatos.
+   * El backend devuelve un array plano de Post.
    */
-  feed(page = 0, size = 20): Observable<{
-    content: Post[];
-    totalElements: number;
-    totalPages: number;
-    number: number;
-    size: number;
-  }> {
+  feed(page = 0, size = 20): Observable<Post[]> {
     const params = new HttpParams()
       .set('page', page)
       .set('size', size);
 
-    return this.http.get<{
-      content: Post[];
-      totalElements: number;
-      totalPages: number;
-      number: number;
-      size: number;
-    }>(`${this.baseUrl}/feed`, { params });
+    return this.http.get<Post[]>(`${this.baseUrl}/feed`, { params });
   }
 
   // ============================================================

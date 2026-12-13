@@ -4,7 +4,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { Subject, takeUntil, map, Observable } from 'rxjs';
+import { Subject, takeUntil, Observable } from 'rxjs';
 
 import { PostService } from '../../../core/services/post.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -217,12 +217,10 @@ export class FeedComponent implements OnInit, OnDestroy {
   }
 
   private cargarPostsInterno(callbackFinal?: () => void): void {
-    // Logueado → feed por intereses (PageResponse → content[])
+    // Logueado → feed por intereses (Post[])
     // Invitado  → feed normal (Post[])
     const peticion$: Observable<Post[]> = this.estaLogueado
-      ? this.postService.feed(0, 50).pipe(
-          map((page) => page.content ?? [])
-        )
+      ? this.postService.feed(0, 50)
       : this.postService.listar();
 
     peticion$
@@ -234,7 +232,7 @@ export class FeedComponent implements OnInit, OnDestroy {
           callbackFinal?.();
         },
         error: (error: unknown) => {
-          if (isDevMode()) console.error('FeedComponent: Error al cargar posts:', error);
+          if (isDevMode()) console.error('[FEED] Error al cargar posts:', error);
           this.cargando.set(false);
           this.errorMsg.set('Error al cargar las publicaciones');
           this.posts.set([]);
