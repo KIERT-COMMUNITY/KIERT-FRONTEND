@@ -20,8 +20,26 @@ import { ReporteModalComponent } from '../../../shared/components/reporte-modal/
 import { CompartirModalComponent } from '../../../shared/components/compartir-modal/compartir-modal.component';
 import { AvisoLoginComponent } from '../../../shared/components/aviso-login/aviso-login.component';
 import {
-  safeUrl, safeCssGradient, safeClassToken, openExternalSafe
+  safeUrl, safeCssGradient, safeClassToken
 } from '../../../shared/utils/url-sanitizer';
+
+// ============================================================
+// TIPOS AUXILIARES (FUERA de la clase)
+// ============================================================
+interface MultiMediaItem {
+  id: number;
+  tipo: 'imagen' | 'video';
+  url: string | null | undefined;
+  nombre: string;
+  miniaturaUrl?: string | null | undefined;
+  subtitulos?: Subtitulo[];
+}
+
+/** Tipo mínimo que comparten Adjunto y MultiMediaItem para subtítulos */
+interface ConSubtitulos {
+  id: number;
+  subtitulos?: Subtitulo[];
+}
 
 @Component({
   selector: 'kiert-post-detail',
@@ -75,7 +93,6 @@ export class PostDetailComponent implements OnInit, OnDestroy {
   mostrarConfirmEliminarRespuesta = signal(false);
   respuestaAEliminar = signal<{ comentarioId: number; respuestaId: number } | null>(null);
   eliminandoComentario = signal(false);
-  // NUEVO: error específico dentro del modal de eliminación
   errorEliminacion = signal<string | null>(null);
 
   mostrarAvisoLogin = signal(false);
@@ -98,14 +115,20 @@ export class PostDetailComponent implements OnInit, OnDestroy {
   subiendoSubtitulo = signal<number | null>(null);
 
   // ============================================================
-  // CARRUSEL DE IMÁGENES (swipe móvil + flechas PC)
+  // CARRUSEL UNIFICADO (IMÁGENES + VIDEOS)
   // ============================================================
-  indiceImagenActual = signal(0);
+  indiceMediaActual = signal(0);
   private touchStartX = 0;
   private touchStartY = 0;
   private touchDeltaX = 0;
   private touchDeltaY = 0;
-  private readonly SWIPE_THRESHOLD = 50; // px mínimos para considerar swipe
+  private readonly SWIPE_THRESHOLD = 50;
+
+  // Lightbox (visor de imagen flotante)
+  lightboxAbierto = signal(false);
+  lightboxUrl = signal<string | null>(null);
+  lightboxAlt = signal<string>('');
+  indiceLightbox = signal(0);
 
   reacciones = signal({
     likes: 0, loves: 0, haha: 0, wow: 0, sad: 0, angry: 0
@@ -139,6 +162,14 @@ export class PostDetailComponent implements OnInit, OnDestroy {
     safeCssGradient(this.personalizacionStore.fondoGradiente())
   );
 
+  // Listener ESC/flechas para el lightbox (arrow function para conservar `this`)
+  private onKeyDownLightbox = (e: KeyboardEvent) => {
+    if (!this.lightboxAbierto()) return;
+    if (e.key === 'Escape') this.cerrarLightbox();
+    if (e.key === 'ArrowLeft') this.lightboxAnterior();
+    if (e.key === 'ArrowRight') this.lightboxSiguiente();
+  };
+
   ngOnInit(): void {
     this.estaLogueado.set(this.authService.isAuthenticated());
     const postId = Number(this.id());
@@ -151,6 +182,8 @@ export class PostDetailComponent implements OnInit, OnDestroy {
     this.cargarComentarios(postId);
     this.cargarReacciones(postId);
     this.cargarCompartidos(postId);
+
+    document.addEventListener('keydown', this.onKeyDownLightbox);
   }
 
   ngOnDestroy(): void {
@@ -158,6 +191,8 @@ export class PostDetailComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
     this.timeouts.forEach(t => clearTimeout(t));
     this.timeouts.clear();
+    document.removeEventListener('keydown', this.onKeyDownLightbox);
+    document.body.style.overflow = '';
   }
 
   private safeTimeout(fn: () => void, ms: number): void {
@@ -264,7 +299,6 @@ export class PostDetailComponent implements OnInit, OnDestroy {
     return safeClassToken(this.post()?.autor?.marcoId, 'none');
   }
 
-  // FIX: comparación de IDs con Number() para evitar fallos string vs number
   esAutor(autor: Autor | null | undefined): boolean {
     if (!autor || autor.id === null || autor.id === undefined) return false;
     const usuario = this.authService.usuario();
@@ -289,7 +323,7 @@ export class PostDetailComponent implements OnInit, OnDestroy {
         next: (data) => {
           this.post.set(data);
           this.inicializarSubtitulos(data);
-          this.indiceImagenActual.set(0); // reset del carrusel al cargar nuevo post
+          this.indiceMediaActual.set(0);
           this.cargando.set(false);
         },
         error: (error) => {
@@ -664,7 +698,7 @@ export class PostDetailComponent implements OnInit, OnDestroy {
   }
 
   // ============================================================
-  // ELIMINAR COMENTARIO (flujo corregido)
+  // ELIMINAR COMENTARIO
   // ============================================================
 
   abrirConfirmEliminarComentario(comentarioId: number): void {
@@ -672,7 +706,6 @@ export class PostDetailComponent implements OnInit, OnDestroy {
       this.abrirAviso('Debes registrarte para eliminar comentarios.');
       return;
     }
-    // Verificar localmente que sea el autor antes de abrir el modal
     const comentario = this.comentarios().find(c => c.id === comentarioId);
     if (!comentario) {
       this.errorMsg.set('El comentario ya no existe');
@@ -698,7 +731,6 @@ export class PostDetailComponent implements OnInit, OnDestroy {
   }
 
   confirmarEliminarComentario(): void {
-    // Guard de reentrada: evita doble click en "Eliminar"
     if (this.eliminandoComentario()) return;
 
     const comentarioId = this.comentarioAEliminar();
@@ -711,11 +743,8 @@ export class PostDetailComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {
-          // Eliminar de la lista local
           this.comentarios.update(lista => lista.filter(c => c.id !== comentarioId));
-          // Decrementar contador del post
           this.post.update(p => p ? { ...p, totalComentarios: Math.max(0, (p.totalComentarios || 0) - 1) } : p);
-          // Cerrar modal y limpiar
           this.eliminandoComentario.set(false);
           this.mostrarConfirmEliminarComentario.set(false);
           this.comentarioAEliminar.set(null);
@@ -725,7 +754,6 @@ export class PostDetailComponent implements OnInit, OnDestroy {
           this.eliminandoComentario.set(false);
 
           if (err.status === 404) {
-            // Ya no existe en el backend: quitarlo igual de la lista local
             this.comentarios.update(lista => lista.filter(c => c.id !== comentarioId));
             this.post.update(p => p ? { ...p, totalComentarios: Math.max(0, (p.totalComentarios || 0) - 1) } : p);
             this.mostrarConfirmEliminarComentario.set(false);
@@ -740,7 +768,6 @@ export class PostDetailComponent implements OnInit, OnDestroy {
             return;
           }
 
-          // Error genérico (500, red, etc.)
           const mensaje = err?.error?.error
             || err?.error?.mensaje
             || err?.error?.message
@@ -751,7 +778,7 @@ export class PostDetailComponent implements OnInit, OnDestroy {
   }
 
   // ============================================================
-  // ELIMINAR RESPUESTA (flujo corregido)
+  // ELIMINAR RESPUESTA
   // ============================================================
 
   abrirConfirmEliminarRespuesta(comentarioId: number, respuestaId: number): void {
@@ -759,7 +786,6 @@ export class PostDetailComponent implements OnInit, OnDestroy {
       this.abrirAviso('Debes registrarte para eliminar respuestas.');
       return;
     }
-    // Verificar localmente que sea el autor
     const comentario = this.comentarios().find(c => c.id === comentarioId);
     const respuesta = comentario?.respuestas?.find(r => r.id === respuestaId);
     if (!respuesta) {
@@ -819,7 +845,6 @@ export class PostDetailComponent implements OnInit, OnDestroy {
           this.eliminandoComentario.set(false);
 
           if (err.status === 404) {
-            // Ya no existe: quitarlo igual de la lista
             this.comentarios.update(lista =>
               lista.map(c => {
                 if (c.id === objetivo.comentarioId && c.respuestas) {
@@ -854,7 +879,7 @@ export class PostDetailComponent implements OnInit, OnDestroy {
   }
 
   // ============================================================
-  // RESTO DE MÉTODOS (reportes, compartir, adjuntos, etc.)
+  // REPORTES / COMPARTIR
   // ============================================================
 
   reportarPost(): void {
@@ -914,6 +939,10 @@ export class PostDetailComponent implements OnInit, OnDestroy {
     this.cargarCompartidos(Number(this.id()));
   }
 
+  // ============================================================
+  // SUBTÍTULOS
+  // ============================================================
+
   tieneSubtitulos(adjunto: Adjunto): boolean {
     return !!(adjunto.subtitulos && adjunto.subtitulos.length > 0);
   }
@@ -927,11 +956,15 @@ export class PostDetailComponent implements OnInit, OnDestroy {
     this.subtitulosActivos.update(prev => ({ ...prev, [adjuntoId]: true }));
   }
 
-  obtenerSubtituloActivo(adjunto: Adjunto): Subtitulo | undefined {
-    if (!adjunto.subtitulos?.length) return undefined;
-    const idioma = this.idiomaSeleccionado()[adjunto.id];
-    if (idioma) return adjunto.subtitulos.find(s => s.idioma === idioma);
-    return adjunto.subtitulos.find(s => s.porDefecto) || adjunto.subtitulos[0];
+  /**
+   * FIX: acepta tanto Adjunto como MultiMediaItem.
+   * Solo necesita `id` y `subtitulos`, no el objeto completo.
+   */
+  obtenerSubtituloActivo(media: ConSubtitulos): Subtitulo | undefined {
+    if (!media.subtitulos?.length) return undefined;
+    const idioma = this.idiomaSeleccionado()[media.id];
+    if (idioma) return media.subtitulos.find(s => s.idioma === idioma);
+    return media.subtitulos.find(s => s.porDefecto) || media.subtitulos[0];
   }
 
   onSubtituloSeleccionado(event: Event, adjuntoId: number): void {
@@ -1026,6 +1059,10 @@ export class PostDetailComponent implements OnInit, OnDestroy {
     this.router.navigate(['/comunidad']);
   }
 
+  // ============================================================
+  // TIPOS DE ADJUNTO
+  // ============================================================
+
   esImagen(adjunto: Adjunto): boolean {
     if (!adjunto) return false;
     const tipo = adjunto.tipo?.toLowerCase() || '';
@@ -1076,34 +1113,56 @@ export class PostDetailComponent implements OnInit, OnDestroy {
     return 'Archivo';
   }
 
-  abrirImagen(url: string): void {
-    openExternalSafe(safeUrl(url));
-  }
-
   // ============================================================
-  // CARRUSEL DE IMÁGENES (swipe móvil + flechas PC)
+  // MULTIMEDIA (IMÁGENES + VIDEOS) — carrusel unificado
   // ============================================================
 
-  irImagenAnterior(): void {
-    if (this.indiceImagenActual() > 0) {
-      this.indiceImagenActual.update(i => i - 1);
+  obtenerMultimedia(): MultiMediaItem[] {
+    const adjuntos = this.post()?.adjuntos || [];
+    return adjuntos
+      .filter(a => this.esImagen(a) || this.esVideo(a))
+      .map(a => ({
+        id: a.id,
+        tipo: this.esVideo(a) ? 'video' as const : 'imagen' as const,
+        url: a.url,
+        nombre: a.nombre,
+        miniaturaUrl: a.miniaturaUrl,
+        subtitulos: a.subtitulos,
+      }));
+  }
+
+  cantidadMultimedia(): number {
+    return this.obtenerMultimedia().length;
+  }
+
+  tieneMultimedia(): boolean {
+    return this.cantidadMultimedia() > 0;
+  }
+
+  tieneSubtitulosDeVideo(media: ConSubtitulos): boolean {
+    return !!(media.subtitulos && media.subtitulos.length > 0);
+  }
+
+  irMediaAnterior(): void {
+    if (this.indiceMediaActual() > 0) {
+      this.indiceMediaActual.update(i => i - 1);
     }
   }
 
-  irImagenSiguiente(): void {
-    const total = this.cantidadImagenes();
-    if (this.indiceImagenActual() < total - 1) {
-      this.indiceImagenActual.update(i => i + 1);
+  irMediaSiguiente(): void {
+    const total = this.cantidadMultimedia();
+    if (this.indiceMediaActual() < total - 1) {
+      this.indiceMediaActual.update(i => i + 1);
     }
   }
 
-  irAImagen(index: number): void {
-    const total = this.cantidadImagenes();
-    if (index >= 0 && index < total) {
-      this.indiceImagenActual.set(index);
+  irAMedia(index: number): void {
+    if (index >= 0 && index < this.cantidadMultimedia()) {
+      this.indiceMediaActual.set(index);
     }
   }
 
+  // Swipe
   onTouchStart(event: TouchEvent): void {
     if (event.touches.length !== 1) return;
     const t = event.touches[0];
@@ -1123,21 +1182,64 @@ export class PostDetailComponent implements OnInit, OnDestroy {
   onTouchEnd(): void {
     const dx = this.touchDeltaX;
     const dy = this.touchDeltaY;
-
-    // Solo contar como swipe horizontal si el movimiento horizontal
-    // es mayor que el vertical (evita conflictos con scroll)
     if (Math.abs(dx) < this.SWIPE_THRESHOLD) return;
     if (Math.abs(dx) < Math.abs(dy)) return;
-
-    if (dx < 0) {
-      this.irImagenSiguiente(); // swipe a la izquierda → siguiente
-    } else {
-      this.irImagenAnterior();  // swipe a la derecha → anterior
-    }
-
+    if (dx < 0) this.irMediaSiguiente();
+    else this.irMediaAnterior();
     this.touchDeltaX = 0;
     this.touchDeltaY = 0;
   }
+
+  // ============================================================
+  // LIGHTBOX (visor flotante de imágenes — misma página)
+  // ============================================================
+
+  abrirLightbox(url: string, alt: string): void {
+    const imagenes = this.obtenerImagenes();
+    const idx = imagenes.findIndex(img => this.getAdjuntoUrl(img.url) === url);
+    this.indiceLightbox.set(idx >= 0 ? idx : 0);
+    this.lightboxUrl.set(url);
+    this.lightboxAlt.set(alt);
+    this.lightboxAbierto.set(true);
+    document.body.style.overflow = 'hidden';
+  }
+
+  cerrarLightbox(): void {
+    this.lightboxAbierto.set(false);
+    this.lightboxUrl.set(null);
+    this.lightboxAlt.set('');
+    document.body.style.overflow = '';
+  }
+
+  cantidadImagenesLightbox(): number {
+    return this.obtenerImagenes().length;
+  }
+
+  lightboxAnterior(): void {
+    const idx = this.indiceLightbox();
+    if (idx <= 0) return;
+    const imagenes = this.obtenerImagenes();
+    const nueva = idx - 1;
+    this.indiceLightbox.set(nueva);
+    const url = this.getAdjuntoUrl(imagenes[nueva]?.url);
+    if (url) this.lightboxUrl.set(url);
+    this.lightboxAlt.set(imagenes[nueva]?.nombre || '');
+  }
+
+  lightboxSiguiente(): void {
+    const idx = this.indiceLightbox();
+    const imagenes = this.obtenerImagenes();
+    if (idx >= imagenes.length - 1) return;
+    const nueva = idx + 1;
+    this.indiceLightbox.set(nueva);
+    const url = this.getAdjuntoUrl(imagenes[nueva]?.url);
+    if (url) this.lightboxUrl.set(url);
+    this.lightboxAlt.set(imagenes[nueva]?.nombre || '');
+  }
+
+  // ============================================================
+  // ERROR HANDLERS DE MEDIA
+  // ============================================================
 
   onImageError(event: Event): void {
     const target = event.target as HTMLImageElement | HTMLVideoElement;
