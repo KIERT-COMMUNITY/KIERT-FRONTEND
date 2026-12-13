@@ -15,7 +15,7 @@ export const routes: Routes = [
       { path: 'registro', loadComponent: () => import('./features/auth/register/register.component').then(m => m.RegisterComponent) },
       { path: 'recuperar-contrasena', loadComponent: () => import('./features/auth/forgot-password/forgot-password.component').then(m => m.ForgotPasswordComponent) },
 
-      // Ruta pública para procesar el link de invitación (sigue funcionando)
+      // Ruta pública para procesar el link de invitación
       {
         path: 'invitacion/:token',
         loadComponent: () => import('./features/chat/unirse-por-link/unirse-por-link.component').then(m => m.UnirsePorLinkComponent)
@@ -43,6 +43,14 @@ export const routes: Routes = [
       { path: 'comunidad/nueva-publicacion', loadComponent: () => import('./features/community/create-post/create-post.component').then(m => m.CreatePostComponent) },
       { path: 'comunidad/:id', loadComponent: () => import('./features/community/post-detail/post-detail.component').then(m => m.PostDetailComponent) },
       { path: 'mis-publicaciones', loadComponent: () => import('./features/community/mis-publicaciones/mis-publicaciones.component').then(m => m.MisPublicacionesComponent) },
+
+      // ---------- INTERESES (NUEVO) ----------
+      {
+        path: 'mis-intereses',
+        loadComponent: () => import('./features/mis-intereses/mis-intereses.component')
+          .then(m => m.MisInteresesComponent),
+        canActivate: [authGuard]
+      },
 
       // ---------- BIBLIOTECA (pública) ----------
       { path: 'biblioteca', loadComponent: () => import('./features/community/biblioteca/biblioteca.component').then(m => m.BibliotecaComponent) },
@@ -82,15 +90,11 @@ export const routes: Routes = [
       // ---------- CHAT GLOBAL ----------
       { path: 'chat-global', loadComponent: () => import('./features/chat/chat-global/chat-global.component').then(m => m.ChatGlobalComponent) },
 
-      // ---------- CHAT GRUPAL (se mantiene) ----------
+      // ---------- CHAT GRUPAL ----------
       {
         path: 'chat/grupo/:id',
         loadComponent: () => import('./features/chat/grupo-chat/grupo-chat.component').then(m => m.GrupoChatComponent)
       },
-
-      // ❌ CHAT PRIVADO ELIMINADO:
-      // { path: 'chat', ... }
-      // { path: 'chat/:usuarioId', ... }
 
       // ---------- AJUSTES ----------
       { path: 'ajustes', loadComponent: () => import('./features/community/settings/settings.component').then(m => m.SettingsComponent) },

@@ -1,12 +1,15 @@
-// src/app/features/feed/feed.component.ts
-import { Component, OnInit, OnDestroy, signal, computed, inject, isDevMode, HostListener } from '@angular/core';
+// src/app/features/community/feed/feed.component.ts
+import {
+  Component, OnInit, OnDestroy, signal, computed, inject, isDevMode, HostListener
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, takeUntil, map, Observable } from 'rxjs';
 
 import { PostService } from '../../../core/services/post.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { PostsOcultosService } from '../../../core/services/posts-ocultos.service';
+import { InteresService } from '../../../core/services/interes.service';
 import { Post } from '../../../core/models/post.model';
 import { PostCardComponent } from '../../../shared/components/post-card/post-card.component';
 import { AvisoLoginComponent } from '../../../shared/components/aviso-login/aviso-login.component';
@@ -22,6 +25,7 @@ export class FeedComponent implements OnInit, OnDestroy {
   private postService = inject(PostService);
   private authService = inject(AuthService);
   private postsOcultos = inject(PostsOcultosService);
+  private interesService = inject(InteresService);
   private router = inject(Router);
 
   // ===== CICLO DE VIDA =====
@@ -39,6 +43,10 @@ export class FeedComponent implements OnInit, OnDestroy {
   mostrarAvisoLogin = signal(false);
   mensajeAvisoLogin = signal('Debes registrarte para publicar en la comunidad.');
 
+  // ===== INTERESES =====
+  tieneIntereses = signal(false);
+  verificandoIntereses = signal(true);
+
   // ===== CONFIRM RESTAURAR OCULTOS =====
   mostrarConfirmRestaurar = signal(false);
 
@@ -46,7 +54,7 @@ export class FeedComponent implements OnInit, OnDestroy {
   pullDistance = signal(0);
   pullOpacity = signal(0);
   isRefreshing = signal(false);
-  
+
   private startY = 0;
   private isPulling = false;
   private readonly maxPull = 100;
@@ -57,6 +65,23 @@ export class FeedComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    // 1. Verificar intereses (solo logueado)
+    if (this.estaLogueado) {
+      this.interesService.cargar().subscribe({
+        next: (lista) => {
+          this.tieneIntereses.set(lista.length > 0);
+          this.verificandoIntereses.set(false);
+        },
+        error: () => {
+          this.tieneIntereses.set(false);
+          this.verificandoIntereses.set(false);
+        }
+      });
+    } else {
+      this.verificandoIntereses.set(false);
+    }
+
+    // 2. Cargar posts
     this.cargarPosts();
   }
 
@@ -67,7 +92,7 @@ export class FeedComponent implements OnInit, OnDestroy {
     this.timeouts.clear();
   }
 
-  // ===== LOGICA PULL TO REFRESH =====
+  // ===== PULL TO REFRESH =====
   @HostListener('window:touchstart', ['$event'])
   onTouchStart(event: TouchEvent) {
     if (window.scrollY === 0 && !this.isRefreshing() && !this.cargando()) {
@@ -107,26 +132,12 @@ export class FeedComponent implements OnInit, OnDestroy {
 
   private triggerRefresh() {
     this.isRefreshing.set(true);
-    this.pullDistance.set(this.threshold); // Mantener visible
+    this.pullDistance.set(this.threshold);
     this.pullOpacity.set(1);
 
-    // Simulamos un retraso de 1 segundo para que se vea el spinner girando
-    // y luego recargamos los datos reales
     const timeoutId = setTimeout(() => {
       this.timeouts.delete(timeoutId);
-      
-      this.postService.listar()
-        .pipe(takeUntil(this.destroy$))
-        .subscribe({
-          next: (data) => {
-            this.posts.set(Array.isArray(data) ? data : []);
-            this.finishRefresh();
-          },
-          error: () => {
-            this.errorMsg.set('Error al recargar');
-            this.finishRefresh();
-          }
-        });
+      this.cargarPostsInterno(() => this.finishRefresh());
     }, 1000);
 
     this.timeouts.add(timeoutId);
@@ -142,7 +153,7 @@ export class FeedComponent implements OnInit, OnDestroy {
     this.pullOpacity.set(0);
   }
 
-  // ===== NAVEGACION =====
+  // ===== NAVEGACIÓN =====
   irALogin(): void {
     this.mostrarAvisoLogin.set(false);
     this.router.navigate(['/login'], { queryParams: { returnUrl: '/comunidad' } });
@@ -168,23 +179,42 @@ export class FeedComponent implements OnInit, OnDestroy {
     }
   }
 
+  irAMisIntereses(): void {
+    this.router.navigate(['/mis-intereses']);
+  }
+
   // ===== CARGA =====
   cargarPosts(): void {
     this.cargando.set(true);
     this.errorMsg.set(null);
+    this.cargarPostsInterno();
+  }
 
-    this.postService.listar()
+  private cargarPostsInterno(callbackFinal?: () => void): void {
+    // Logueado → feed por intereses (PageResponse → content[])
+    // Invitado  → feed normal (Post[])
+    // Ambos normalizados a Observable<Post[]>
+
+    const peticion$: Observable<Post[]> = this.estaLogueado
+      ? this.postService.feed(0, 50).pipe(
+          map((page) => page.content ?? [])
+        )
+      : this.postService.listar();
+
+    peticion$
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: (data) => {
-          this.posts.set(Array.isArray(data) ? data : []);
+        next: (lista: Post[]) => {
+          this.posts.set(Array.isArray(lista) ? lista : []);
           this.cargando.set(false);
+          callbackFinal?.();
         },
-        error: (error) => {
+        error: (error: unknown) => {
           if (isDevMode()) console.error('FeedComponent: Error al cargar posts:', error);
           this.cargando.set(false);
           this.errorMsg.set('Error al cargar las publicaciones');
           this.posts.set([]);
+          callbackFinal?.();
         }
       });
   }

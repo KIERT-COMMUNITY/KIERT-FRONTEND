@@ -1,4 +1,4 @@
-// src/app/features/feed/feed.component.scss
+// src/app/features/community/feed/feed.component.scss
 
 // ============================================================
 // VARIABLES DEL TEMA
@@ -32,12 +32,12 @@ $radius: 2px; // Bordes rectos estilo terminal
     align-items: center;
     justify-content: center;
     color: $primary;
-    
+
     svg {
       width: 100%;
       height: 100%;
       stroke: currentColor;
-      
+
       &.spinning {
         animation: spin 0.8s linear infinite;
       }
@@ -159,6 +159,7 @@ $radius: 2px; // Bordes rectos estilo terminal
     display: flex;
     gap: 8px;
     align-items: center;
+    flex-wrap: wrap;
   }
 
   .btn {
@@ -175,6 +176,7 @@ $radius: 2px; // Bordes rectos estilo terminal
     font-family: 'JetBrains Mono', monospace;
     text-transform: uppercase;
     border: 1px solid transparent;
+    transition: all 0.2s ease;
 
     svg {
       stroke-width: 2;
@@ -195,6 +197,8 @@ $radius: 2px; // Bordes rectos estilo terminal
       &:hover {
         background: transparent;
         color: $primary;
+        transform: translateY(-1px);
+        box-shadow: 0 3px 8px rgba(45, 212, 191, 0.3);
       }
     }
 
@@ -212,6 +216,60 @@ $radius: 2px; // Bordes rectos estilo terminal
         color: $primary;
       }
     }
+
+    // ==========================================================
+    // BOTÓN "INTERESES" (rojo al hover, animación de pulso)
+    // ==========================================================
+    &--intereses {
+      background: transparent;
+      color: $text-secondary;
+      border: 1px solid $border;
+      position: relative;
+      overflow: hidden;
+
+      svg {
+        stroke: currentColor;
+        transition: transform 0.4s ease;
+      }
+
+      // Brillo radial que aparece al hover
+      &::before {
+        content: '';
+        position: absolute;
+        inset: -50%;
+        background: radial-gradient(circle at center, rgba($danger, 0.35), transparent 60%);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      // Contenido por encima del brillo
+      span, svg {
+        position: relative;
+        z-index: 1;
+      }
+
+      &:hover {
+        color: $danger;
+        border-color: $danger;
+        box-shadow: 0 0 12px rgba($danger, 0.35);
+
+        &::before {
+          opacity: 1;
+        }
+
+        // La tuerca gira al hacer hover
+        svg {
+          transform: rotate(180deg);
+          stroke: $danger;
+        }
+      }
+
+      &:active {
+        transform: scale(0.97);
+      }
+    }
   }
 }
 
@@ -220,6 +278,44 @@ $radius: 2px; // Bordes rectos estilo terminal
   font-size: 0.8rem;
   margin: 4px 0 0;
   font-family: 'JetBrains Mono', monospace;
+}
+
+// ============================================================
+// HINT: "Aún no has elegido intereses"
+// ============================================================
+.feed-intereses-hint {
+  margin-top: 10px;
+  padding: 8px 12px;
+  background: rgba($primary, 0.08);
+  border: 1px solid $primary;
+  border-radius: $radius;
+  color: $text-secondary;
+  font-size: 0.75rem;
+  font-family: 'JetBrains Mono', monospace;
+  line-height: 1.5;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+
+  &__btn {
+    background: none;
+    border: none;
+    color: $primary;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline;
+    margin-left: 4px;
+    font-family: inherit;
+    font-size: inherit;
+    padding: 0;
+    transition: color 0.15s ease;
+
+    &:hover {
+      color: $primary-hover;
+      text-shadow: 0 0 8px rgba(45, 212, 191, 0.5);
+    }
+  }
 }
 
 // ============================================================
@@ -410,9 +506,11 @@ $radius: 2px; // Bordes rectos estilo terminal
     font-family: 'JetBrains Mono', monospace;
     cursor: pointer;
     text-transform: uppercase;
+    transition: all 0.2s ease;
 
     &:hover {
       background: rgba($primary, 0.1);
+      box-shadow: 0 0 10px rgba(45, 212, 191, 0.3);
     }
   }
 }

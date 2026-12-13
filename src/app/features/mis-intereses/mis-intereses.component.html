@@ -1,0 +1,104 @@
+<div class="mis-intereses">
+  <div class="mis-intereses__header">
+    <h1 class="mis-intereses__title">Elige tus intereses</h1>
+    <p class="mis-intereses__hint">
+      Te mostraremos primero las publicaciones de los temas que te interesen.
+      Escribe cualquier categoría: <code>app</code>, <code>juego</code>,
+      <code>fisica</code>, <code>psicologia</code>...
+    </p>
+  </div>
+
+  @if (cargando()) {
+    <div class="mis-intereses__loading">
+      <div class="spinner"></div>
+      <p>Cargando...</p>
+    </div>
+  } @else {
+    <!-- Chips actuales -->
+    <div class="mis-intereses__chips">
+      @for (chip of chips(); track chip) {
+        <span class="chip">
+          {{ chip }}
+          <button
+            type="button"
+            class="chip__x"
+            (click)="quitar(chip)"
+            [attr.aria-label]="'Quitar ' + chip">
+            ×
+          </button>
+        </span>
+      } @empty {
+        <p class="mis-intereses__empty">
+          Aún no has elegido intereses. Añade al menos uno.
+        </p>
+      }
+    </div>
+
+    <!-- Input añadir -->
+    <div class="mis-intereses__input-row">
+      <input
+        type="text"
+        class="mis-intereses__input"
+        placeholder="Escribe una categoría (ej: app)"
+        [value]="nuevoInteres()"
+        (input)="nuevoInteres.set($any($event.target).value)"
+        (keydown.enter)="agregar(); $event.preventDefault()"
+        maxlength="50"
+        aria-label="Añadir interés">
+      <button
+        type="button"
+        class="mis-intereses__btn-add"
+        (click)="agregar()">
+        Añadir
+      </button>
+    </div>
+
+    <!-- Sugerencias -->
+    @if (sugerenciasFiltradas().length > 0) {
+      <div class="mis-intereses__sugerencias">
+        <p class="mis-intereses__sugerencias-title">Sugerencias:</p>
+        <div class="mis-intereses__sugerencias-chips">
+          @for (s of sugerenciasFiltradas(); track s) {
+            <button
+              type="button"
+              class="chip chip--sugerencia"
+              (click)="agregar(s)">
+              + {{ s }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Feedback -->
+    @if (error()) {
+      <div class="mis-intereses__error" role="alert">{{ error() }}</div>
+    }
+    @if (exito()) {
+      <div class="mis-intereses__exito" role="status">
+        ✓ Intereses guardados
+      </div>
+    }
+
+    <!-- Acciones -->
+    <div class="mis-intereses__actions">
+      <button
+        type="button"
+        class="mis-intereses__btn-ghost"
+        (click)="volverAlFeed()">
+        Volver al feed
+      </button>
+      <button
+        type="button"
+        class="mis-intereses__btn-save"
+        [disabled]="guardando() || chips().length === 0"
+        (click)="guardar()">
+        @if (guardando()) {
+          <span class="spinner-small"></span> Guardando...
+        } @else {
+          Guardar intereses
+        }
+      </button>
+    </div>
+  }
+</div>

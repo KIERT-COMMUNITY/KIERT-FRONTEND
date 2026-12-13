@@ -1,6 +1,6 @@
 // src/app/core/services/post.service.ts
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Post, Comentario, Subtitulo } from '../models/post.model';
@@ -11,17 +11,48 @@ export class PostService {
 
   constructor(private http: HttpClient) {}
 
+  // ============================================================
+  // FEED GENERAL
+  // ============================================================
   listar(): Observable<Post[]> {
     return this.http.get<Post[]>(this.baseUrl);
   }
 
+  // ============================================================
+  // FEED POR INTERESES (NUEVO)
+  // ============================================================
+  /**
+   * Feed ordenado por afinidad a los intereses del usuario logueado.
+   * GET /publicaciones/feed?page=0&size=20
+   * Devuelve un PageResponse con content[] + metadatos.
+   */
+  feed(page = 0, size = 20): Observable<{
+    content: Post[];
+    totalElements: number;
+    totalPages: number;
+    number: number;
+    size: number;
+  }> {
+    const params = new HttpParams()
+      .set('page', page)
+      .set('size', size);
+
+    return this.http.get<{
+      content: Post[];
+      totalElements: number;
+      totalPages: number;
+      number: number;
+      size: number;
+    }>(`${this.baseUrl}/feed`, { params });
+  }
+
+  // ============================================================
+  // OBTENER / CREAR / ELIMINAR
+  // ============================================================
   obtenerPorId(id: number): Observable<Post> {
     return this.http.get<Post>(`${this.baseUrl}/${id}`);
   }
 
-  // ============================================================
-  // CREAR POST - Envía FormData con categoría y sensibilidad
-  // ============================================================
   crear(formData: FormData, idempotencyKey?: string): Observable<Post> {
     // 1) Fallback categoría
     const categoria = formData.get('categoria');
@@ -63,7 +94,6 @@ export class PostService {
       });
     }
 
-    // ✅ FIX: Construir los headers e incluir la llave de idempotencia si existe
     let headers = new HttpHeaders();
     if (idempotencyKey) {
       headers = headers.set('X-Idempotency-Key', idempotencyKey);
@@ -76,6 +106,9 @@ export class PostService {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
 
+  // ============================================================
+  // COMENTARIOS
+  // ============================================================
   listarComentarios(postId: number): Observable<Comentario[]> {
     return this.http.get<Comentario[]>(`${this.baseUrl}/${postId}/comentarios`);
   }
@@ -85,7 +118,7 @@ export class PostService {
   }
 
   // ============================================================
-  // SUBTÍTULOS (sin cambios)
+  // SUBTÍTULOS
   // ============================================================
   subirSubtitulo(
     adjuntoId: number,

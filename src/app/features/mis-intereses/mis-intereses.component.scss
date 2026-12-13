@@ -1,0 +1,256 @@
+$danger: #f85149;
+$success: #2ea043;
+$radius: 2px;
+$font-display: 'JetBrains Mono', monospace;
+
+$text-safe: var(--tema-text, #e6edf3);
+$text-muted-safe: var(--tema-text-muted, #8b98a5);
+$bg-card-safe: var(--tema-card-bg, #1b232c);
+$bg-body-safe: var(--tema-bg, #0d1117);
+$border-safe: var(--tema-border, #26313c);
+$accent-safe: var(--tema-accent, #2dd4bf);
+
+.mis-intereses {
+  max-width: 640px;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  background: $bg-card-safe;
+  border: 1px solid $border-safe;
+  border-radius: $radius;
+  color: $text-safe;
+  font-family: $font-display;
+
+  &__header { margin-bottom: 1.5rem; }
+
+  &__title {
+    font-size: 1.3rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    margin: 0 0 0.5rem;
+    letter-spacing: 0.5px;
+  }
+
+  &__hint {
+    font-size: 0.8rem;
+    color: $text-muted-safe;
+    margin: 0;
+    line-height: 1.5;
+
+    code {
+      background: $bg-body-safe;
+      border: 1px solid $border-safe;
+      padding: 1px 6px;
+      border-radius: $radius;
+      color: $accent-safe;
+      font-size: 0.75rem;
+    }
+  }
+
+  &__loading {
+    text-align: center;
+    padding: 1rem;
+    color: $text-muted-safe;
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid $border-safe;
+      border-top-color: $accent-safe;
+      border-radius: 50%;
+      margin: 0 auto 8px;
+      animation: spin 0.8s linear infinite;
+    }
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    min-height: 40px;
+    margin-bottom: 1rem;
+  }
+
+  &__empty {
+    color: $text-muted-safe;
+    font-size: 0.8rem;
+    margin: 0;
+  }
+
+  &__input-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  &__input {
+    flex: 1;
+    padding: 0.5rem 0.75rem;
+    background: $bg-body-safe;
+    border: 1px solid $border-safe;
+    border-radius: $radius;
+    color: $text-safe;
+    font-size: 0.85rem;
+    font-family: $font-display;
+    outline: none;
+
+    &:focus { border-color: $accent-safe; }
+    &::placeholder { color: $text-muted-safe; opacity: 0.6; }
+  }
+
+  &__btn-add {
+    padding: 0.5rem 1rem;
+    background: transparent;
+    color: $accent-safe;
+    border: 1px solid $accent-safe;
+    border-radius: $radius;
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: $font-display;
+
+    &:hover { background: rgba($accent-safe, 0.1); }
+  }
+
+  &__sugerencias { margin-bottom: 1rem; }
+
+  &__sugerencias-title {
+    font-size: 0.7rem;
+    color: $text-muted-safe;
+    margin: 0 0 0.4rem;
+    text-transform: uppercase;
+  }
+
+  &__sugerencias-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  &__error {
+    background: rgba($danger, 0.1);
+    border: 1px solid $danger;
+    color: $danger;
+    padding: 0.5rem 0.75rem;
+    border-radius: $radius;
+    font-size: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  &__exito {
+    background: rgba($success, 0.1);
+    border: 1px solid $success;
+    color: $success;
+    padding: 0.5rem 0.75rem;
+    border-radius: $radius;
+    font-size: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+
+  &__btn-ghost {
+    padding: 0.6rem 1.2rem;
+    background: transparent;
+    color: $text-muted-safe;
+    border: 1px solid $border-safe;
+    border-radius: $radius;
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: $font-display;
+
+    &:hover { border-color: $text-safe; color: $text-safe; }
+  }
+
+  &__btn-save {
+    padding: 0.6rem 1.4rem;
+    background: $accent-safe;
+    color: $bg-body-safe;
+    border: 1px solid $accent-safe;
+    border-radius: $radius;
+    font-weight: 700;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: $font-display;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+
+    &:hover:not(:disabled) { background: transparent; color: $accent-safe; }
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
+  }
+
+  .spinner-small {
+    width: 12px;
+    height: 12px;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    display: inline-block;
+  }
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+// Chips
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 4px 10px;
+  background: rgba($accent-safe, 0.1);
+  border: 1px solid $accent-safe;
+  border-radius: 999px;
+  color: $accent-safe;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-family: $font-display;
+
+  &__x {
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+    margin-left: 2px;
+
+    &:hover { color: $danger; }
+  }
+
+  &--sugerencia {
+    background: transparent;
+    color: $text-muted-safe;
+    border-color: $border-safe;
+    cursor: pointer;
+
+    &:hover {
+      border-color: $accent-safe;
+      color: $accent-safe;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .mis-intereses {
+    margin: 1rem;
+    padding: 1rem;
+
+    &__input-row { flex-direction: column; }
+    &__btn-add { width: 100%; }
+    &__actions { flex-direction: column; }
+    &__btn-ghost,
+    &__btn-save { width: 100%; justify-content: center; }
+  }
+}
