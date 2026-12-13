@@ -1,4 +1,4 @@
-// post-detail.component.scss - ESTILO FORO / TERMINAL (ESTÁTICO)
+// post-detail.component.scss - ESTILO FORO / TERMINAL
 
 // ============================================================
 // VARIABLES
@@ -183,80 +183,6 @@ $accent-safe: var(--tema-accent, #2dd4bf);
     overflow-wrap: anywhere;
   }
 
-  // ============================================================
-  // GALERÍA — ACEPTA CUALQUIER PROPORCIÓN DE IMAGEN
-  // ============================================================
-  &__galeria {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 6px;
-    margin: 1rem 0;
-    border: 1px solid $border-safe;
-
-    &.galeria-multiple {
-      grid-template-columns: repeat(2, 1fr);
-
-      // La primera imagen ocupa todo el ancho
-      .post-detail__imagen:first-child {
-        grid-column: 1 / -1;
-      }
-    }
-  }
-
-  &__imagen {
-    position: relative;
-    cursor: pointer;
-    overflow: hidden;
-    background: $bg-body-safe;
-    border: 1px solid $border-safe;
-
-    // SIN aspect-ratio fijo y SIN object-fit: cover
-    // → la imagen conserva su proporción natural
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 80px;
-    max-height: 80vh;
-
-    img {
-      display: block;
-      width: 100%;
-      height: auto;
-      max-height: 80vh;
-      object-fit: contain; // imagen completa, sin recortes
-      background: $bg-body-safe;
-    }
-
-    // Overlay del icono de lupa
-    &-overlay {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(0, 0, 0, 0.35);
-      color: #fff;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-      pointer-events: none;
-
-      svg {
-        width: 28px;
-        height: 28px;
-        stroke: #fff;
-      }
-    }
-
-    &:hover .post-detail__imagen-overlay {
-      opacity: 1;
-    }
-
-    // En galería múltiple limitamos la altura de las miniaturas
-    .galeria-multiple & img {
-      max-height: 40vh;
-    }
-  }
-
   &__adjuntos {
     margin-top: 1rem;
     padding-top: 1rem;
@@ -304,6 +230,161 @@ $accent-safe: var(--tema-accent, #2dd4bf);
     margin-top: 1rem;
     padding-top: 1rem;
     border-top: 1px solid $border-safe;
+  }
+}
+
+// ============================================================
+// CARRUSEL DE IMÁGENES (swipe móvil + flechas PC)
+// ============================================================
+.post-detail__carrusel {
+  position: relative;
+  width: 100%;
+  margin: 1rem 0;
+  border: 1px solid $border-safe;
+  border-radius: $radius;
+  overflow: hidden;
+  background: $bg-body-safe;
+  touch-action: pan-y; // permite scroll vertical, capturamos el horizontal
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.post-detail__carrusel-track {
+  display: flex;
+  width: 100%;
+  transition: transform 0.35s ease;
+  will-change: transform;
+}
+
+.post-detail__carrusel-slide {
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  min-height: 120px;
+  max-height: 80vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $bg-body-safe;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 80vh;
+    object-fit: contain;
+    pointer-events: none; // evita conflicto con swipe
+    background: $bg-body-safe;
+  }
+}
+
+.post-detail__carrusel-zoom {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: $radius;
+  color: #fff;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  z-index: 2;
+
+  svg { stroke: currentColor; }
+
+  &:hover { background: rgba(0, 0, 0, 0.8); }
+}
+
+.post-detail__carrusel-slide:hover .post-detail__carrusel-zoom {
+  opacity: 1;
+}
+
+// Flechas (visibles en PC)
+.post-detail__carrusel-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: $radius;
+  color: #fff;
+  cursor: pointer;
+  z-index: 3;
+  transition: background 0.2s ease, opacity 0.2s ease;
+
+  svg { stroke: currentColor; }
+
+  &:hover:not(:disabled) { background: rgba(0, 0, 0, 0.85); }
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  &--prev { left: 8px; }
+  &--next { right: 8px; }
+}
+
+// Contador "1/5"
+.post-detail__carrusel-contador {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 10px;
+  background: rgba(0, 0, 0, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: $radius;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-family: $font-display;
+  z-index: 3;
+  pointer-events: none;
+}
+
+// Puntos indicadores
+.post-detail__carrusel-dots {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  padding: 6px 10px;
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 999px;
+  z-index: 3;
+}
+
+.post-detail__carrusel-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.4);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &.active {
+    background: $accent-safe;
+    width: 20px;
+    border-radius: 999px;
+  }
+
+  &:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.7);
   }
 }
 
@@ -988,23 +1069,25 @@ $accent-safe: var(--tema-accent, #2dd4bf);
     padding: 1rem;
 
     &__titulo { font-size: 1.1rem; }
-
-    // Galería múltiple pasa a 1 columna en móvil
-    &__galeria.galeria-multiple {
-      grid-template-columns: 1fr;
-
-      .post-detail__imagen:first-child {
-        grid-column: auto;
-      }
-    }
-
-    &__imagen {
-      max-height: 70vh;
-
-      img { max-height: 70vh; }
-    }
   }
+
   .comentarios { padding: 1rem; }
+
+  // En móvil se ocultan las flechas (se usa swipe)
+  .post-detail__carrusel-nav {
+    display: none;
+  }
+
+  .post-detail__carrusel-slide {
+    max-height: 70vh;
+    img { max-height: 70vh; }
+  }
+
+  .post-detail__carrusel-zoom {
+    opacity: 1; // siempre visible en táctil
+    width: 30px;
+    height: 30px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -1017,12 +1100,6 @@ $accent-safe: var(--tema-accent, #2dd4bf);
     &__desc { font-size: 0.85rem; }
     &__header { flex-direction: column; align-items: flex-start; }
     &__header-right { width: 100%; justify-content: space-between; margin-top: 8px; }
-
-    &__imagen {
-      max-height: 60vh;
-
-      img { max-height: 60vh; }
-    }
   }
 
   .comentarios {
@@ -1071,6 +1148,29 @@ $accent-safe: var(--tema-accent, #2dd4bf);
   .sensible-guard { margin: 1rem; padding: 1.5rem 1rem; &__icon { width: 48px; height: 48px; } &__title { font-size: 1rem; } &__actions { flex-direction: column; } }
   .btn-sensible { max-width: none; width: 100%; }
   .post-detail__sensible-badge { font-size: 0.6rem; padding: 2px 6px; }
+
+  // Carrusel en móvil pequeño
+  .post-detail__carrusel-slide {
+    max-height: 60vh;
+    img { max-height: 60vh; }
+  }
+
+  .post-detail__carrusel-contador {
+    font-size: 0.65rem;
+    padding: 2px 8px;
+  }
+
+  .post-detail__carrusel-dots {
+    bottom: 6px;
+    padding: 4px 8px;
+    gap: 5px;
+  }
+
+  .post-detail__carrusel-dot {
+    width: 7px;
+    height: 7px;
+    &.active { width: 16px; }
+  }
 }
 
 // ============================================================
@@ -1188,6 +1288,7 @@ $accent-safe: var(--tema-accent, #2dd4bf);
 @media (max-width: 768px) {
   .post-detail-wrapper kiert-aviso-login { margin-bottom: 12px; }
 }
+
 // ============================================================
 // MODAL CONFIRMAR ELIMINAR
 // ============================================================

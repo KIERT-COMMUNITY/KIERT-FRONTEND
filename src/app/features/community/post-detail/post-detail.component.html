@@ -80,6 +80,7 @@
             <span>{{ getEtiquetaMotivo() }}</span>
           </div>
         }
+
       <!-- HEADER -->
       <div class="post-detail__header">
         <div class="post-detail__user">
@@ -188,20 +189,74 @@
       <h1 class="post-detail__titulo">{{ postActual.titulo }}</h1>
       <p class="post-detail__desc">{{ postActual.descripcion }}</p>
 
+      <!-- ============================================================ -->
+      <!-- CARRUSEL DE IMÁGENES (swipe móvil + flechas PC)              -->
+      <!-- ============================================================ -->
       @if (tieneImagenes()) {
-        <div class="post-detail__galeria" [class.galeria-multiple]="cantidadImagenes() > 1">
-          @for (img of obtenerImagenes(); track img.id) {
-            @if (getAdjuntoUrl(img.url); as url) {
-              <div class="post-detail__imagen" (click)="abrirImagen(url)">
-                <img [src]="url" [alt]="img.nombre" loading="lazy" (error)="onImageError($event)">
-                <div class="post-detail__imagen-overlay">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <circle cx="11" cy="11" r="8"/>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                  </svg>
+        <div class="post-detail__carrusel"
+             (touchstart)="onTouchStart($event)"
+             (touchmove)="onTouchMove($event)"
+             (touchend)="onTouchEnd()">
+
+          <div class="post-detail__carrusel-track"
+               [style.transform]="'translateX(-' + (indiceImagenActual() * 100) + '%)'">
+            @for (img of obtenerImagenes(); track img.id) {
+              @if (getAdjuntoUrl(img.url); as url) {
+                <div class="post-detail__carrusel-slide">
+                  <img [src]="url" [alt]="img.nombre" loading="lazy" (error)="onImageError($event)">
+                  <button type="button"
+                          class="post-detail__carrusel-zoom"
+                          (click)="abrirImagen(url)"
+                          title="Ver imagen completa"
+                          aria-label="Ver imagen completa">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <circle cx="11" cy="11" r="8"/>
+                      <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                      <line x1="11" y1="8" x2="11" y2="14"/>
+                      <line x1="8" y1="11" x2="14" y2="11"/>
+                    </svg>
+                  </button>
                 </div>
-              </div>
+              }
             }
+          </div>
+
+          @if (cantidadImagenes() > 1) {
+            <button type="button"
+                    class="post-detail__carrusel-nav post-detail__carrusel-nav--prev"
+                    [disabled]="indiceImagenActual() === 0"
+                    (click)="irImagenAnterior()"
+                    aria-label="Imagen anterior">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"/>
+              </svg>
+            </button>
+
+            <button type="button"
+                    class="post-detail__carrusel-nav post-detail__carrusel-nav--next"
+                    [disabled]="indiceImagenActual() === cantidadImagenes() - 1"
+                    (click)="irImagenSiguiente()"
+                    aria-label="Imagen siguiente">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+
+            <div class="post-detail__carrusel-contador" aria-live="polite">
+              {{ indiceImagenActual() + 1 }} / {{ cantidadImagenes() }}
+            </div>
+
+            <div class="post-detail__carrusel-dots" role="tablist" aria-label="Seleccionar imagen">
+              @for (img of obtenerImagenes(); track img.id; let i = $index) {
+                <button type="button"
+                        class="post-detail__carrusel-dot"
+                        [class.active]="i === indiceImagenActual()"
+                        (click)="irAImagen(i)"
+                        [attr.aria-label]="'Ir a imagen ' + (i + 1)"
+                        [attr.aria-selected]="i === indiceImagenActual()">
+                </button>
+              }
+            </div>
           }
         </div>
       }
@@ -403,7 +458,7 @@
               <circle cx="12" cy="12" r="11" fill="url(#wowGradient)"/>
               <circle cx="8.5" cy="10" r="1.5" fill="#1f2937"/>
               <circle cx="15.5" cy="10" r="1.5" fill="#1f2937"/>
-              <ellipse cx="12" cy="15.5" rx="2.5" ry="3" fill="#1f2937"/>
+              <ellipse cx="12" cy="16" rx="2.5" ry="2" fill="#1f2937"/>
             </svg>
             <span class="reaction-count">{{ reacciones().wow }}</span>
           </button>
@@ -424,8 +479,7 @@
               <circle cx="12" cy="12" r="11" fill="url(#sadGradient)"/>
               <circle cx="8.5" cy="10" r="1.3" fill="#1f2937"/>
               <circle cx="15.5" cy="10" r="1.3" fill="#1f2937"/>
-              <path d="M7.5 17c1-1.5 2.5-2.5 4.5-2.5s3.5 1 4.5 2.5" stroke="#1f2937" stroke-width="1.8" stroke-linecap="round" fill="none"/>
-              <path d="M18 5.5c-1 0-1.5 1-1.5 2s.5 2 1.5 2 1.5-1 1.5-2-.5-2-1.5-2z" fill="#60a5fa"/>
+              <path d="M7 17c1-2 3-3 5-3s4 1 5 3" stroke="#1f2937" stroke-width="1.8" stroke-linecap="round" fill="none"/>
             </svg>
             <span class="reaction-count">{{ reacciones().sad }}</span>
           </button>
@@ -444,17 +498,20 @@
                 </linearGradient>
               </defs>
               <circle cx="12" cy="12" r="11" fill="url(#angryGradient)"/>
-              <circle cx="8.5" cy="10.5" r="1.3" fill="#1f2937"/>
-              <circle cx="15.5" cy="10.5" r="1.3" fill="#1f2937"/>
-              <path d="M6.5 7.5l3 1.5" stroke="#1f2937" stroke-width="1.5" stroke-linecap="round"/>
-              <path d="M17.5 7.5l-3 1.5" stroke="#1f2937" stroke-width="1.5" stroke-linecap="round"/>
-              <path d="M7.5 17c1-1.5 2.5-2.5 4.5-2.5s3.5 1 4.5 2.5" stroke="#1f2937" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+              <circle cx="8.5" cy="10" r="1.3" fill="#1f2937"/>
+              <circle cx="15.5" cy="10" r="1.3" fill="#1f2937"/>
+              <path d="M7 17c1-2 3-3 5-3s4 1 5 3" stroke="#1f2937" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+              <line x1="6" y1="6" x2="10" y2="7" stroke="#1f2937" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="18" y1="6" x2="14" y2="7" stroke="#1f2937" stroke-width="1.5" stroke-linecap="round"/>
             </svg>
             <span class="reaction-count">{{ reacciones().angry }}</span>
           </button>
 
-          <button type="button" class="reaction-btn btn-compartir" (click)="abrirModalCompartir()" title="Compartir publicacion" aria-label="Compartir publicacion">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <button type="button" class="reaction-btn btn-compartir"
+                  (click)="abrirModalCompartir()"
+                  title="Compartir"
+                  aria-label="Compartir">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <circle cx="18" cy="5" r="3"/>
               <circle cx="6" cy="12" r="3"/>
               <circle cx="18" cy="19" r="3"/>
@@ -467,13 +524,13 @@
 
         <div class="post-stats">
           <span class="post-stat">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
             </svg>
             {{ postActual.totalComentarios || 0 }} comentarios
           </span>
           <span class="post-stat">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <circle cx="18" cy="5" r="3"/>
               <circle cx="6" cy="12" r="3"/>
               <circle cx="18" cy="19" r="3"/>
@@ -482,427 +539,355 @@
             </svg>
             {{ totalCompartidos() }} compartidos
           </span>
-          @if (tieneAdjuntos()) {
-            <span class="post-stat">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
-                <polyline points="14 2 14 8 20 8"/>
+        </div>
+      </div>
+      </article>
+
+      <!-- ============================================================ -->
+      <!-- SECCIÓN DE COMENTARIOS                                       -->
+      <!-- ============================================================ -->
+      <section class="comentarios">
+        <div class="comentarios__header">
+          <h3>Comentarios</h3>
+          <span class="comentarios__header__count">{{ post()?.totalComentarios || 0 }}</span>
+        </div>
+
+        @if (!estaLogueado()) {
+          <div class="comentarios__form comentarios__form--guest" (click)="abrirAviso('Debes registrarte para comentar.')">
+            <div class="comentarios__input-wrapper">
+              <input type="text" class="comentarios__input" placeholder="Escribe un comentario..." readonly>
+              <button type="button" class="comentarios__btn btn-guest-small">Comentar</button>
+            </div>
+          </div>
+        } @else {
+          <form class="comentarios__form" [formGroup]="formComentario" (ngSubmit)="enviarComentario()">
+            <div class="comentarios__input-wrapper">
+              <input
+                type="text"
+                class="comentarios__input"
+                formControlName="contenido"
+                placeholder="Escribe un comentario..."
+                maxlength="2000"
+                [class.disabled]="enviandoComentario()"
+              >
+              <button
+                type="submit"
+                class="comentarios__btn"
+                [class.disabled]="enviandoComentario() || formComentario.invalid"
+                [disabled]="enviandoComentario() || formComentario.invalid">
+                @if (enviandoComentario()) {
+                  <div class="spinner-small"></div>
+                } @else {
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <line x1="22" y1="2" x2="11" y2="13"/>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                  </svg>
+                }
+              </button>
+            </div>
+          </form>
+        }
+
+        <div class="comentarios__lista">
+          @if (comentarios().length === 0) {
+            <div class="comentarios__empty">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
               </svg>
-              {{ postActual.adjuntos.length }} adjuntos
-            </span>
+              <p>Sin comentarios. Se el primero en comentar.</p>
+            </div>
           }
-        </div>
-      </div>
-    </article>
-  }
-    <section class="comentarios" [ngStyle]="{ background: fondoSeguro() }" style="color: #e6edf3 !important;">
-      <div class="comentarios__header">
-        <h3>Comentarios</h3>
-        <span class="comentarios__count">{{ comentarios().length }}</span>
-      </div>
 
-      @if (estaLogueado()) {
-        <form [formGroup]="formComentario" (ngSubmit)="enviarComentario()" class="comentarios__form">
-          <div class="comentarios__input-wrapper">
-            <input
-              [formControl]="formComentario.controls['contenido']"
-              type="text"
-              placeholder="Escribe un comentario..."
-              class="comentarios__input"
-              maxlength="2000"
-              autocomplete="off"
-              aria-label="Escribe un comentario"
-              (keyup.enter)="enviarComentario()"
-            >
-            <button
-              type="submit"
-              class="comentarios__btn"
-              [disabled]="enviandoComentario() || formComentario.invalid"
-              [attr.aria-busy]="enviandoComentario()"
-              aria-label="Enviar comentario">
-              @if (enviandoComentario()) {
-                <span class="spinner-small" aria-hidden="true"></span>
-              } @else {
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <polyline points="22 2 11 13"/>
-                  <path d="M22 2l-7 20-4-9-9-4 20-7z"/>
-                </svg>
-              }
-            </button>
-          </div>
-        </form>
-      } @else {
-        <div class="comentarios__form comentarios__form--guest"
-             (click)="abrirAviso('Debes registrarte para comentar esta publicacion.')">
-          <div class="comentarios__input-wrapper">
-            <input
-              type="text"
-              placeholder="Inicia sesion para comentar..."
-              class="comentarios__input"
-              readonly
-              aria-label="Inicia sesion para comentar"
-            >
-            <button type="button" class="comentarios__btn btn-guest-small" (click)="abrirAviso('Debes registrarte para comentar esta publicacion.'); $event.stopPropagation()">
-              Registrarse
-            </button>
-          </div>
-        </div>
-      }
-
-      <div class="comentarios__lista">
-        @for (c of comentarios(); track c.id) {
-          <div class="comentario">
-            @if (c.autor && c.autor.id) {
-              <div class="comentario__avatar" [routerLink]="['/usuario', c.autor.id]" (click)="$event.stopPropagation()">
-                @if (getFotoComentario(c.autor.fotoPerfilUrl); as foto) {
-                  <img [src]="foto" [alt]="c.autor.nombreUsuario" loading="lazy" (error)="onAvatarError($event)">
+          @for (comentario of comentarios(); track comentario.id) {
+            <div class="comentario">
+              <div class="comentario__avatar">
+                @if (getFotoComentario(comentario.autor.fotoPerfilUrl); as foto) {
+                  <img [src]="foto" [alt]="comentario.autor.nombreUsuario" class="avatar-comentario-img" (error)="onAvatarError($event)">
                 } @else {
-                  {{ c.autor.nombreUsuario.charAt(0).toUpperCase() }}
+                  {{ comentario.autor.nombreUsuario.charAt(0).toUpperCase() || '?' }}
                 }
               </div>
-            } @else {
-              <div class="comentario__avatar" style="background: linear-gradient(135deg, #4a5568, #2d3748); color: #fff;">
-                ?
-              </div>
-            }
-            <div class="comentario__body">
-              <div class="comentario__header">
-                @if (c.autor && c.autor.id) {
-                  <span class="comentario__autor" [routerLink]="['/usuario', c.autor.id]" (click)="$event.stopPropagation()">
-                    &#64;{{ c.autor.nombreUsuario }}
+
+              <div class="comentario__body">
+                <div class="comentario__header">
+                  <span class="comentario__autor" [routerLink]="['/usuario', comentario.autor.id]">
+                    {{ comentario.autor.nombreUsuario || 'Anonimo' }}
                   </span>
-                } @else {
-                  <span class="comentario__autor" style="opacity:.7;">Anonimo</span>
-                }
-                <span class="comentario__fecha">{{ c.fechaCreacion | date:'dd MMM yyyy' }}</span>
+                  <span class="comentario__fecha">{{ comentario.fechaCreacion | date:'dd MMM, HH:mm' }}</span>
+                </div>
 
-                @if (esAutor(c.autor)) {
-                  <button type="button" class="comentario__eliminar" (click)="abrirConfirmEliminarComentario(c.id)" title="Eliminar comentario" aria-label="Eliminar comentario">
+                <p class="comentario__texto">{{ comentario.contenido }}</p>
+
+                <div class="comentario__actions">
+                  <button type="button" class="comentario__reaction"
+                          [class.active]="comentario.userReactions?.like"
+                          (click)="reaccionarComentario(comentario.id, 'like', $event)"
+                          title="Me gusta"
+                          aria-label="Me gusta">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                      <polyline points="3 6 5 6 21 6"/>
-                      <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+                      <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>
                     </svg>
+                    <span>{{ comentario.reacciones?.likes || 0 }}</span>
                   </button>
-                } @else {
-                  <button type="button" class="comentario__reportar" (click)="reportarComentario(c.id)" title="Reportar comentario" aria-label="Reportar comentario">
+
+                  <button type="button" class="comentario__reaction"
+                          [class.active]="comentario.userReactions?.love"
+                          (click)="reaccionarComentario(comentario.id, 'love', $event)"
+                          title="Me encanta"
+                          aria-label="Me encanta">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                    </svg>
+                    <span>{{ comentario.reacciones?.loves || 0 }}</span>
+                  </button>
+
+                  <button type="button" class="comentario__responder" (click)="toggleResponder(comentario.id)">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <polyline points="9 17 4 12 9 7"/>
+                      <path d="M20 18v-2a4 4 0 0 0-4-4H4"/>
+                    </svg>
+                    Responder
+                  </button>
+
+                  @if (esAutor(comentario.autor)) {
+                    <button type="button" class="comentario__eliminar" (click)="abrirConfirmEliminarComentario(comentario.id)" title="Eliminar" aria-label="Eliminar comentario">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <polyline points="3 6 5 6 21 6"/>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                      </svg>
+                    </button>
+                  }
+
+                  <button type="button" class="comentario__reportar" (click)="reportarComentario(comentario.id)" title="Reportar" aria-label="Reportar comentario">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                       <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
                       <line x1="4" y1="22" x2="4" y2="15"/>
                     </svg>
                   </button>
-                }
-              </div>
-              <p class="comentario__texto">{{ c.contenido }}</p>
+                </div>
 
-              <div class="comentario__actions">
-                <button type="button" class="comentario__reaction"
-                        data-tipo="like"
-                        [class.active]="c.userReactions?.like"
-                        (click)="reaccionarComentario(c.id, 'like', $event)"
-                        title="Me gusta"
-                        aria-label="Me gusta">
-                  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <defs>
-                      <linearGradient [attr.id]="'likeGradC' + c.id" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#60a5fa"/>
-                        <stop offset="100%" stop-color="#1d4ed8"/>
-                      </linearGradient>
-                    </defs>
-                    <circle cx="12" cy="12" r="11" [attr.fill]="'url(#likeGradC' + c.id + ')'"/>
-                    <path d="M7 11v7a1 1 0 0 0 1 1h7.28a2 2 0 0 0 1.95-1.55l1.1-4.4A2 2 0 0 0 16.38 10H13V7a2 2 0 0 0-2-2l-3 6H7z" fill="white" opacity="0.95"/>
-                    <path d="M7 11H5a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h2v-7z" fill="white" opacity="0.75"/>
-                  </svg>
-                  <span>{{ c.reacciones?.likes || 0 }}</span>
-                </button>
-
-                <button type="button" class="comentario__reaction"
-                        data-tipo="love"
-                        [class.active]="c.userReactions?.love"
-                        (click)="reaccionarComentario(c.id, 'love', $event)"
-                        title="Me encanta"
-                        aria-label="Me encanta">
-                  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <defs>
-                      <linearGradient [attr.id]="'loveGradC' + c.id" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#ff6b81"/>
-                        <stop offset="100%" stop-color="#e63946"/>
-                      </linearGradient>
-                    </defs>
-                    <circle cx="12" cy="12" r="11" [attr.fill]="'url(#loveGradC' + c.id + ')'"/>
-                    <path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z" fill="white" opacity="0.95"/>
-                  </svg>
-                  <span>{{ c.reacciones?.loves || 0 }}</span>
-                </button>
-
-                <button type="button" class="comentario__responder" (click)="toggleResponder(c.id)">
-                  Responder
-                </button>
-              </div>
-
-              @if (c.mostrandoFormularioRespuesta) {
-                <div class="respuesta-form">
-                  <form [formGroup]="formRespuesta" (ngSubmit)="enviarRespuesta(c.id)">
+                @if (comentario.mostrandoFormularioRespuesta) {
+                  <form class="respuesta-form" [formGroup]="formRespuesta" (ngSubmit)="enviarRespuesta(comentario.id)">
                     <div class="respuesta-form__input-wrapper">
                       <input
-                        [formControl]="formRespuesta.controls['contenido']"
                         type="text"
-                        placeholder="Escribe una respuesta..."
                         class="respuesta-form__input"
+                        formControlName="contenido"
+                        placeholder="Escribe una respuesta..."
                         maxlength="2000"
-                        autocomplete="off"
-                        aria-label="Escribe una respuesta"
                       >
-                      <button type="submit" class="respuesta-form__btn" [disabled]="enviandoRespuesta() === c.id">
-                        {{ enviandoRespuesta() === c.id ? '...' : 'Responder' }}
+                      <button
+                        type="submit"
+                        class="respuesta-form__btn"
+                        [disabled]="enviandoRespuesta() === comentario.id || formRespuesta.invalid">
+                        @if (enviandoRespuesta() === comentario.id) {
+                          <div class="spinner-small"></div>
+                        } @else {
+                          Enviar
+                        }
                       </button>
                     </div>
                   </form>
-                </div>
-              }
+                }
 
-              @if ((c.totalRespuestas ?? 0) > 0) {
-                <div class="respuestas-toggle">
-                  <button type="button" class="respuestas-toggle__btn" (click)="toggleVerRespuestas(c.id)">
-                    @if (c.mostrandoRespuestas) {
-                      Ocultar respuestas ({{ c.totalRespuestas }})
-                    } @else {
-                      Ver respuestas ({{ c.totalRespuestas }})
-                    }
-                  </button>
-                </div>
-              }
+                @if ((comentario.totalRespuestas ?? 0) > 0 || (comentario.respuestas && comentario.respuestas.length > 0)) {
+                  <div class="respuestas-toggle">
+                    <button type="button" class="respuestas-toggle__btn" (click)="toggleVerRespuestas(comentario.id)">
+                      {{ comentario.mostrandoRespuestas ? 'Ocultar' : 'Ver' }} {{ comentario.totalRespuestas ?? 0 }} {{ (comentario.totalRespuestas ?? 0) === 1 ? 'respuesta' : 'respuestas' }}
+                    </button>
+                  </div>
+                }
 
-              @if (c.mostrandoRespuestas && c.respuestas) {
-                <div class="respuestas-lista">
-                  @for (r of c.respuestas; track r.id) {
-                    <div class="respuesta">
-                      @if (r.autor && r.autor.id) {
-                        <div class="respuesta__avatar" [routerLink]="['/usuario', r.autor.id]" (click)="$event.stopPropagation()">
-                          @if (getFotoRespuesta(r.autor.fotoPerfilUrl); as foto) {
-                            <img [src]="foto" [alt]="r.autor.nombreUsuario" loading="lazy" (error)="onAvatarError($event)">
+                @if (comentario.cargandoRespuestas) {
+                  <div class="cargando-respuestas">
+                    <div class="spinner-small"></div>
+                    <span>Cargando respuestas...</span>
+                  </div>
+                }
+
+                @if (comentario.mostrandoRespuestas && comentario.respuestas && comentario.respuestas.length > 0) {
+                  <div class="respuestas-lista">
+                    @for (respuesta of comentario.respuestas; track respuesta.id) {
+                      <div class="respuesta">
+                        <div class="respuesta__avatar">
+                          @if (getFotoRespuesta(respuesta.autor.fotoPerfilUrl); as foto) {
+                            <img [src]="foto" [alt]="respuesta.autor.nombreUsuario" (error)="onAvatarError($event)">
                           } @else {
-                            {{ r.autor.nombreUsuario.charAt(0).toUpperCase() }}
+                            {{ respuesta.autor.nombreUsuario.charAt(0).toUpperCase() || '?' }}
                           }
                         </div>
-                      } @else {
-                        <div class="respuesta__avatar" style="background: linear-gradient(135deg, #4a5568, #2d3748); color:#fff;">?</div>
-                      }
-                      <div class="respuesta__body">
-                        <div class="respuesta__header">
-                          @if (r.autor && r.autor.id) {
-                            <span class="respuesta__autor" [routerLink]="['/usuario', r.autor.id]" (click)="$event.stopPropagation()">
-                              &#64;{{ r.autor.nombreUsuario }}
-                            </span>
-                          } @else {
-                            <span class="respuesta__autor" style="opacity:.7;">Anonimo</span>
-                          }
-                          <span class="respuesta__fecha">{{ r.fechaCreacion | date:'dd MMM yyyy' }}</span>
 
-                          @if (esAutor(r.autor)) {
-                            <button type="button" class="respuesta__eliminar" (click)="abrirConfirmEliminarRespuesta(c.id, r.id)" title="Eliminar respuesta" aria-label="Eliminar respuesta">
+                        <div class="respuesta__body">
+                          <div class="respuesta__header">
+                            <span class="respuesta__autor" [routerLink]="['/usuario', respuesta.autor.id]">
+                              {{ respuesta.autor.nombreUsuario || 'Anonimo' }}
+                            </span>
+                            <span class="respuesta__fecha">{{ respuesta.fechaCreacion | date:'dd MMM, HH:mm' }}</span>
+                          </div>
+
+                          <p class="respuesta__texto">{{ respuesta.contenido }}</p>
+
+                          <div class="respuesta__actions">
+                            <button type="button" class="respuesta__reaction"
+                                    [class.active]="respuesta.userReactions?.like"
+                                    (click)="reaccionarRespuesta(comentario.id, respuesta.id, 'like', $event)"
+                                    title="Me gusta"
+                                    aria-label="Me gusta">
                               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <polyline points="3 6 5 6 21 6"/>
-                                <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+                                <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>
                               </svg>
+                              <span>{{ respuesta.reacciones?.likes || 0 }}</span>
                             </button>
-                          } @else {
-                            <button type="button" class="respuesta__reportar" (click)="reportarRespuesta(r.id)" title="Reportar respuesta" aria-label="Reportar respuesta">
+
+                            <button type="button" class="respuesta__reaction"
+                                    [class.active]="respuesta.userReactions?.love"
+                                    (click)="reaccionarRespuesta(comentario.id, respuesta.id, 'love', $event)"
+                                    title="Me encanta"
+                                    aria-label="Me encanta">
                               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                              </svg>
+                              <span>{{ respuesta.reacciones?.loves || 0 }}</span>
+                            </button>
+
+                            @if (esAutor(respuesta.autor)) {
+                              <button type="button" class="respuesta__eliminar" (click)="abrirConfirmEliminarRespuesta(comentario.id, respuesta.id)" title="Eliminar" aria-label="Eliminar respuesta">
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                  <polyline points="3 6 5 6 21 6"/>
+                                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                </svg>
+                              </button>
+                            }
+
+                            <button type="button" class="respuesta__reportar" (click)="reportarRespuesta(respuesta.id)" title="Reportar" aria-label="Reportar respuesta">
+                              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
                                 <line x1="4" y1="22" x2="4" y2="15"/>
                               </svg>
                             </button>
-                          }
-                        </div>
-                        <p class="respuesta__texto">{{ r.contenido }}</p>
-
-                        <div class="respuesta__actions">
-                          <button type="button" class="respuesta__reaction"
-                                  data-tipo="like"
-                                  [class.active]="r.userReactions?.like"
-                                  (click)="reaccionarRespuesta(c.id, r.id, 'like', $event)"
-                                  title="Me gusta"
-                                  aria-label="Me gusta">
-                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                              <defs>
-                                <linearGradient [attr.id]="'likeGradR' + r.id" x1="0%" y1="0%" x2="100%" y2="100%">
-                                  <stop offset="0%" stop-color="#60a5fa"/>
-                                  <stop offset="100%" stop-color="#1d4ed8"/>
-                                </linearGradient>
-                              </defs>
-                              <circle cx="12" cy="12" r="11" [attr.fill]="'url(#likeGradR' + r.id + ')'"/>
-                              <path d="M7 11v7a1 1 0 0 0 1 1h7.28a2 2 0 0 0 1.95-1.55l1.1-4.4A2 2 0 0 0 16.38 10H13V7a2 2 0 0 0-2-2l-3 6H7z" fill="white" opacity="0.95"/>
-                              <path d="M7 11H5a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h2v-7z" fill="white" opacity="0.75"/>
-                            </svg>
-                            <span>{{ r.reacciones?.likes || 0 }}</span>
-                          </button>
-
-                          <button type="button" class="respuesta__reaction"
-                                  data-tipo="love"
-                                  [class.active]="r.userReactions?.love"
-                                  (click)="reaccionarRespuesta(c.id, r.id, 'love', $event)"
-                                  title="Me encanta"
-                                  aria-label="Me encanta">
-                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                              <defs>
-                                <linearGradient [attr.id]="'loveGradR' + r.id" x1="0%" y1="0%" x2="100%" y2="100%">
-                                  <stop offset="0%" stop-color="#ff6b81"/>
-                                  <stop offset="100%" stop-color="#e63946"/>
-                                </linearGradient>
-                              </defs>
-                              <circle cx="12" cy="12" r="11" [attr.fill]="'url(#loveGradR' + r.id + ')'"/>
-                              <path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z" fill="white" opacity="0.95"/>
-                            </svg>
-                            <span>{{ r.reacciones?.loves || 0 }}</span>
-                          </button>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  }
-                </div>
-              }
-            </div>
-          </div>
-        }
-
-        @if (comentarios().length === 0) {
-          <div class="comentarios__empty">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-              <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
-            </svg>
-            <p>Se el primero en comentar</p>
-          </div>
-        }
-      </div>
-    </section>
-
-    <!-- ============================================================ -->
-    <!-- MODAL CONFIRMAR ELIMINAR COMENTARIO -->
-    <!-- ============================================================ -->
-    @if (mostrarConfirmEliminarComentario()) {
-      <div class="modal-confirm-overlay" (click)="cerrarConfirmEliminarComentario()">
-        <div class="modal-confirm" (click)="$event.stopPropagation()" role="alertdialog" aria-labelledby="confirm-eliminar-titulo">
-          <div class="modal-confirm__icon">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <polyline points="3 6 5 6 21 6"/>
-              <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
-              <line x1="10" y1="11" x2="10" y2="17"/>
-              <line x1="14" y1="11" x2="14" y2="17"/>
-            </svg>
-          </div>
-
-          <h3 id="confirm-eliminar-titulo" class="modal-confirm__title">
-            Deseas eliminar este mensaje?
-          </h3>
-
-          <p class="modal-confirm__text">
-            Esta accion no se puede deshacer. El comentario dejara de ser visible para todos.
-          </p>
-
-          @if (errorEliminacion()) {
-            <div class="modal-confirm__error" role="alert">
-              {{ errorEliminacion() }}
+                    }
+                  </div>
+                }
+              </div>
             </div>
           }
-
-          <div class="modal-confirm__actions">
-            <button
-              type="button"
-              class="modal-confirm__btn modal-confirm__btn--ghost"
-              (click)="cerrarConfirmEliminarComentario()"
-              [disabled]="eliminandoComentario()">
-              Cancelar
-            </button>
-            <button
-              type="button"
-              class="modal-confirm__btn modal-confirm__btn--danger"
-              (click)="confirmarEliminarComentario()"
-              [disabled]="eliminandoComentario()">
-              @if (eliminandoComentario()) {
-                <span class="spinner-small" aria-hidden="true"></span>
-                Eliminando...
-              } @else {
-                Si, eliminar
-              }
-            </button>
-          </div>
         </div>
-      </div>
-    }
-
-    <!-- ============================================================ -->
-    <!-- MODAL CONFIRMAR ELIMINAR RESPUESTA -->
-    <!-- ============================================================ -->
-    @if (mostrarConfirmEliminarRespuesta()) {
-      <div class="modal-confirm-overlay" (click)="cerrarConfirmEliminarRespuesta()">
-        <div class="modal-confirm" (click)="$event.stopPropagation()" role="alertdialog" aria-labelledby="confirm-eliminar-respuesta-titulo">
-          <div class="modal-confirm__icon">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <polyline points="3 6 5 6 21 6"/>
-              <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
-              <line x1="10" y1="11" x2="10" y2="17"/>
-              <line x1="14" y1="11" x2="14" y2="17"/>
-            </svg>
-          </div>
-
-          <h3 id="confirm-eliminar-respuesta-titulo" class="modal-confirm__title">
-            Deseas eliminar esta respuesta?
-          </h3>
-
-          <p class="modal-confirm__text">
-            Esta accion no se puede deshacer. La respuesta dejara de ser visible para todos.
-          </p>
-
-          @if (errorEliminacion()) {
-            <div class="modal-confirm__error" role="alert">
-              {{ errorEliminacion() }}
-            </div>
-          }
-
-          <div class="modal-confirm__actions">
-            <button
-              type="button"
-              class="modal-confirm__btn modal-confirm__btn--ghost"
-              (click)="cerrarConfirmEliminarRespuesta()"
-              [disabled]="eliminandoComentario()">
-              Cancelar
-            </button>
-            <button
-              type="button"
-              class="modal-confirm__btn modal-confirm__btn--danger"
-              (click)="confirmarEliminarRespuesta()"
-              [disabled]="eliminandoComentario()">
-              @if (eliminandoComentario()) {
-                <span class="spinner-small" aria-hidden="true"></span>
-                Eliminando...
-              } @else {
-                Si, eliminar
-              }
-            </button>
-          </div>
-        </div>
-      </div>
-    }
-
-    <!-- MODAL REPORTE -->
-    @if (mostrarModalReporte()) {
-      <kiert-reporte-modal
-        [tipoReporte]="tipoReporteActual()"
-        [postId]="datosReporte().postId"
-        [comentarioId]="datosReporte().comentarioId"
-        [respuestaId]="datosReporte().respuestaId"
-        [usuarioReportadoId]="datosReporte().usuarioReportadoId"
-        (cerrar)="cerrarModalReporte()">
-      </kiert-reporte-modal>
-    }
-
-    <!-- MODAL COMPARTIR -->
-    @if (mostrarModalCompartir()) {
-      <kiert-compartir-modal
-        [postId]="postId"
-        [postTitulo]="post()?.titulo || ''"
-        (cerrar)="cerrarModalCompartir()">
-      </kiert-compartir-modal>
+      </section>
     }
   }
 </div>
+
+<!-- ============================================================ -->
+<!-- MODAL: CONFIRMAR ELIMINAR COMENTARIO                         -->
+<!-- ============================================================ -->
+@if (mostrarConfirmEliminarComentario()) {
+  <div class="modal-confirm-overlay" (click)="cerrarConfirmEliminarComentario()">
+    <div class="modal-confirm" role="alertdialog" aria-labelledby="confirm-title" (click)="$event.stopPropagation()">
+      <div class="modal-confirm__icon" aria-hidden="true">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+        </svg>
+      </div>
+
+      <h3 class="modal-confirm__title" id="confirm-title">Eliminar comentario</h3>
+      <p class="modal-confirm__text">Esta accion no se puede deshacer. El comentario se eliminara permanentemente.</p>
+
+      @if (errorEliminacion()) {
+        <div class="modal-confirm__error" role="alert">
+          {{ errorEliminacion() }}
+        </div>
+      }
+
+      <div class="modal-confirm__actions">
+        <button type="button"
+                class="modal-confirm__btn modal-confirm__btn--ghost"
+                [disabled]="eliminandoComentario()"
+                (click)="cerrarConfirmEliminarComentario()">
+          Cancelar
+        </button>
+        <button type="button"
+                class="modal-confirm__btn modal-confirm__btn--danger"
+                [disabled]="eliminandoComentario()"
+                (click)="confirmarEliminarComentario()">
+          @if (eliminandoComentario()) {
+            <div class="spinner-small"></div>
+            <span>Eliminando...</span>
+          } @else {
+            <span>Eliminar</span>
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ============================================================ -->
+<!-- MODAL: CONFIRMAR ELIMINAR RESPUESTA                          -->
+<!-- ============================================================ -->
+@if (mostrarConfirmEliminarRespuesta()) {
+  <div class="modal-confirm-overlay" (click)="cerrarConfirmEliminarRespuesta()">
+    <div class="modal-confirm" role="alertdialog" aria-labelledby="confirm-title-resp" (click)="$event.stopPropagation()">
+      <div class="modal-confirm__icon" aria-hidden="true">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+        </svg>
+      </div>
+
+      <h3 class="modal-confirm__title" id="confirm-title-resp">Eliminar respuesta</h3>
+      <p class="modal-confirm__text">Esta accion no se puede deshacer. La respuesta se eliminara permanentemente.</p>
+
+      @if (errorEliminacion()) {
+        <div class="modal-confirm__error" role="alert">
+          {{ errorEliminacion() }}
+        </div>
+      }
+
+      <div class="modal-confirm__actions">
+        <button type="button"
+                class="modal-confirm__btn modal-confirm__btn--ghost"
+                [disabled]="eliminandoComentario()"
+                (click)="cerrarConfirmEliminarRespuesta()">
+          Cancelar
+        </button>
+        <button type="button"
+                class="modal-confirm__btn modal-confirm__btn--danger"
+                [disabled]="eliminandoComentario()"
+                (click)="confirmarEliminarRespuesta()">
+          @if (eliminandoComentario()) {
+            <div class="spinner-small"></div>
+            <span>Eliminando...</span>
+          } @else {
+            <span>Eliminar</span>
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ============================================================ -->
+<!-- MODALES COMPARTIDOS (controlados por @if en el padre)       -->
+<!-- ============================================================ -->
+@if (mostrarModalReporte()) {
+  <kiert-reporte-modal
+    [tipoReporte]="tipoReporteActual()"
+    [postId]="datosReporte().postId"
+    [comentarioId]="datosReporte().comentarioId"
+    [respuestaId]="datosReporte().respuestaId"
+    [usuarioReportadoId]="datosReporte().usuarioReportadoId"
+    (cerrar)="cerrarModalReporte()">
+  </kiert-reporte-modal>
+}
+
+@if (mostrarModalCompartir()) {
+  <kiert-compartir-modal
+    [postId]="postId"
+    [postTitulo]="post()?.titulo || ''"
+    (cerrar)="cerrarModalCompartir()">
+  </kiert-compartir-modal>
+}

@@ -97,6 +97,16 @@ export class PostDetailComponent implements OnInit, OnDestroy {
   idiomaSeleccionado = signal<{ [adjuntoId: number]: string }>({});
   subiendoSubtitulo = signal<number | null>(null);
 
+  // ============================================================
+  // CARRUSEL DE IMÁGENES (swipe móvil + flechas PC)
+  // ============================================================
+  indiceImagenActual = signal(0);
+  private touchStartX = 0;
+  private touchStartY = 0;
+  private touchDeltaX = 0;
+  private touchDeltaY = 0;
+  private readonly SWIPE_THRESHOLD = 50; // px mínimos para considerar swipe
+
   reacciones = signal({
     likes: 0, loves: 0, haha: 0, wow: 0, sad: 0, angry: 0
   });
@@ -279,6 +289,7 @@ export class PostDetailComponent implements OnInit, OnDestroy {
         next: (data) => {
           this.post.set(data);
           this.inicializarSubtitulos(data);
+          this.indiceImagenActual.set(0); // reset del carrusel al cargar nuevo post
           this.cargando.set(false);
         },
         error: (error) => {
@@ -1067,6 +1078,65 @@ export class PostDetailComponent implements OnInit, OnDestroy {
 
   abrirImagen(url: string): void {
     openExternalSafe(safeUrl(url));
+  }
+
+  // ============================================================
+  // CARRUSEL DE IMÁGENES (swipe móvil + flechas PC)
+  // ============================================================
+
+  irImagenAnterior(): void {
+    if (this.indiceImagenActual() > 0) {
+      this.indiceImagenActual.update(i => i - 1);
+    }
+  }
+
+  irImagenSiguiente(): void {
+    const total = this.cantidadImagenes();
+    if (this.indiceImagenActual() < total - 1) {
+      this.indiceImagenActual.update(i => i + 1);
+    }
+  }
+
+  irAImagen(index: number): void {
+    const total = this.cantidadImagenes();
+    if (index >= 0 && index < total) {
+      this.indiceImagenActual.set(index);
+    }
+  }
+
+  onTouchStart(event: TouchEvent): void {
+    if (event.touches.length !== 1) return;
+    const t = event.touches[0];
+    this.touchStartX = t.clientX;
+    this.touchStartY = t.clientY;
+    this.touchDeltaX = 0;
+    this.touchDeltaY = 0;
+  }
+
+  onTouchMove(event: TouchEvent): void {
+    if (event.touches.length !== 1) return;
+    const t = event.touches[0];
+    this.touchDeltaX = t.clientX - this.touchStartX;
+    this.touchDeltaY = t.clientY - this.touchStartY;
+  }
+
+  onTouchEnd(): void {
+    const dx = this.touchDeltaX;
+    const dy = this.touchDeltaY;
+
+    // Solo contar como swipe horizontal si el movimiento horizontal
+    // es mayor que el vertical (evita conflictos con scroll)
+    if (Math.abs(dx) < this.SWIPE_THRESHOLD) return;
+    if (Math.abs(dx) < Math.abs(dy)) return;
+
+    if (dx < 0) {
+      this.irImagenSiguiente(); // swipe a la izquierda → siguiente
+    } else {
+      this.irImagenAnterior();  // swipe a la derecha → anterior
+    }
+
+    this.touchDeltaX = 0;
+    this.touchDeltaY = 0;
   }
 
   onImageError(event: Event): void {
