@@ -1,10 +1,8 @@
 <!-- src/app/features/profile/profile.component.html -->
-<div class="profile-container">
+<div class="profile-container" [ngClass]="fondoSeguro()">
 
-  <!-- AVISO REUTILIZABLE PARA INVITADOS -->
   <kiert-aviso-login
     [visible]="mostrarAvisoLogin()"
-    icono="lock"
     titulo="Debes registrarte"
     [mensaje]="mensajeAvisoLogin()"
     textoBoton="Ir al login"
@@ -12,102 +10,110 @@
     (cerrar)="cerrarAvisoLogin()">
   </kiert-aviso-login>
 
-  <!-- ===== HEADER ===== -->
-  <header class="profile-header">
+  <!-- HEADER -->
+  <div class="profile-header">
     <div class="profile-header__left">
-      <h1 class="page-title">Mi Perfil</h1>
-      <p class="page-sub">Gestiona tu informacion y personalizacion</p>
+      <h1 class="page-title">Mi perfil</h1>
+      <p class="page-sub">Gestiona tu informacion personal</p>
     </div>
     <div class="profile-header__actions">
-      <button type="button" class="btn-secondary" (click)="toggleEditar()" [disabled]="subiendoFoto()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          @if (editando()) {
-            <line x1="18" y1="6" x2="6" y2="18"/>
-            <line x1="6" y1="6" x2="18" y2="18"/>
-          } @else {
-            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-          }
+      <button type="button" class="btn-secondary" (click)="abrirConfirmLogout()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
         </svg>
-        <span>{{ editando() ? 'Cancelar' : 'Editar perfil' }}</span>
+        <span>Cerrar sesion</span>
       </button>
     </div>
-  </header>
+  </div>
 
-  <!-- ===== ALERTAS ===== -->
+  <!-- ALERTAS -->
   @if (errorMsg()) {
     <div class="alert alert-error" role="alert">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="10"/>
         <line x1="12" y1="8" x2="12" y2="12"/>
         <line x1="12" y1="16" x2="12.01" y2="16"/>
       </svg>
       <span>{{ errorMsg() }}</span>
-      <button type="button" (click)="errorMsg.set(null)" aria-label="Cerrar">x</button>
+      <button type="button" (click)="errorMsg.set(null)" aria-label="Cerrar">×</button>
     </div>
   }
+
   @if (exitoMsg()) {
     <div class="alert alert-success" role="status">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <circle cx="12" cy="12" r="10"/>
-        <polyline points="8 12 11 15 16 9"/>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="20 6 9 17 4 12"/>
       </svg>
       <span>{{ exitoMsg() }}</span>
-      <button type="button" (click)="exitoMsg.set(null)" aria-label="Cerrar">x</button>
+      <button type="button" (click)="exitoMsg.set(null)" aria-label="Cerrar">×</button>
     </div>
   }
 
-  <!-- ===== TARJETA PRINCIPAL ===== -->
-  <div class="profile-card" [class]="fondoSeguro()">
+  <!-- CARD PRINCIPAL -->
+  <div class="profile-card">
 
-    <!-- SECCION AVATAR -->
-    <section class="profile-avatar-section">
+    <!-- AVATAR -->
+    <div class="profile-avatar-section">
       <div class="profile-avatar-wrapper">
         <div class="profile-avatar"
-             [class]="personalizacionStore.marcoClase()"
-             [style]="personalizacionStore.marcoEstilo()">
-          @if (previsualizacion(); as preview) {
-            <img [src]="preview" alt="Vista previa">
-          } @else if (fotoPerfil(); as foto) {
-            <img [src]="foto" alt="Foto de perfil">
+             [class.profile-avatar--clickable]="fotoPerfil()"
+             (click)="abrirLightboxFoto()"
+             [attr.role]="fotoPerfil() ? 'button' : null"
+             [attr.tabindex]="fotoPerfil() ? 0 : null"
+             [attr.aria-label]="fotoPerfil() ? 'Ver foto de perfil ampliada' : null"
+             (keydown.enter)="abrirLightboxFoto()"
+             (keydown.space)="abrirLightboxFoto(); $event.preventDefault()">
+
+          @if (fotoPerfil()) {
+            <img [src]="fotoPerfil()!" [alt]="nombreCompleto()" loading="lazy">
+          } @else if (previsualizacion()) {
+            <img [src]="previsualizacion()!" alt="Previsualizacion" loading="lazy">
           } @else {
             <span class="profile-avatar__inicial">{{ inicial() }}</span>
           }
+
           @if (subiendoFoto()) {
             <div class="profile-avatar__loading">
               <div class="spinner-small"></div>
             </div>
           }
         </div>
-
-        @if (personalizacionStore.marcoId() !== 'none') {
-          <div class="marco-indicator">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-            </svg>
-            <span>{{ personalizacionStore.marcoId() }}</span>
-          </div>
-        }
       </div>
+
+      <!-- INDICADOR DE MARCO -->
+      @if (personalizacionStore.marcoId() && personalizacionStore.marcoId() !== 'none') {
+        <div class="marco-indicator">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+          <span>Marco: {{ personalizacionStore.marcoId() }}</span>
+        </div>
+      }
 
       <!-- BOTONES DE FOTO -->
       <div class="profile-avatar-buttons">
         <label class="btn-upload" [class.disabled]="subiendoFoto()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-            <circle cx="12" cy="13" r="4"/>
+          <input type="file"
+                 accept="image/*"
+                 hidden
+                 (change)="onFotoSeleccionada($event)"
+                 [disabled]="subiendoFoto()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
           </svg>
           <span>{{ subiendoFoto() ? 'Subiendo...' : (fotoPerfil() ? 'Cambiar foto' : 'Subir foto') }}</span>
-          <input type="file" accept="image/png,image/jpeg,image/webp" (change)="onFotoSeleccionada($event)" hidden [disabled]="subiendoFoto()" aria-label="Seleccionar foto de perfil">
         </label>
 
-        @if (fotoPerfil() && !subiendoFoto()) {
+        @if (fotoPerfil()) {
           <button type="button"
                   class="btn-delete-photo"
                   (click)="abrirConfirmEliminarFoto()"
-                  title="Eliminar foto de perfil"
-                  aria-label="Eliminar foto de perfil">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  [disabled]="subiendoFoto()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="3 6 5 6 21 6"/>
               <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
             </svg>
@@ -115,128 +121,184 @@
           </button>
         }
       </div>
-    </section>
+    </div>
 
-    <!-- SECCION INFO -->
-    <section class="profile-info" [formGroup]="formEditar">
-      <div class="profile-info__item">
-        <div class="profile-info__icon">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-            <circle cx="12" cy="7" r="4"/>
-          </svg>
-        </div>
-        <div class="profile-info__content">
-          <label class="profile-info__label" for="perfil-usuario">Usuario</label>
-          @if (editando()) {
-            <input id="perfil-usuario" type="text" class="profile-info__input" formControlName="nombreUsuario" autocomplete="username" maxlength="20">
-            @if (formEditar.get('nombreUsuario')?.invalid && formEditar.get('nombreUsuario')?.touched) {
-              <span class="profile-info__error">Solo letras, numeros, punto, guion y guion bajo (3-20)</span>
-            }
-          } @else {
+    <!-- INFO -->
+    @if (!editando()) {
+      <div class="profile-info">
+        <div class="profile-info__item">
+          <div class="profile-info__icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </div>
+          <div class="profile-info__content">
+            <span class="profile-info__label">Nombre de usuario</span>
             <span class="profile-info__value">&#64;{{ nombreCompleto() }}</span>
-          }
+          </div>
         </div>
-      </div>
 
-      <div class="profile-info__item">
-        <div class="profile-info__icon">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-            <polyline points="22,6 12,13 2,6"/>
-          </svg>
-        </div>
-        <div class="profile-info__content">
-          <label class="profile-info__label" for="perfil-email">Correo electronico</label>
-          @if (editando()) {
-            <input id="perfil-email" type="email" class="profile-info__input" formControlName="email" autocomplete="email" maxlength="120">
-            @if (formEditar.get('email')?.invalid && formEditar.get('email')?.touched) {
-              <span class="profile-info__error">Introduce un correo valido</span>
-            }
-          } @else {
+        <div class="profile-info__item">
+          <div class="profile-info__icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+              <polyline points="22,6 12,13 2,6"/>
+            </svg>
+          </div>
+          <div class="profile-info__content">
+            <span class="profile-info__label">Correo electronico</span>
             <span class="profile-info__value">{{ email() }}</span>
-          }
+          </div>
         </div>
-      </div>
 
-      <div class="profile-info__item">
-        <div class="profile-info__icon">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-            <line x1="16" y1="13" x2="8" y2="13"/>
-            <line x1="16" y1="17" x2="8" y2="17"/>
-            <polyline points="10 9 9 9 8 9"/>
-          </svg>
+        <div class="profile-info__item">
+          <div class="profile-info__icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+              <polyline points="10 9 9 9 8 9"/>
+            </svg>
+          </div>
+          <div class="profile-info__content">
+            <span class="profile-info__label">Biografia</span>
+            <span class="profile-info__value">{{ bio() || 'Sin biografia' }}</span>
+          </div>
         </div>
-        <div class="profile-info__content">
-          <label class="profile-info__label" for="perfil-bio">Biografia</label>
-          @if (editando()) {
-            <textarea
-              id="perfil-bio"
-              class="profile-info__input"
-              formControlName="bio"
-              rows="3"
-              maxlength="150"
-              placeholder="Cuentanos sobre ti..."></textarea>
-          } @else {
-            @if (bio()) {
-              <span class="profile-info__value" style="white-space: pre-wrap;">{{ bio() }}</span>
-            } @else {
-              <span class="profile-info__value" style="opacity: 0.5; font-style: italic;">Sin biografia</span>
-            }
-          }
-        </div>
-      </div>
 
-      @if (editando()) {
         <div class="profile-info__actions">
-          <button type="button" class="btn-save" (click)="guardarCambios()" [disabled]="cargando()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <button type="button" class="btn-save" (click)="toggleEditar()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+            <span>Editar perfil</span>
+          </button>
+        </div>
+      </div>
+    } @else {
+      <!-- MODO EDICION -->
+      <form class="profile-info" [formGroup]="formEditar" (ngSubmit)="guardarCambios()">
+        <div class="profile-info__item">
+          <div class="profile-info__icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </div>
+          <div class="profile-info__content">
+            <label class="profile-info__label" for="edit-nombre">Nombre de usuario</label>
+            <input id="edit-nombre"
+                   type="text"
+                   class="profile-info__input"
+                   formControlName="nombreUsuario"
+                   placeholder="Tu nombre de usuario"
+                   maxlength="20"
+                   autocomplete="username">
+          </div>
+        </div>
+
+        <div class="profile-info__item">
+          <div class="profile-info__icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+              <polyline points="22,6 12,13 2,6"/>
+            </svg>
+          </div>
+          <div class="profile-info__content">
+            <label class="profile-info__label" for="edit-email">Correo electronico</label>
+            <input id="edit-email"
+                   type="email"
+                   class="profile-info__input"
+                   formControlName="email"
+                   placeholder="tu@email.com"
+                   maxlength="120"
+                   autocomplete="email">
+          </div>
+        </div>
+
+        <div class="profile-info__item">
+          <div class="profile-info__icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+              <polyline points="10 9 9 9 8 9"/>
+            </svg>
+          </div>
+          <div class="profile-info__content">
+            <label class="profile-info__label" for="edit-bio">Biografia</label>
+            <input id="edit-bio"
+                   type="text"
+                   class="profile-info__input"
+                   formControlName="bio"
+                   placeholder="Cuentanos algo sobre ti (opcional)"
+                   maxlength="150">
+          </div>
+        </div>
+
+        <div class="profile-info__actions">
+          <button type="submit" class="btn-save" [disabled]="cargando() || formEditar.invalid">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="20 6 9 17 4 12"/>
             </svg>
             <span>{{ cargando() ? 'Guardando...' : 'Guardar cambios' }}</span>
           </button>
           <button type="button" class="btn-cancel" (click)="toggleEditar()" [disabled]="cargando()">
-            Cancelar
+            <span>Cancelar</span>
           </button>
         </div>
-      }
-    </section>
+      </form>
+    }
 
-    <!-- SECCION STATS -->
-    <section class="profile-stats">
+    <!-- STATS -->
+    <div class="profile-stats">
       <div class="profile-stats__item">
         <div class="profile-stats__icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
             <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
           </svg>
         </div>
-        <span class="profile-stats__number">{{ totalPosts() }}</span>
-        <span class="profile-stats__label">Publicaciones</span>
+        <div class="profile-stats__info">
+          <span class="profile-stats__number">{{ totalPosts() }}</span>
+          <span class="profile-stats__label">Publicaciones</span>
+        </div>
       </div>
-    </section>
+    </div>
 
-    <!-- SECCION ACCIONES -->
-    <section class="profile-actions">
+    <!-- ACCIONES -->
+    <div class="profile-actions">
       <button type="button" class="btn-action" (click)="irHistorialPublicaciones()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="10"/>
-          <polyline points="12 6 12 12 16 14"/>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
         </svg>
-        <span>Historial</span>
+        <span>Mis publicaciones</span>
       </button>
 
       <button type="button" class="btn-action" (click)="irAlChat()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
         </svg>
-        <span>Mensajes</span>
+        <span>Chat</span>
       </button>
 
-      <button type="button" class="btn-action" (click)="irABloqueados()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <button type="button" class="btn-action" (click)="irAjustes()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span>Ajustes</span>
+      </button>
+
+      <button type="button" class="btn-action btn-danger" (click)="irABloqueados()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="10"/>
           <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
         </svg>
@@ -245,89 +307,110 @@
           <span class="btn-action__badge">{{ totalBloqueados() }}</span>
         }
       </button>
-
-      <button type="button" class="btn-action" (click)="irAjustes()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-        </svg>
-        <span>Ajustes</span>
-      </button>
-
-      <button type="button" class="btn-action btn-danger" (click)="abrirConfirmLogout()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-          <polyline points="16 17 21 12 16 7"/>
-          <line x1="21" y1="12" x2="9" y2="12"/>
-        </svg>
-        <span>Cerrar sesion</span>
-      </button>
-    </section>
+    </div>
 
   </div>
-</div>
 
-<!-- MODAL CONFIRMAR ELIMINAR FOTO -->
-@if (mostrarConfirmEliminarFoto()) {
-  <div class="confirm-delete-overlay" (click)="cerrarConfirmEliminarFoto()">
-    <div class="confirm-delete-card" (click)="$event.stopPropagation()">
-      <div class="confirm-delete-icon">
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <polyline points="3 6 5 6 21 6"/>
-          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-        </svg>
-      </div>
-
-      <h3>Eliminar foto de perfil</h3>
-      <p>Tu foto se eliminara permanentemente del almacenamiento remoto.</p>
-      <p class="confirm-delete-warn">Esta accion no se puede deshacer.</p>
-
-      @if (fotoPerfil(); as foto) {
-        <div class="confirm-delete-preview">
-          <img [src]="foto" alt="Foto actual">
+  <!-- ============================================================ -->
+  <!-- MODAL CONFIRMAR ELIMINAR FOTO -->
+  <!-- ============================================================ -->
+  @if (mostrarConfirmEliminarFoto()) {
+    <div class="confirm-delete-overlay" (click)="cerrarConfirmEliminarFoto()">
+      <div class="confirm-delete-card" (click)="$event.stopPropagation()">
+        <div class="confirm-delete-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          </svg>
         </div>
-      }
 
-      <div class="confirm-delete-actions">
-        <button type="button" class="btn-secondary"
-                (click)="cerrarConfirmEliminarFoto()"
-                [disabled]="eliminandoFoto()">
-          Cancelar
-        </button>
-        <button type="button" class="btn-danger"
-                (click)="confirmarEliminarFoto()"
-                [disabled]="eliminandoFoto()">
-          @if (eliminandoFoto()) {
-            <div class="spinner-mini"></div>
-            Eliminando...
-          } @else {
-            Eliminar
-          }
-        </button>
+        <h3>Eliminar foto de perfil</h3>
+        <p>Esta accion no se puede deshacer. Tu foto sera eliminada permanentemente.</p>
+
+        @if (fotoPerfil()) {
+          <div class="confirm-delete-preview">
+            <img [src]="fotoPerfil()!" alt="Foto actual">
+          </div>
+        }
+
+        <div class="confirm-delete-actions">
+          <button type="button"
+                  class="btn-secondary"
+                  (click)="cerrarConfirmEliminarFoto()"
+                  [disabled]="eliminandoFoto()">
+            Cancelar
+          </button>
+          <button type="button"
+                  class="btn-danger"
+                  (click)="confirmarEliminarFoto()"
+                  [disabled]="eliminandoFoto()">
+            @if (eliminandoFoto()) {
+              <div class="spinner-mini"></div>
+              Eliminando...
+            } @else {
+              Eliminar
+            }
+          </button>
+        </div>
       </div>
     </div>
-  </div>
-}
+  }
 
-<!-- MODAL CONFIRMAR LOGOUT -->
-@if (mostrarConfirmLogout()) {
-  <div class="confirm-delete-overlay" (click)="cerrarConfirmLogout()">
-    <div class="confirm-delete-card" (click)="$event.stopPropagation()">
-      <div class="confirm-delete-icon">
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-          <polyline points="16 17 21 12 16 7"/>
-          <line x1="21" y1="12" x2="9" y2="12"/>
+  <!-- ============================================================ -->
+  <!-- MODAL CONFIRMAR LOGOUT -->
+  <!-- ============================================================ -->
+  @if (mostrarConfirmLogout()) {
+    <div class="confirm-delete-overlay" (click)="cerrarConfirmLogout()">
+      <div class="confirm-delete-card" (click)="$event.stopPropagation()">
+        <div class="confirm-delete-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+        </div>
+
+        <h3>Cerrar sesion</h3>
+        <p>¿Seguro que quieres cerrar sesion?</p>
+
+        <div class="confirm-delete-actions">
+          <button type="button" class="btn-secondary" (click)="cerrarConfirmLogout()">
+            Cancelar
+          </button>
+          <button type="button" class="btn-danger" (click)="confirmarLogout()">
+            Cerrar sesion
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ============================================================ -->
+  <!-- LIGHTBOX FOTO DE PERFIL -->
+  <!-- ============================================================ -->
+  @if (mostrarLightboxFoto() && fotoPerfil(); as foto) {
+    <div class="lightbox-foto-overlay"
+         (click)="cerrarLightboxFoto()"
+         role="dialog"
+         aria-modal="true"
+         aria-label="Foto de perfil ampliada">
+      <button type="button"
+              class="lightbox-foto-close"
+              (click)="cerrarLightboxFoto(); $event.stopPropagation()"
+              aria-label="Cerrar foto">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
         </svg>
-      </div>
+      </button>
 
-      <h3>Cerrar sesion</h3>
-      <p>Se cerrara tu sesion en este dispositivo.</p>
-
-      <div class="confirm-delete-actions">
-        <button type="button" class="btn-secondary" (click)="cerrarConfirmLogout()">Cancelar</button>
-        <button type="button" class="btn-danger" (click)="confirmarLogout()">Cerrar sesion</button>
+      <div class="lightbox-foto-content" (click)="$event.stopPropagation()">
+        <img [src]="foto"
+             [alt]="'Foto de perfil de ' + nombreCompleto()"
+             class="lightbox-foto-img">
+        <p class="lightbox-foto-caption">&#64;{{ nombreCompleto() }}</p>
       </div>
     </div>
-  </div>
-}
+  }
+
+</div>

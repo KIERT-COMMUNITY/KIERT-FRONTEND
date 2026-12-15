@@ -119,8 +119,14 @@
       <div class="perfil-info-principal" [class.sin-banner]="!tieneBanner()">
         <div class="perfil-avatar-wrapper">
           <div class="perfil-avatar"
-               [ngClass]="marcoClaseDelAutorSeguro()"
-               [ngStyle]="marcoEstiloDelAutorSeguro()">
+               [ngClass]="[marcoClaseDelAutorSeguro(), fotoPerfilDelAutorSeguro() ? 'perfil-avatar--clickable' : '']"
+               [ngStyle]="marcoEstiloDelAutorSeguro()"
+               (click)="abrirLightboxFoto()"
+               [attr.role]="fotoPerfilDelAutorSeguro() ? 'button' : null"
+               [attr.tabindex]="fotoPerfilDelAutorSeguro() ? 0 : null"
+               [attr.aria-label]="fotoPerfilDelAutorSeguro() ? 'Ver foto de perfil ampliada' : null"
+               (keydown.enter)="abrirLightboxFoto()"
+               (keydown.space)="abrirLightboxFoto(); $event.preventDefault()">
             @if (fotoPerfilDelAutorSeguro(); as foto) {
               <img [src]="foto" [alt]="a.nombreUsuario" loading="lazy">
             } @else {
@@ -311,4 +317,31 @@
       </div>
     </div>
   }
+
+  <!-- LIGHTBOX FOTO DE PERFIL -->
+  @if (mostrarLightboxFoto() && fotoPerfilDelAutorSeguro(); as foto) {
+    <div class="lightbox-foto-overlay"
+         (click)="cerrarLightboxFoto()"
+         role="dialog"
+         aria-modal="true"
+         aria-label="Foto de perfil ampliada">
+      <button type="button"
+              class="lightbox-foto-close"
+              (click)="cerrarLightboxFoto(); $event.stopPropagation()"
+              aria-label="Cerrar foto">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+
+      <div class="lightbox-foto-content" (click)="$event.stopPropagation()">
+        <img [src]="foto"
+             [alt]="'Foto de perfil de @' + autor()!.nombreUsuario"
+             class="lightbox-foto-img">
+        <p class="lightbox-foto-caption">&#64;{{ autor()!.nombreUsuario }}</p>
+      </div>
+    </div>
+  }
+
 </div>

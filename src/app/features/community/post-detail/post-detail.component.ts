@@ -162,12 +162,24 @@ export class PostDetailComponent implements OnInit, OnDestroy {
     safeCssGradient(this.personalizacionStore.fondoGradiente())
   );
 
-  // Listener ESC/flechas para el lightbox (arrow function para conservar `this`)
-  private onKeyDownLightbox = (e: KeyboardEvent) => {
-    if (!this.lightboxAbierto()) return;
-    if (e.key === 'Escape') this.cerrarLightbox();
-    if (e.key === 'ArrowLeft') this.lightboxAnterior();
-    if (e.key === 'ArrowRight') this.lightboxSiguiente();
+  // Listener global de teclado (ESC, flechas) — arrow function para conservar `this`
+  private onKeyDownGlobal = (e: KeyboardEvent) => {
+    // 1) Lightbox abierto → prioridad máxima
+    if (this.lightboxAbierto()) {
+      if (e.key === 'Escape') { this.cerrarLightbox(); return; }
+      if (e.key === 'ArrowLeft') { this.lightboxAnterior(); return; }
+      if (e.key === 'ArrowRight') { this.lightboxSiguiente(); return; }
+    }
+
+    // 2) ESC cierra modales (reporte, compartir, confirmaciones, menú, aviso)
+    if (e.key === 'Escape') {
+      if (this.mostrarModalReporte()) { this.cerrarModalReporte(); return; }
+      if (this.mostrarModalCompartir()) { this.cerrarModalCompartir(); return; }
+      if (this.mostrarConfirmEliminarComentario()) { this.cerrarConfirmEliminarComentario(); return; }
+      if (this.mostrarConfirmEliminarRespuesta()) { this.cerrarConfirmEliminarRespuesta(); return; }
+      if (this.mostrarAvisoLogin()) { this.cerrarAvisoLogin(); return; }
+      if (this.mostrarMenuOcultar()) { this.cerrarMenuOcultar(); return; }
+    }
   };
 
   ngOnInit(): void {
@@ -183,7 +195,7 @@ export class PostDetailComponent implements OnInit, OnDestroy {
     this.cargarReacciones(postId);
     this.cargarCompartidos(postId);
 
-    document.addEventListener('keydown', this.onKeyDownLightbox);
+    document.addEventListener('keydown', this.onKeyDownGlobal);
   }
 
   ngOnDestroy(): void {
@@ -191,8 +203,16 @@ export class PostDetailComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
     this.timeouts.forEach(t => clearTimeout(t));
     this.timeouts.clear();
-    document.removeEventListener('keydown', this.onKeyDownLightbox);
+    document.removeEventListener('keydown', this.onKeyDownGlobal);
+
+    // Limpieza de estado visual
     document.body.style.overflow = '';
+    this.mostrarModalReporte.set(false);
+    this.mostrarModalCompartir.set(false);
+    this.mostrarAvisoLogin.set(false);
+    this.mostrarConfirmEliminarComentario.set(false);
+    this.mostrarConfirmEliminarRespuesta.set(false);
+    this.lightboxAbierto.set(false);
   }
 
   private safeTimeout(fn: () => void, ms: number): void {
@@ -267,6 +287,7 @@ export class PostDetailComponent implements OnInit, OnDestroy {
 
   irALogin(): void {
     this.mostrarAvisoLogin.set(false);
+    // Preserva la URL actual para volver tras login
     this.router.navigate(['/login'], { queryParams: { returnUrl: this.router.url } });
   }
 
@@ -329,7 +350,17 @@ export class PostDetailComponent implements OnInit, OnDestroy {
         error: (error) => {
           if (isDevMode()) console.error('Error al cargar post:', error);
           this.cargando.set(false);
-          this.errorMsg.set('Error al cargar la publicacion');
+
+          const status = error?.status;
+          if (status === 404) {
+            this.errorMsg.set('La publicacion no existe o fue eliminada');
+          } else if (status === 403) {
+            this.errorMsg.set('No tienes permiso para ver esta publicacion');
+          } else if (status === 401) {
+            this.errorMsg.set('Inicia sesion para ver esta publicacion');
+          } else {
+            this.errorMsg.set('Error al cargar la publicacion');
+          }
         }
       });
   }
@@ -376,8 +407,11 @@ export class PostDetailComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           if (isDevMode()) console.error('[cargarComentarios] ERROR:', err);
-          this.errorMsg.set('No se pudieron cargar los comentarios');
-          this.safeTimeout(() => this.errorMsg.set(null), 4000);
+          // No mostrar error si es 401 y el usuario es invitado (comentarios opcionales)
+          if (err?.status !== 401) {
+            this.errorMsg.set('No se pudieron cargar los comentarios');
+            this.safeTimeout(() => this.errorMsg.set(null), 4000);
+          }
         }
       });
   }
@@ -398,6 +432,7 @@ export class PostDetailComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           if (isDevMode()) console.error('[cargarReacciones] ERROR:', err);
+          // Silencioso: reacciones son opcionales para invitados
         }
       });
   }

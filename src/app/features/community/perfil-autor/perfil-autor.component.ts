@@ -1,5 +1,5 @@
 // src/app/features/perfil-autor/perfil-autor.component.ts
-import { Component, OnInit, OnDestroy, signal, computed, inject, isDevMode } from '@angular/core';
+import { Component, OnInit, OnDestroy, signal, computed, inject, isDevMode, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
@@ -66,6 +66,9 @@ export class PerfilAutorComponent implements OnInit, OnDestroy {
   procesandoBloqueo = signal(false);
 
   mostrarConfirmDesbloqueo = signal(false);
+
+  // ===== LIGHTBOX FOTO PERFIL =====
+  mostrarLightboxFoto = signal(false);
 
   // ===== PERSONALIZACION DEL AUTOR =====
   autorPersonalizacion = signal<Personalizacion | null>(null);
@@ -230,11 +233,34 @@ export class PerfilAutorComponent implements OnInit, OnDestroy {
 
     this.timeouts.forEach(t => clearTimeout(t));
     this.timeouts.clear();
+
+    // Restaurar scroll si el lightbox estaba abierto
+    document.body.style.overflow = '';
   }
 
   private safeTimeout(fn: () => void, ms: number): void {
     const id = setTimeout(() => { this.timeouts.delete(id); fn(); }, ms);
     this.timeouts.add(id);
+  }
+
+  // ============================================================
+  // LIGHTBOX FOTO PERFIL
+  // ============================================================
+  abrirLightboxFoto(): void {
+    const foto = this.fotoPerfilDelAutorSeguro();
+    if (!foto) return; // si no hay foto, no abrir
+    this.mostrarLightboxFoto.set(true);
+    document.body.style.overflow = 'hidden';
+  }
+
+  cerrarLightboxFoto(): void {
+    this.mostrarLightboxFoto.set(false);
+    document.body.style.overflow = '';
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeLightbox(): void {
+    if (this.mostrarLightboxFoto()) this.cerrarLightboxFoto();
   }
 
   // ============================================================

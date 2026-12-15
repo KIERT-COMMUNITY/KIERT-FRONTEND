@@ -38,13 +38,35 @@ export const routes: Routes = [
     children: [
       { path: '', redirectTo: 'comunidad', pathMatch: 'full' },
 
-      // ---------- COMUNIDAD ----------
-      { path: 'comunidad', loadComponent: () => import('./features/community/feed/feed.component').then(m => m.FeedComponent) },
-      { path: 'comunidad/nueva-publicacion', loadComponent: () => import('./features/community/create-post/create-post.component').then(m => m.CreatePostComponent) },
-      { path: 'comunidad/:id', loadComponent: () => import('./features/community/post-detail/post-detail.component').then(m => m.PostDetailComponent) },
+      // ---------- COMUNIDAD (todas públicas para compartir) ----------
+      {
+        path: 'comunidad',
+        children: [
+          // Feed: público
+          {
+            path: '',
+            loadComponent: () => import('./features/community/feed/feed.component')
+              .then(m => m.FeedComponent)
+          },
+          // Crear publicación: REQUIERE LOGIN
+          {
+            path: 'nueva-publicacion',
+            canActivate: [authGuard],
+            loadComponent: () => import('./features/community/create-post/create-post.component')
+              .then(m => m.CreatePostComponent)
+          },
+          // Detalle del post: PÚBLICO (así los invitados ven posts compartidos)
+          {
+            path: ':id',
+            loadComponent: () => import('./features/community/post-detail/post-detail.component')
+              .then(m => m.PostDetailComponent)
+          },
+        ],
+      },
+
       { path: 'mis-publicaciones', loadComponent: () => import('./features/community/mis-publicaciones/mis-publicaciones.component').then(m => m.MisPublicacionesComponent) },
 
-      // ---------- INTERESES (NUEVO) ----------
+      // ---------- INTERESES ----------
       {
         path: 'mis-intereses',
         loadComponent: () => import('./features/mis-intereses/mis-intereses.component')

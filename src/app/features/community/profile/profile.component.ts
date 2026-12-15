@@ -1,7 +1,7 @@
 // src/app/features/profile/profile.component.ts
 import {
   Component, signal, computed, inject, OnInit, OnDestroy,
-  ChangeDetectorRef, effect, isDevMode
+  ChangeDetectorRef, effect, isDevMode, HostListener
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
@@ -60,6 +60,9 @@ export class ProfileComponent implements OnInit, OnDestroy {
   // ===== AVISO LOGIN =====
   mostrarAvisoLogin = signal(false);
   mensajeAvisoLogin = signal('Debes registrarte para ver tu perfil.');
+
+  // ===== LIGHTBOX FOTO DE PERFIL =====
+  mostrarLightboxFoto = signal(false);
 
   // ===== USUARIO =====
   usuario = this.authService.usuario;
@@ -130,6 +133,9 @@ export class ProfileComponent implements OnInit, OnDestroy {
       try { this.lectorActual.abort(); } catch { /* noop */ }
       this.lectorActual = null;
     }
+
+    // Restaurar scroll si el lightbox estaba abierto
+    document.body.style.overflow = '';
   }
 
   private safeTimeout(fn: () => void, ms: number): void {
@@ -137,6 +143,40 @@ export class ProfileComponent implements OnInit, OnDestroy {
     this.timeouts.add(id);
   }
 
+  // ============================================================
+  // LIGHTBOX FOTO DE PERFIL
+  // ============================================================
+  abrirLightboxFoto(): void {
+    const foto = this.fotoPerfil();
+    if (!foto) return; // sin foto → no abrir
+    this.mostrarLightboxFoto.set(true);
+    document.body.style.overflow = 'hidden';
+  }
+
+  cerrarLightboxFoto(): void {
+    this.mostrarLightboxFoto.set(false);
+    document.body.style.overflow = '';
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.mostrarLightboxFoto()) {
+      this.cerrarLightboxFoto();
+      return;
+    }
+    if (this.mostrarConfirmEliminarFoto()) {
+      this.cerrarConfirmEliminarFoto();
+      return;
+    }
+    if (this.mostrarConfirmLogout()) {
+      this.cerrarConfirmLogout();
+      return;
+    }
+  }
+
+  // ============================================================
+  // NAVEGACION / AVISOS
+  // ============================================================
   irALogin(): void {
     this.mostrarAvisoLogin.set(false);
     this.router.navigate(['/login'], { queryParams: { returnUrl: '/perfil' } });
@@ -370,11 +410,6 @@ export class ProfileComponent implements OnInit, OnDestroy {
     this.cargando.set(true);
     const data = this.formEditar.getRawValue();
 
-    // Construir payload. Solo enviar "bio" si el usuario la toco
-    // o si tiene contenido. Asi el backend conserva la bio anterior
-    // cuando el usuario solo cambia nombre o email.
-    // Usamos `any` para que TypeScript no exija que bio sea obligatorio,
-    // ya que el backend maneja el null como "no actualizar".
     const payload: any = {
       nombreUsuario: (data.nombreUsuario ?? '').trim(),
       email: (data.email ?? '').trim(),

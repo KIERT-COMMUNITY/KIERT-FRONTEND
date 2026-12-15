@@ -36,11 +36,19 @@ export class LoginComponent implements OnInit {
 
   private returnUrl = '/comunidad';
 
+  // ============================================================
+  // RUTAS PRIVADAS
+  // Se añade `/comunidad/post/` para que un invitado que llega
+  // desde un enlace compartido NO sea redirigido a la publicación
+  // (necesita loguearse primero). El guard `authGuard` ya protege
+  // el resto de rutas privadas.
+  // ============================================================
   private readonly RUTAS_PRIVADAS = [
     '/perfil',
     '/ajustes',
     '/mis-publicaciones',
     '/comunidad/nueva-publicacion',
+    '/comunidad/post',          // ← NUEVO: protege el detalle del post
     '/anuncios',
     '/notificaciones',
     '/chat',
@@ -89,28 +97,19 @@ export class LoginComponent implements OnInit {
       next: () => {
         this.storage.quitarInvitado();
         this.cargando.set(false);
+        // Redirige al returnUrl (que puede ser /comunidad/post/123)
         this.router.navigateByUrl(this.returnUrl);
       },
       error: (err: HttpErrorResponse) => {
-        // Extraer mensaje y código del backend
         const mensaje: string = err.error?.error || err.error?.mensaje || '';
         const codigo: string = err.error?.error || '';
 
-        // -------------------------------------------------------------
-        // 1) Turnstile falló (403 con código TURNSTILE_FAILED)
-        // -------------------------------------------------------------
         if (codigo === 'TURNSTILE_FAILED') {
           this.errorMsg.set('Verificación de seguridad fallida. Recarga la página e inténtalo de nuevo.');
           this.cargando.set(false);
           return;
         }
 
-        // -------------------------------------------------------------
-        // 2) Cuenta de administrador
-        //    SOLO si el backend lo dice explícitamente.
-        //    Tu backend debería devolver un código tipo "ADMIN_ACCOUNT"
-        //    o un mensaje que contenga "administrador".
-        // -------------------------------------------------------------
         const esAdmin =
           codigo === 'ADMIN_ACCOUNT' ||
           mensaje.toLowerCase().includes('administrador') ||
@@ -123,9 +122,6 @@ export class LoginComponent implements OnInit {
           return;
         }
 
-        // -------------------------------------------------------------
-        // 3) Error normal de login
-        // -------------------------------------------------------------
         if (err.status === 401) {
           this.errorMsg.set(mensaje || 'Correo o contraseña incorrectos');
         } else if (err.status === 400) {
@@ -147,6 +143,8 @@ export class LoginComponent implements OnInit {
     this.storage.resetearPreferencias();
     this.storage.setInvitado();
 
+    // Si returnUrl apunta a una ruta privada (incluye /comunidad/post/...),
+    // el invitado NO puede quedarse ahí → lo mandamos a /comunidad.
     const esRutaPrivada = this.RUTAS_PRIVADAS.some(r =>
       this.returnUrl === r || this.returnUrl.startsWith(r + '/')
     );
